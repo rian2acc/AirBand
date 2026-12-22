@@ -18,7 +18,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat .deliver/part-* | base64 -d > /tmp/payload.xz
+          cat .deliver/part-* > /tmp/payload.xz
           xz -dc /tmp/payload.xz > index.html
           echo "a20c5bfc59f638e3aefaf9a56e659c0ad3d440f27adab4b8a209de4191da0df0  index.html" | sha256sum -c -
           git rm -r .deliver
