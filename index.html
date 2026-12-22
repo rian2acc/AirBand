@@ -1,0 +1,1733 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06060d">
+<meta name="description" content="AIR BAND – Theremin, Drums und Luft-Harfe, gespielt mit deinen Händen vor der Webcam. Läuft lokal im Browser.">
+<title>AIR BAND — Spiel deine Hände</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; background: #06060d; }
+body { font-family: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3ff; overflow: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+button, input { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid var(--accent, #ff5aa8); outline-offset: 3px; }
+kbd { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+#app { --accent: #ff5aa8; --accent-rgb: 255, 90, 168; --accent-2: #9a7bff; --accent-2-rgb: 154, 123, 255; --topbar-h: 64px; --stage-top: 74px; --deck-h: 110px; position: fixed; inset: 0; overflow: hidden; isolation: isolate; background: #06060d; }
+#app[data-instrument="drums"] { --accent: #ffb045; --accent-rgb: 255, 176, 69; --accent-2: #ff5c7a; --accent-2-rgb: 255, 92, 122; }
+#app[data-instrument="harp"] { --accent: #48e6ff; --accent-rgb: 72, 230, 255; --accent-2: #8f8bff; --accent-2-rgb: 143, 139, 255; }
+#app::before { content: ""; position: absolute; inset: 0; z-index: 0; background: radial-gradient(1000px 700px at 12% 8%, rgba(var(--accent-rgb), .15), transparent 60%), radial-gradient(900px 700px at 90% 90%, rgba(var(--accent-2-rgb), .13), transparent 62%), linear-gradient(160deg, #080712 0%, #06060d 45%, #0b0814 100%); }
+#camera { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); opacity: 0; filter: saturate(.55) contrast(1.08) brightness(.68); background: #06060d; transition: opacity .9s ease; pointer-events: none; }
+#app[data-mode="camera"] #camera { opacity: .64; }
+#shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(120% 92% at 50% 45%, transparent 34%, rgba(4,4,10,.64) 100%), linear-gradient(180deg, rgba(5,5,12,.62) 0%, transparent 22%, transparent 66%, rgba(5,5,12,.7) 100%); }
+#app[data-mode="pointer"] #shade, #app[data-mode="idle"] #shade { background: radial-gradient(95% 80% at 50% 45%, transparent 28%, rgba(4,4,10,.55) 100%); }
+#fx { position: absolute; inset: 0; z-index: 3; display: block; width: 100%; height: 100%; pointer-events: none; }
+#pointerLayer { position: absolute; inset: 0; z-index: 4; pointer-events: none; touch-action: none; }
+#app[data-mode="pointer"] #pointerLayer { pointer-events: auto; cursor: none; }
+#topbar, #stage, #deck { transition: opacity .45s ease; }
+#app[data-mode="idle"] #topbar, #app[data-mode="idle"] #stage, #app[data-mode="idle"] #deck { opacity: 0; visibility: hidden; }
+
+.glass { background: linear-gradient(180deg, rgba(17,15,31,.74), rgba(10,9,20,.66)); border: 1px solid rgba(255,255,255,.11); border-radius: 18px; backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); box-shadow: 0 14px 40px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06); }
+
+#topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(14px, 3vw, 32px) 0; pointer-events: none; }
+.brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; user-select: none; }
+.brand-mark { display: block; width: 34px; height: 34px; filter: drop-shadow(0 0 12px rgba(var(--accent-rgb), .3)); }
+.brand-name { font-family: "Unbounded", "Space Grotesk", sans-serif; font-weight: 700; font-size: .84rem; letter-spacing: .03em; white-space: nowrap; }
+.tabs { display: flex; align-items: center; gap: 3px; padding: 4px; border-radius: 999px; background: rgba(11,10,22,.68); border: 1px solid rgba(255,255,255,.11); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); box-shadow: 0 12px 34px rgba(0,0,0,.32); pointer-events: auto; }
+.tab { appearance: none; border: 0; background: transparent; color: #b8b2cf; display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px 8px 12px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: .85rem; line-height: 1; white-space: nowrap; transition: background .22s ease, color .22s ease, box-shadow .22s ease, transform .15s ease; }
+.tab svg { width: 17px; height: 17px; flex-shrink: 0; }
+.tab kbd { font-size: .6rem; font-weight: 500; line-height: 1; padding: 3px 5px; border-radius: 6px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: rgba(255,255,255,.55); }
+.tab:hover { color: #fff; background: rgba(255,255,255,.07); }
+.tab:active { transform: scale(.97); }
+.tab.is-active { color: #0a0812; background: var(--accent); box-shadow: 0 0 22px rgba(var(--accent-rgb), .42), inset 0 1px 0 rgba(255,255,255,.35); }
+.tab.is-active kbd { background: rgba(10,8,18,.14); border-color: rgba(10,8,18,.18); color: rgba(10,8,18,.72); }
+.top-meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.mode-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: rgba(11,10,22,.64); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: #c9c3df; white-space: nowrap; }
+.mode-chip i { width: 7px; height: 7px; border-radius: 50%; background: #8d87a6; box-shadow: 0 0 0 3px rgba(141,135,166,.15); }
+.mode-chip[data-mode="camera"] i { background: #62f2a5; box-shadow: 0 0 0 3px rgba(98,242,165,.16), 0 0 12px rgba(98,242,165,.8); animation: breathe 2.4s ease-in-out infinite; }
+.mode-chip[data-mode="pointer"] i { background: #ffc857; box-shadow: 0 0 0 3px rgba(255,200,87,.15), 0 0 12px rgba(255,200,87,.6); }
+
+#stage { position: absolute; inset: 0; z-index: 6; pointer-events: none; outline: none; }
+#stageInfo { position: absolute; top: var(--stage-top, 74px); left: clamp(14px, 3vw, 32px); right: clamp(14px, 3vw, 32px); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; pointer-events: none; }
+#hud { flex: 0 0 auto; min-width: 248px; max-width: 310px; padding: 10px 14px 11px; pointer-events: none; }
+.hud-head { display: flex; justify-content: space-between; gap: 12px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .59rem; letter-spacing: .12em; text-transform: uppercase; color: #928ca9; }
+#hudState { color: var(--accent); white-space: nowrap; }
+.hud-body { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+#hudValue { font-family: "Unbounded", "Space Grotesk", sans-serif; font-weight: 700; font-size: clamp(1.2rem, 1.9vw, 1.7rem); letter-spacing: -.03em; line-height: 1.15; color: #fff; white-space: nowrap; }
+#hudSub { margin-left: auto; max-width: 200px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .66rem; color: #c7c1dc; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-meter { height: 4px; margin-top: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+#hudMeterFill { display: block; width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 0 10px rgba(var(--accent-rgb), .8); transition: transform .06s linear; }
+#guide { flex: 0 1 630px; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 13px 11px 15px; pointer-events: auto; }
+.guide-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.guide-kicker { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+#guideText { margin: 0; font-size: .8rem; font-weight: 500; line-height: 1.38; color: #f2eefc; }
+.guide-sub { margin: 0; font-size: .69rem; line-height: 1.42; color: #a39db9; }
+.penta-toggle { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: #fff; font-weight: 600; font-size: .7rem; white-space: nowrap; cursor: pointer; transition: background .2s ease, border-color .2s ease; }
+.penta-toggle:hover { background: rgba(255,255,255,.1); }
+.penta-toggle .switch-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.25); transition: background .2s ease, box-shadow .2s ease; }
+.penta-toggle[aria-pressed="true"] .switch-dot { background: var(--accent); box-shadow: 0 0 10px rgba(var(--accent-rgb), .9); }
+
+#deck { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; background: linear-gradient(180deg, rgba(10,9,20,.80), rgba(8,7,16,.93)); border-top: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); box-shadow: 0 -18px 50px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.05); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.deck-inner { max-width: 1240px; margin: 0 auto; padding: 13px clamp(16px, 3vw, 30px) 0; }
+.controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 3vw, 40px); }
+.control-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.control label { font-size: .76rem; font-weight: 500; color: #d5cfe8; letter-spacing: .01em; }
+.control output { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .68rem; color: var(--accent); }
+input[type="range"] { --fill: 50%; -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 22px; margin: 0; padding: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: linear-gradient(90deg, var(--accent) 0%, var(--accent) var(--fill), rgba(255,255,255,.14) var(--fill), rgba(255,255,255,.14) 100%); box-shadow: 0 0 12px rgba(var(--accent-rgb), .15); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.35), 0 0 0 4px rgba(var(--accent-rgb), .16), 0 0 16px rgba(var(--accent-rgb), .55); transition: transform .15s ease; }
+input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.12); }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.2); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 999px; background: rgba(255,255,255,.14); }
+input[type="range"]::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--accent); }
+input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .16), 0 0 16px rgba(var(--accent-rgb), .55); }
+input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+#wave { display: block; width: 100%; height: 42px; margin-top: 6px; opacity: .95; }
+
+.toast { position: absolute; left: 50%; bottom: calc(var(--deck-h, 110px) + 14px); z-index: 8; transform: translateX(-50%); width: max-content; max-width: min(580px, calc(100vw - 24px)); display: flex; align-items: center; gap: 11px; padding: 10px 11px 10px 14px; border-radius: 15px; background: rgba(25,15,23,.94); border: 1px solid rgba(255,186,104,.4); box-shadow: 0 16px 44px rgba(0,0,0,.45); font-size: .78rem; line-height: 1.42; color: #f5ebf0; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.toast-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: #ffc857; box-shadow: 0 0 10px rgba(255,200,87,.7); }
+.toast p { margin: 0; }
+.toast button { flex-shrink: 0; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff; border-radius: 999px; padding: 6px 11px; font-size: .68rem; font-weight: 600; cursor: pointer; }
+@keyframes breathe { 50% { opacity: .55; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+/* ---------- Startbildschirm ---------- */
+.intro { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; background: radial-gradient(60% 70% at 82% 30%, rgba(255,79,163,.14), transparent 62%), radial-gradient(50% 60% at 72% 95%, rgba(72,230,255,.10), transparent 65%), linear-gradient(96deg, rgba(6,6,13,.985) 0%, rgba(6,6,13,.955) 43%, rgba(8,7,18,.78) 74%, rgba(8,7,18,.62) 100%); transition: opacity .5s ease, transform .5s ease, visibility .5s ease; }
+.intro.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(1.012); }
+.intro-grid { flex: 1 0 auto; width: 100%; max-width: 1400px; margin: 0 auto; padding: clamp(26px, 5vh, 58px) clamp(20px, 5vw, 76px) 24px; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(320px, .88fr); gap: clamp(28px, 5vw, 76px); align-items: center; }
+.hero { min-width: 0; }
+.hero > * { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+.hero > :nth-child(2) { animation-delay: .05s; }
+.hero > :nth-child(3) { animation-delay: .11s; }
+.hero > :nth-child(4) { animation-delay: .16s; }
+.hero > :nth-child(5) { animation-delay: .22s; }
+.eyebrow { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .65rem; font-weight: 500; letter-spacing: .13em; text-transform: uppercase; color: #b8b2d0; }
+.pulse-dot { width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: #62f2a5; box-shadow: 0 0 0 3px rgba(98,242,165,.14), 0 0 12px rgba(98,242,165,.85); animation: breathe 2.4s ease-in-out infinite; }
+.eyebrow-sep { opacity: .35; }
+.hero-title { margin: clamp(16px, 2.6vh, 28px) 0 clamp(16px, 2.5vh, 26px); display: flex; flex-direction: column; align-items: flex-start; font-family: "Unbounded", "Space Grotesk", sans-serif; font-weight: 900; font-size: clamp(4rem, 10.2vw, 9.6rem); line-height: .84; letter-spacing: -.055em; text-transform: uppercase; }
+.hero-title span { display: block; padding-right: .06em; }
+.hero-title .grad { padding-bottom: .04em; background: linear-gradient(98deg, #ff5da8 6%, #ffb45e 47%, #4fe8ff 93%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 36px rgba(255,93,168,.24)); }
+.hero-lead { margin: 0; font-size: clamp(1.15rem, 1.7vw, 1.5rem); font-weight: 500; line-height: 1.3; letter-spacing: -.01em; color: #f4f0ff; }
+.hero-lead em { font-style: normal; color: #ff85bd; white-space: nowrap; }
+.hero-copy { margin: 12px 0 26px; max-width: 540px; font-size: clamp(.92rem, 1.05vw, 1rem); line-height: 1.65; color: #aaa4c2; }
+.start-area { max-width: 580px; }
+.start-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 22px; }
+.cta { appearance: none; display: inline-flex; align-items: center; gap: 14px; padding: 9px 10px 9px 24px; border: 0; border-radius: 999px; background: #f6f1ff; color: #090811; font-weight: 600; font-size: 1rem; line-height: 1; cursor: pointer; box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 12px 44px rgba(255,79,163,.27); transition: transform .18s ease, box-shadow .18s ease; }
+.cta:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255,255,255,.35), 0 18px 54px rgba(255,79,163,.4); }
+.cta:active { transform: scale(.98); }
+.cta-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #090811; color: #fff; transition: transform .18s ease; }
+.cta:hover .cta-icon { transform: translateX(3px); }
+.text-link { appearance: none; display: inline-flex; align-items: center; gap: 8px; padding: 6px 0; border: 0; border-bottom: 1px solid rgba(255,255,255,.25); background: none; color: #e6e1f6; font-weight: 600; font-size: .92rem; cursor: pointer; transition: color .2s ease, border-color .2s ease; }
+.text-link:hover { color: #fff; border-color: #ff85bd; }
+.privacy { margin: 16px 0 0; display: flex; align-items: center; gap: 8px; font-size: .72rem; line-height: 1.45; color: rgba(255,255,255,.48); }
+.privacy svg { flex-shrink: 0; }
+.load-box { max-width: 560px; padding: 14px 16px 13px; border-radius: 18px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.11); }
+.load-head { display: flex; align-items: center; gap: 10px; font-size: .86rem; }
+.load-head strong { font-weight: 600; }
+#loadPct { margin-left: auto; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .7rem; color: #ffd7ea; }
+.spinner { width: 16px; height: 16px; flex-shrink: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.16); border-top-color: #ff85bd; animation: spin .8s linear infinite; }
+.load-bar { height: 4px; margin: 11px 0 12px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+#loadBarFill { display: block; width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff5da8, #ffb45e, #4fe8ff); transition: width .45s cubic-bezier(.2,.7,.2,1); }
+.load-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .6rem; letter-spacing: .04em; color: rgba(255,255,255,.36); }
+.load-steps li { display: inline-flex; gap: 6px; align-items: center; transition: color .25s ease; }
+.load-steps li span { opacity: .55; }
+.load-steps li.active { color: #fff; }
+.load-steps li.done { color: #62f2a5; }
+.start-error { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px 12px; align-items: start; max-width: 560px; padding: 14px 16px 14px 14px; border-radius: 18px; background: rgba(255,77,109,.09); border: 1px solid rgba(255,125,146,.36); box-shadow: 0 14px 40px rgba(0,0,0,.22); }
+.error-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,120,140,.16); border: 1px solid rgba(255,140,160,.42); color: #ffd5dc; font-family: "JetBrains Mono", monospace; font-weight: 500; font-size: .82rem; }
+#errTitle { display: block; font-weight: 600; font-size: .93rem; color: #fff; }
+#errText { margin: 3px 0 0; font-size: .79rem; line-height: 1.5; color: #d9ccd8; }
+.error-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 9px; }
+.mini-btn { appearance: none; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.17); background: rgba(255,255,255,.07); color: #fff; font-weight: 600; font-size: .76rem; cursor: pointer; transition: background .2s ease, transform .15s ease; }
+.mini-btn:hover { background: rgba(255,255,255,.13); }
+.mini-btn:active { transform: scale(.97); }
+.mini-btn.solid { background: #f6f1ff; color: #0b0a14; border-color: transparent; }
+.mini-btn.solid:hover { background: #fff; }
+
+.lineup { justify-self: end; width: 100%; max-width: 480px; animation: rise .8s .16s cubic-bezier(.2,.7,.2,1) both; }
+.lineup-head { display: flex; align-items: center; gap: 12px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; color: #a9a3c1; }
+.lineup-rule { flex: 1; height: 1px; background: rgba(255,255,255,.14); }
+.acts { display: flex; flex-direction: column; margin-top: 10px; }
+.act { --act-color: #ff5aa8; position: relative; display: grid; grid-template-columns: 28px 50px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 16px 8px 16px 14px; border: 0; border-top: 1px solid rgba(255,255,255,.1); background: transparent; color: inherit; text-align: left; cursor: pointer; transition: background .22s ease; }
+.act:last-child { border-bottom: 1px solid rgba(255,255,255,.1); }
+.act::before { content: ""; position: absolute; left: 0; top: 15px; bottom: 15px; width: 3px; border-radius: 3px; background: var(--act-color); opacity: .28; transition: opacity .22s ease, box-shadow .22s ease; }
+.act:hover { background: linear-gradient(90deg, rgba(255,255,255,.055), rgba(255,255,255,0)); }
+.act.is-active { background: linear-gradient(90deg, rgba(255,255,255,.07), rgba(255,255,255,0)); }
+.act.is-active::before { opacity: 1; box-shadow: 0 0 16px var(--act-color); }
+.act-no { align-self: start; padding-top: 4px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .64rem; letter-spacing: .04em; color: rgba(255,255,255,.38); }
+.act-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); color: var(--act-color); transition: background .22s ease, border-color .22s ease; }
+.act-icon svg { width: 25px; height: 25px; }
+.act.is-active .act-icon { background: rgba(255,255,255,.085); border-color: rgba(255,255,255,.24); }
+.act-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.act-name { font-family: "Unbounded", "Space Grotesk", sans-serif; font-weight: 700; font-size: 1rem; letter-spacing: -.025em; color: #f5f1ff; transition: color .22s ease; }
+.act.is-active .act-name { color: var(--act-color); }
+.act-desc { font-size: .79rem; line-height: 1.45; color: #a7a1be; }
+.act-key kbd { display: inline-block; padding: 4px 7px; border-radius: 6px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.03); font-size: .61rem; color: rgba(255,255,255,.5); }
+.act.is-active .act-key kbd { color: #fff; border-color: rgba(255,255,255,.24); }
+.lineup-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .59rem; letter-spacing: .09em; text-transform: uppercase; color: rgba(255,255,255,.36); }
+.intro-foot { flex: 0 0 auto; width: 100%; max-width: 1400px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 76px) 16px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 18px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .56rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.32); }
+
+/* ---------- Responsiv ---------- */
+@media (max-width: 1020px) {
+  .intro { background: radial-gradient(70% 55% at 85% 8%, rgba(255,79,163,.15), transparent 62%), radial-gradient(60% 50% at 20% 92%, rgba(72,230,255,.08), transparent 60%), linear-gradient(180deg, rgba(6,6,13,.95) 0%, rgba(7,6,15,.92) 55%, rgba(7,6,15,.89) 100%); }
+  .intro-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; align-items: start; padding-top: clamp(26px, 6vh, 52px); padding-bottom: 20px; }
+  .hero-title { font-size: clamp(3.6rem, 15vw, 7.4rem); }
+  .lineup { justify-self: start; max-width: 560px; }
+}
+@media (max-width: 860px) {
+  #topbar { flex-wrap: wrap; gap: 8px 10px; padding: 10px 12px 0; }
+  .brand { order: 1; }
+  .brand-mark { width: 29px; height: 29px; }
+  .brand-name { font-size: .77rem; }
+  .top-meta { order: 2; margin-left: auto; }
+  .mode-chip { padding: 7px 10px; font-size: .57rem; }
+  .tabs { order: 3; width: 100%; justify-content: space-between; gap: 2px; padding: 3px; }
+  .tab { flex: 1; justify-content: center; gap: 6px; padding: 8px 6px; font-size: .77rem; }
+  .tab kbd { display: none; }
+  .tab svg { width: 15px; height: 15px; }
+  #stageInfo { flex-direction: column; align-items: stretch; gap: 8px; left: 12px; right: 12px; }
+  #hud { width: 100%; max-width: none; min-width: 0; padding: 8px 12px 9px; border-radius: 16px; }
+  .hud-body { margin-top: 2px; }
+  #hudValue { font-size: 1.28rem; }
+  #hudSub { font-size: .63rem; }
+  .hud-meter { margin-top: 6px; }
+  #guide { flex: 0 1 auto; max-width: none; gap: 10px; padding: 9px 11px 9px 13px; border-radius: 16px; }
+  #guideText { font-size: .76rem; }
+  .guide-sub { font-size: .67rem; }
+  .penta-toggle { padding: 7px 10px; font-size: .65rem; }
+}
+@media (max-width: 600px) {
+  .deck-inner { padding: 10px 12px 0; }
+  .controls { gap: 10px; }
+  .control-head { flex-direction: column; align-items: flex-start; gap: 1px; margin-bottom: 3px; }
+  .control label { font-size: .69rem; }
+  .control output { font-size: .62rem; }
+  input[type="range"] { height: 24px; }
+  #wave { height: 30px; margin-top: 2px; }
+  .hero-title { font-size: clamp(3.35rem, 19vw, 5.4rem); }
+  .hero-copy { margin-bottom: 22px; font-size: .9rem; }
+  .cta { gap: 11px; padding: 8px 9px 8px 20px; font-size: .94rem; }
+  .cta-icon { width: 38px; height: 38px; }
+  .text-link { font-size: .86rem; }
+  .act { grid-template-columns: 23px 42px minmax(0, 1fr) auto; gap: 10px; padding: 12px 4px 12px 12px; }
+  .act-icon { width: 40px; height: 40px; border-radius: 12px; }
+  .act-icon svg { width: 21px; height: 21px; }
+  .act-name { font-size: .92rem; }
+  .act-desc { font-size: .74rem; }
+  .intro-foot { padding: 0 20px 16px; font-size: .53rem; }
+}
+@media (max-width: 380px) {
+  .tab { font-size: .7rem; }
+  .tab svg { display: none; }
+  .penta-toggle { padding: 6px 8px; font-size: .6rem; }
+  #guideText { font-size: .72rem; }
+  .guide-sub { font-size: .63rem; }
+}
+@media (max-height: 560px) and (max-width: 1020px) {
+  .intro-grid { padding-top: 18px; gap: 18px; }
+  .hero-copy { margin-bottom: 16px; }
+  .guide-sub { display: none; }
+}
+/* Quer gehaltene Smartphones: alles kompakt in wenigen Zeilen, damit das Spielfeld hoch bleibt. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #topbar { flex-wrap: nowrap; gap: 8px 10px; padding: 8px 14px 0; }
+  .brand { order: initial; }
+  .brand-mark { width: 27px; height: 27px; }
+  .brand-name { font-size: .74rem; }
+  .top-meta { order: initial; margin-left: 0; }
+  .mode-chip { padding: 6px 9px; font-size: .54rem; }
+  .tabs { order: initial; flex: 0 1 auto; width: auto; margin: 0 auto; padding: 3px; gap: 2px; }
+  .tab { flex: 0 0 auto; padding: 7px 9px; font-size: .72rem; gap: 6px; }
+  .tab svg { display: block; width: 14px; height: 14px; }
+  .tab kbd { display: none; }
+  #stageInfo { flex-direction: row; align-items: flex-start; gap: 8px; left: 14px; right: 14px; }
+  #hud { width: auto; min-width: 186px; max-width: 240px; padding: 6px 10px 7px; border-radius: 14px; }
+  .hud-head { font-size: .52rem; gap: 8px; }
+  .hud-body { margin-top: 0; gap: 6px; }
+  #hudValue { font-size: 1.05rem; }
+  #hudSub { font-size: .56rem; max-width: 140px; }
+  .hud-meter { margin-top: 4px; height: 3px; }
+  #guide { flex: 1 1 auto; max-width: none; padding: 7px 9px 7px 11px; gap: 8px; border-radius: 14px; }
+  .guide-kicker { font-size: .52rem; }
+  #guideText { font-size: .7rem; line-height: 1.32; }
+  .guide-sub { display: none; }
+  .penta-toggle { padding: 6px 8px; font-size: .6rem; gap: 6px; }
+  .deck-inner { padding: 6px 14px 2px; }
+  .controls { gap: 20px; }
+  .control-head { flex-direction: row; align-items: baseline; margin-bottom: 0; gap: 6px; }
+  .control label { font-size: .68rem; }
+  .control output { font-size: .6rem; }
+  input[type="range"] { height: 20px; }
+  #wave { height: 18px; margin-top: 0; }
+  .toast { bottom: calc(var(--deck-h, 70px) + 8px); padding: 8px 10px 8px 12px; font-size: .72rem; }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 740px) {
+  .brand-name { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; transition-duration: .001ms !important; }
+}
+</style>
+</head>
+<body>
+<div id="app" data-instrument="theremin" data-mode="idle">
+  <video id="camera" playsinline muted autoplay aria-hidden="true"></video>
+  <div id="shade" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="pointerLayer" aria-hidden="true"></div>
+
+  <header id="topbar">
+    <div class="brand" aria-label="AIR BAND">
+      <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <defs><linearGradient id="ab-grad" x1="6" y1="28" x2="30" y2="8" gradientUnits="userSpaceOnUse"><stop stop-color="#ff5da8"/><stop offset=".5" stop-color="#ffb45e"/><stop offset="1" stop-color="#4fe8ff"/></linearGradient></defs>
+        <rect x="1" y="1" width="34" height="34" rx="11" fill="rgba(255,255,255,.055)" stroke="rgba(255,255,255,.16)"/>
+        <path d="M9 23V13M14 27V9M19 21V15M24 25V11M29 22V14" stroke="url(#ab-grad)" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name">AIR BAND</span>
+    </div>
+    <nav class="tabs" aria-label="Instrument wählen">
+      <button class="tab is-active" type="button" data-inst="theremin" aria-pressed="true" title="Theremin (Taste 1)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M9 21h6"/><path d="M8.5 6.5a5 5 0 0 1 0 4M15.5 6.5a5 5 0 0 0 0 4"/><path d="M5.5 4.5a8.5 8.5 0 0 1 0 8M18.5 4.5a8.5 8.5 0 0 0 0 8"/><circle cx="12" cy="7" r="1.6" fill="currentColor" stroke="none"/></svg>
+        <span>Theremin</span><kbd>1</kbd>
+      </button>
+      <button class="tab" type="button" data-inst="drums" aria-pressed="false" title="Drums (Taste 2)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="9" rx="7.5" ry="3"/><path d="M4.5 9v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V9"/><path d="M6 21l3-5M18 21l-3-5M8 5.5l3 2M16 5.5l-3 2"/></svg>
+        <span>Drums</span><kbd>2</kbd>
+      </button>
+      <button class="tab" type="button" data-inst="harp" aria-pressed="false" title="Luft-Harfe (Taste 3)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20C5 10 10 4 19 4v16H5z"/><path d="M9 20V8M13 20V6M17 20V5"/></svg>
+        <span>Luft-Harfe</span><kbd>3</kbd>
+      </button>
+    </nav>
+    <div class="top-meta">
+      <div class="mode-chip" id="modeChip" data-mode="idle" role="status"><i aria-hidden="true"></i><span id="modeText">Bereit</span></div>
+    </div>
+  </header>
+
+  <main id="stage" tabindex="-1" aria-label="Spielfeld">
+    <section id="stageInfo" aria-label="Status und Anleitung">
+      <div id="hud" class="glass" aria-live="off">
+        <div class="hud-head"><span id="hudLabel">THEREMIN</span><span id="hudState">BEREIT</span></div>
+        <div class="hud-body"><strong id="hudValue">—</strong><span id="hudSub">Rechte Hand zeigen</span></div>
+        <div class="hud-meter" aria-hidden="true"><i id="hudMeterFill"></i></div>
+      </div>
+      <div id="guide" class="glass">
+        <div class="guide-copy">
+          <span class="guide-kicker" id="guideKicker">THEREMIN · SO GEHT’S</span>
+          <p id="guideText">Rechte Hand nach links/rechts für die Tonhöhe. Linke Hand nach oben/unten für die Lautstärke.</p>
+          <p class="guide-sub" id="guideSub">Einrasten auf C-Moll-Pentatonik per Schalter oder Taste P.</p>
+        </div>
+        <button id="pentaToggle" class="penta-toggle" type="button" aria-pressed="true" title="Auf C-Moll-Pentatonik einrasten (Taste P)">
+          <span class="switch-dot" aria-hidden="true"></span><span id="pentaLabel">Pentatonik an</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <section id="deck" aria-label="Klangregler">
+    <div class="deck-inner">
+      <div class="controls">
+        <div class="control">
+          <div class="control-head"><label for="volume">Lautstärke</label><output id="volumeOut" for="volume">72 %</output></div>
+          <input type="range" id="volume" min="0" max="100" step="1" value="72" aria-label="Lautstärke">
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="reverb">Hall</label><output id="reverbOut" for="reverb">35 %</output></div>
+          <input type="range" id="reverb" min="0" max="100" step="1" value="35" aria-label="Hall">
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="sensitivity">Empfindlichkeit</label><output id="sensitivityOut" for="sensitivity">55 %</output></div>
+          <input type="range" id="sensitivity" min="0" max="100" step="1" value="55" aria-label="Empfindlichkeit">
+        </div>
+      </div>
+      <canvas id="wave" aria-hidden="true"></canvas>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status" hidden>
+    <span class="toast-dot" aria-hidden="true"></span><p id="toastText"></p><button id="toastClose" type="button">OK</button>
+  </div>
+  <div id="srStatus" class="sr-only" aria-live="polite"></div>
+
+  <section id="intro" class="intro" aria-labelledby="introTitle">
+    <div class="intro-grid">
+      <div class="hero">
+        <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Webcam-Instrument <span class="eyebrow-sep">/</span> Kein Tracking vor dem Start</p>
+        <h1 id="introTitle" class="hero-title"><span>AIR</span><span class="grad">BAND</span></h1>
+        <p class="hero-lead">Drei Instrumente. Zwei Hände. <em>Kein Berühren.</em></p>
+        <p class="hero-copy">Werde selbst zum Instrument: Steuere Theremin, Drums und Luft-Harfe nur mit deinen Händen vor der Kamera. Alles klingt und leuchtet direkt in deinem Browser.</p>
+        <div class="start-area">
+          <div id="startActions" class="start-actions">
+            <button id="startBtn" class="cta" type="button"><span id="startBtnLabel">Konsole starten</span><span class="cta-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+            <button id="noCamBtn" class="text-link" type="button">Ohne Kamera spielen <span aria-hidden="true">→</span></button>
+          </div>
+          <div id="loadBox" class="load-box" hidden aria-live="polite">
+            <div class="load-head"><span class="spinner" aria-hidden="true"></span><strong id="loadTitle">Konsole wird vorbereitet</strong><span id="loadPct">0 %</span></div>
+            <div class="load-bar" aria-hidden="true"><i id="loadBarFill"></i></div>
+            <ol class="load-steps">
+              <li data-step="0"><span>01</span> Kamera öffnen</li>
+              <li data-step="1"><span>02</span> Handmodell laden</li>
+              <li data-step="2"><span>03</span> Tracking starten</li>
+            </ol>
+          </div>
+          <div id="startError" class="start-error" role="alert" hidden>
+            <div class="error-icon" aria-hidden="true">!</div>
+            <div><strong id="errTitle">Start fehlgeschlagen</strong><p id="errText"></p></div>
+            <div class="error-actions"><button id="retryBtn" class="mini-btn solid" type="button">Erneut versuchen</button><button id="fallbackBtn" class="mini-btn" type="button">Mit Maus &amp; Touch spielen</button></div>
+          </div>
+          <p class="privacy"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Kamera und Klang bleiben lokal. Kein Upload, kein Konto.</span></p>
+        </div>
+      </div>
+
+      <aside class="lineup" aria-label="Instrumente">
+        <div class="lineup-head"><span>Das Programm</span><span class="lineup-rule" aria-hidden="true"></span><span>01—03</span></div>
+        <div class="acts" role="group" aria-label="Start-Instrument wählen">
+          <button class="act is-active" type="button" data-inst="theremin" aria-pressed="true" style="--act-color:#ff5aa8">
+            <span class="act-no">01</span>
+            <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M9 21h6"/><path d="M8.5 6.5a5 5 0 0 1 0 4M15.5 6.5a5 5 0 0 0 0 4"/><path d="M5.5 4.5a8.5 8.5 0 0 1 0 8M18.5 4.5a8.5 8.5 0 0 0 0 8"/><circle cx="12" cy="7" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+            <span class="act-body"><span class="act-name">Theremin</span><span class="act-desc">Rechte Hand: Tonhöhe. Linke Hand: Lautstärke.</span></span>
+            <span class="act-key"><kbd>1</kbd></span>
+          </button>
+          <button class="act" type="button" data-inst="drums" aria-pressed="false" style="--act-color:#ffb045">
+            <span class="act-no">02</span>
+            <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="9" rx="7.5" ry="3"/><path d="M4.5 9v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V9"/><path d="M6 21l3-5M18 21l-3-5M8 5.5l3 2M16 5.5l-3 2"/></svg></span>
+            <span class="act-body"><span class="act-name">Drums</span><span class="act-desc">Zeigefinger schnell nach unten ziehen – sechs Pads.</span></span>
+            <span class="act-key"><kbd>2</kbd></span>
+          </button>
+          <button class="act" type="button" data-inst="harp" aria-pressed="false" style="--act-color:#48e6ff">
+            <span class="act-no">03</span>
+            <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20C5 10 10 4 19 4v16H5z"/><path d="M9 20V8M13 20V6M17 20V5"/></svg></span>
+            <span class="act-body"><span class="act-name">Luft-Harfe</span><span class="act-desc">Hand durch die Saiten streichen – 13 Töne.</span></span>
+            <span class="act-key"><kbd>3</kbd></span>
+          </button>
+        </div>
+        <div class="lineup-foot"><span>Kopfhörer klingen besser.</span><span aria-hidden="true">···</span></div>
+      </aside>
+    </div>
+    <footer class="intro-foot"><span>MediaPipe Hand Landmarker 0.10.21 · Web Audio API</span><span>Läuft lokal in deinem Browser</span></footer>
+  </section>
+</div>
+<script type="module">
+/* ==========================================================================
+   AIR BAND — Eingabe, Audio, Instrumente und Darstellung in einer Datei.
+   Aufbau: Daten → Audio-Engine → Handtracking/Zeiger → Instrumente → Canvas → Oberfläche.
+   ========================================================================== */
+const MP_VERSION = '0.10.21';
+const MP_BUNDLE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/vision_bundle.mjs`;
+const MP_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`;
+const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+
+const THEMES = {
+  theremin: { label: 'Theremin', accent: '#ff5aa8', rgb: '255, 90, 168', accent2: '#9a7bff', rgb2: '154, 123, 255', soft: '#ffc2df' },
+  drums: { label: 'Drums', accent: '#ffb045', rgb: '255, 176, 69', accent2: '#ff5c7a', rgb2: '255, 92, 122', soft: '#ffe0ad' },
+  harp: { label: 'Luft-Harfe', accent: '#48e6ff', rgb: '72, 230, 255', accent2: '#8f8bff', rgb2: '143, 139, 255', soft: '#c4f6ff' }
+};
+const KEY_TO_INST = { '1': 'theremin', '2': 'drums', '3': 'harp' };
+const HAND_COLORS = { left: '#5fe7ff', right: '#ff62ae' };
+const HAND_RGB = { left: '95, 231, 255', right: '255, 98, 174' };
+const HAND_CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const TIPS = new Set([4, 8, 12, 16, 20]);
+const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const PENTA_OFFSETS = [0, 3, 5, 7, 10];
+const PENTA_MIDIS = (() => { const a = []; for (let o = 0; o < 4; o++) for (const s of PENTA_OFFSETS) { const m = 48 + o * 12 + s; if (m <= 84) a.push(m); } return a; })();
+const HARP_MIDIS = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88];
+const TAU = Math.PI * 2;
+
+const GUIDE_TEXTS = {
+  theremin: {
+    kicker: 'THEREMIN · SO GEHT’S',
+    camera: 'Rechte Hand nach links/rechts für die Tonhöhe. Linke Hand nach oben/unten für die Lautstärke.',
+    cameraSub: 'Ohne linke Hand ist die Lautstärke mittel. Pentatonik rastet auf C-Moll ein (Taste P).',
+    pointer: 'Maus oder Finger nach links/rechts für die Tonhöhe. Mausrad oder zweiter Finger (Touch) regelt die Lautstärke.',
+    pointerSub: 'Pentatonik per Schalter oder Taste P umschalten. Tasten 1–3 wechseln das Instrument.'
+  },
+  drums: {
+    kicker: 'DRUMS · SO GEHT’S',
+    camera: 'Zeigefinger über ein Pad halten und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Anschlagstärke.',
+    cameraSub: '6 Pads: Kick, Snare, Hi-Hat, Clap, Tom und Crash. Eine kurze Sperrzeit verhindert Doppeltreffer.',
+    pointer: 'Maus oder Finger über ein Pad bewegen und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Anschlagstärke.',
+    pointerSub: '6 Pads: Kick, Snare, Hi-Hat, Clap, Tom und Crash. Tasten 1–3 wechseln das Instrument.'
+  },
+  harp: {
+    kicker: 'LUFT-HARFE · SO GEHT’S',
+    camera: 'Mit dem Zeigefinger quer durch die Saiten streichen. Schnelle Bewegungen spielen lauter.',
+    cameraSub: '13 Saiten in C-Dur-Pentatonik. Beide Hände können gleichzeitig über die Saiten fahren.',
+    pointer: 'Maus oder Finger quer durch die Saiten ziehen. Schnelle Bewegungen spielen lauter.',
+    pointerSub: '13 Saiten in C-Dur-Pentatonik. Tasten 1–3 wechseln das Instrument.'
+  }
+};
+
+const DRUM_DEFS = [
+  { id: 'kick', name: 'Kick', color: '#ff4d7d', pan: 0, row: 1, col: 0 },
+  { id: 'snare', name: 'Snare', color: '#ffad4d', pan: 0.04, row: 1, col: 1 },
+  { id: 'hihat', name: 'Hi-Hat', color: '#ffe36e', pan: 0.22, row: 1, col: 2 },
+  { id: 'clap', name: 'Clap', color: '#ff805c', pan: -0.08, row: 0, col: 1 },
+  { id: 'tom', name: 'Tom', color: '#d58bff', pan: -0.26, row: 0, col: 0 },
+  { id: 'crash', name: 'Crash', color: '#ff625f', pan: 0.26, row: 0, col: 2 }
+];
+
+/* ---------- Kleine Helfer ---------- */
+const clamp = (v, min = 0, max = 1) => (v < min ? min : v > max ? max : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const mapRange = (v, a, b, c, d) => c + ((v - a) / (b - a)) * (d - c);
+const RGB_CACHE = new Map();
+function hexToRgb(hex) {
+  let c = RGB_CACHE.get(hex);
+  if (!c) {
+    let h = String(hex).replace('#', '');
+    if (h.length === 3) h = h.split('').map((x) => x + x).join('');
+    const n = parseInt(h, 16);
+    c = { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    RGB_CACHE.set(hex, c);
+  }
+  return c;
+}
+function rgba(hex, a = 1) { const c = hexToRgb(hex); return `rgba(${c.r},${c.g},${c.b},${a})`; }
+function rgbStr(hex) { const c = hexToRgb(hex); return `${c.r}, ${c.g}, ${c.b}`; }
+function rgbToHex(r, g, b) { return '#' + [r, g, b].map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join(''); }
+function fmtHz(f) { return Number(f).toFixed(1).replace('.', ','); }
+function noteName(m) { m = Math.round(m); return NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
+function wait(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+function sampleStops(stops, t) {
+  const scaled = t * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(scaled));
+  const f = scaled - i;
+  return { r: lerp(stops[i][0], stops[i + 1][0], f), g: lerp(stops[i][1], stops[i + 1][1], f), b: lerp(stops[i][2], stops[i + 1][2], f) };
+}
+
+/* ---------- DOM & Zustand ---------- */
+const $ = (id) => document.getElementById(id);
+const app = $('app');
+const video = $('camera');
+const fxCanvas = $('fx');
+const FX = fxCanvas.getContext('2d');
+const waveCanvas = $('wave');
+let WAVE = { ctx: null, w: 0, h: 0 };
+const pointerLayer = $('pointerLayer');
+const topbar = $('topbar');
+const stageInfo = $('stageInfo');
+const deck = $('deck');
+const intro = $('intro');
+const modeChip = $('modeChip');
+const modeText = $('modeText');
+const hudLabel = $('hudLabel');
+const hudState = $('hudState');
+const hudValue = $('hudValue');
+const hudSub = $('hudSub');
+const hudMeterFill = $('hudMeterFill');
+const guideKicker = $('guideKicker');
+const guideText = $('guideText');
+const guideSub = $('guideSub');
+const pentaToggle = $('pentaToggle');
+const pentaLabel = $('pentaLabel');
+const volumeInput = $('volume');
+const reverbInput = $('reverb');
+const sensitivityInput = $('sensitivity');
+const volumeOut = $('volumeOut');
+const reverbOut = $('reverbOut');
+const sensitivityOut = $('sensitivityOut');
+const toastEl = $('toast');
+const toastText = $('toastText');
+const toastClose = $('toastClose');
+const srStatus = $('srStatus');
+const startActions = $('startActions');
+const startBtn = $('startBtn');
+const noCamBtn = $('noCamBtn');
+const loadBox = $('loadBox');
+const loadTitle = $('loadTitle');
+const loadPct = $('loadPct');
+const loadBarFill = $('loadBarFill');
+const loadSteps = Array.from(document.querySelectorAll('.load-steps li'));
+const startError = $('startError');
+const errTitle = $('errTitle');
+const errText = $('errText');
+const retryBtn = $('retryBtn');
+const fallbackBtn = $('fallbackBtn');
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state = {
+  instrument: 'theremin', instrumentReady: false, starting: false, mode: 'idle', penta: true,
+  settings: { volume: 72, reverb: 35, sensitivity: 55 },
+  cameraStream: null, handLandmarker: null, trackerLoadPromise: null, startAttempt: 0,
+  lastDetectAt: -1e9, lastVideoTime: -1, lastFrame: 0,
+  debug: new URLSearchParams(location.search).has('debug')
+};
+const view = { w: 1, h: 1, dpr: 1 };
+let activeField = { left: 0, right: 1, top: 0, bottom: 1, w: 1, h: 1 };
+let dust = [];
+const ui = { hud: { label: '', state: '', value: '', sub: '', meter: -1 }, lastHudAt: 0 };
+
+/* ---------- Instrument-Laufzeit ---------- */
+const theremin = { displayMidi: null, lastSparkAt: -1e9, rightOn: false, midi: null, freq: null, vol: 0 };
+const drums = {
+  pads: DRUM_DEFS.map((def, idx) => ({ ...def, idx, rect: { x: 0, y: 0, w: 0, h: 0, cx: 0, cy: 0 }, flash: 0, hover: false, cooldownUntil: 0, lastStrength: 0 })),
+  lastHitAt: -1e9, lastStrength: 0, lastPad: -1, hitCount: 0, log: []
+};
+const HARP_STOPS = [[67, 232, 255], [111, 157, 255], [193, 120, 255], [255, 108, 203], [255, 179, 92]];
+const harp = {
+  strings: HARP_MIDIS.map((midi, i) => {
+    const rgb = sampleStops(HARP_STOPS, i / (HARP_MIDIS.length - 1));
+    return { midi, freq: 440 * Math.pow(2, (midi - 69) / 12), name: noteName(midi), color: rgbToHex(rgb.r, rgb.g, rgb.b), rgb: `${Math.round(rgb.r)}, ${Math.round(rgb.g)}, ${Math.round(rgb.b)}`, vib: 0, hover: false, lastPluck: -1e9, x: 0 };
+  }),
+  lastString: -1, lastStrength: 0, lastPluckAt: -1e9, pluckCount: 0
+};
+
+/* ---------- Audio-Engine ---------- */
+const audio = { ctx: null, master: null, analyser: null, inputBus: null, dryGain: null, wetGain: null, convolver: null, theremin: null, noiseBuffer: null, timeBytes: null };
+const volumeCurve = (v) => Math.pow(clamp(v, 0, 100) / 100, 1.6) * 0.95;
+const reverbCurve = (v) => Math.pow(clamp(v, 0, 100) / 100, 1.25) * 0.82;
+function rampLinear(param, target, now, dur) {
+  try {
+    if (typeof param.cancelAndHoldAtTime === 'function') param.cancelAndHoldAtTime(now);
+    else { param.cancelScheduledValues(now); param.setValueAtTime(param.value, now); }
+  } catch (err) { param.cancelScheduledValues(now); param.setValueAtTime(param.value, now); }
+  param.linearRampToValueAtTime(target, now + dur);
+}
+function createReverbIR(ctx, seconds) {
+  const rate = ctx.sampleRate, length = Math.max(1, Math.floor(rate * seconds));
+  const buf = ctx.createBuffer(2, length, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = buf.getChannelData(ch);
+    let lp = 0, lp2 = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / length, white = Math.random() * 2 - 1;
+      lp += 0.3 * (white - lp); lp2 += 0.12 * (lp - lp2);
+      const early = i < rate * 0.09 ? white * Math.exp(-i / (rate * 0.023)) * 0.55 : 0;
+      const fadeIn = Math.min(1, i / (rate * 0.012));
+      data[i] = (lp2 * 1.5 + lp * 0.35 + early) * Math.pow(1 - t, 2.4) * fadeIn;
+    }
+  }
+  return buf;
+}
+function createTheremin(ctx) {
+  const out = ctx.createGain(); out.gain.value = 0;
+  const filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 4800; filter.Q.value = 0.5;
+  const oscA = ctx.createOscillator(); oscA.type = 'sine'; oscA.frequency.value = 220;
+  const oscB = ctx.createOscillator(); oscB.type = 'triangle'; oscB.frequency.value = 440;
+  const gA = ctx.createGain(); gA.gain.value = 0.62;
+  const gB = ctx.createGain(); gB.gain.value = 0.13;
+  const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 5.1;
+  const lfoGain = ctx.createGain(); lfoGain.gain.value = 4.5;
+  lfo.connect(lfoGain); lfoGain.connect(oscA.detune); lfoGain.connect(oscB.detune);
+  oscA.connect(gA); gA.connect(filter); oscB.connect(gB); gB.connect(filter); filter.connect(out); out.connect(audio.inputBus);
+  oscA.start(); oscB.start(); lfo.start();
+  audio.theremin = { out, filter, oscA, oscB, gA, gB, lfo, rightOn: false, midi: null, freq: null, vol: 0 };
+}
+function ensureAudio() {
+  if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {}); return audio.ctx; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { const e = new Error('Dein Browser unterstützt die Web Audio API nicht. Öffne die Seite in einem aktuellen Browser.'); e.kind = 'audio'; e.title = 'Audio nicht verfügbar'; throw e; }
+  let ctx;
+  try { ctx = new AC({ latencyHint: 'interactive' }); } catch (err) { ctx = new AC(); }
+  audio.ctx = ctx;
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  const inputBus = ctx.createGain(); inputBus.gain.value = 0.92;
+  const dry = ctx.createGain(); dry.gain.value = 1;
+  const conv = ctx.createConvolver(); conv.buffer = createReverbIR(ctx, 2.8);
+  const wet = ctx.createGain(); wet.gain.value = reverbCurve(state.settings.reverb);
+  const mix = ctx.createGain(); mix.gain.value = 1;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.22;
+  const master = ctx.createGain(); master.gain.value = volumeCurve(state.settings.volume);
+  const analyser = ctx.createAnalyser(); analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0.82;
+  inputBus.connect(dry); dry.connect(mix); inputBus.connect(conv); conv.connect(wet); wet.connect(mix); mix.connect(comp); comp.connect(master); master.connect(analyser); analyser.connect(ctx.destination);
+  audio.inputBus = inputBus; audio.dryGain = dry; audio.convolver = conv; audio.wetGain = wet; audio.master = master; audio.analyser = analyser; audio.timeBytes = new Uint8Array(analyser.fftSize);
+  createTheremin(ctx);
+  return ctx;
+}
+function applyVolume(v, instant = false) {
+  state.settings.volume = v;
+  if (!audio.master || !audio.ctx) return;
+  const target = volumeCurve(v);
+  if (instant) audio.master.gain.value = target; else rampLinear(audio.master.gain, target, audio.ctx.currentTime, 0.06);
+}
+function applyReverb(v, instant = false) {
+  state.settings.reverb = v;
+  if (!audio.wetGain || !audio.ctx) return;
+  const target = reverbCurve(v);
+  if (instant) audio.wetGain.gain.value = target; else rampLinear(audio.wetGain.gain, target, audio.ctx.currentTime, 0.08);
+}
+function getNoiseBuffer(ctx) {
+  if (audio.noiseBuffer && audio.noiseBuffer.sampleRate === ctx.sampleRate) return audio.noiseBuffer;
+  const len = Math.floor(ctx.sampleRate * 2), buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  audio.noiseBuffer = buf; return buf;
+}
+function noiseSource(ctx, t, dur) { const src = ctx.createBufferSource(); src.buffer = getNoiseBuffer(ctx); src.loop = true; src.start(t, Math.random() * 1.2, dur); return src; }
+function decayEnvelope(param, t, peak, attack, decay, hold = 0) {
+  const p = Math.max(0.0002, peak);
+  param.setValueAtTime(0.0001, t);
+  param.linearRampToValueAtTime(p, t + attack);
+  if (hold > 0) param.setValueAtTime(p, t + attack + hold);
+  param.exponentialRampToValueAtTime(0.0001, t + attack + hold + decay);
+}
+function connectPanned(ctx, pan) {
+  const out = ctx.createGain();
+  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); out.connect(p); p.connect(audio.inputBus); }
+  else out.connect(audio.inputBus);
+  return out;
+}
+/* ---------- Synthese: Drums (alles Noise + Oszillatoren) ---------- */
+function synthKick(ctx, t, s, out) {
+  const f0 = 138 + 42 * s, f1 = 44 + 7 * s;
+  const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.setValueAtTime(f0, t); osc.frequency.exponentialRampToValueAtTime(f1, t + 0.11);
+  const g = ctx.createGain(); decayEnvelope(g.gain, t, 0.74 * (0.55 + 0.45 * s), 0.004, 0.25 + 0.2 * s); osc.connect(g); g.connect(out); osc.start(t); osc.stop(t + 0.62);
+  const o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.setValueAtTime(f0 * 1.6, t); o2.frequency.exponentialRampToValueAtTime(f1 * 2, t + 0.06);
+  const g2 = ctx.createGain(); decayEnvelope(g2.gain, t, 0.14 * (0.5 + 0.5 * s), 0.003, 0.085); o2.connect(g2); g2.connect(out); o2.start(t); o2.stop(t + 0.22);
+  const n = noiseSource(ctx, t, 0.05), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1600;
+  const gn = ctx.createGain(); decayEnvelope(gn.gain, t, 0.11 * (0.4 + 0.6 * s), 0.002, 0.02); n.connect(hp); hp.connect(gn); gn.connect(out);
+}
+function synthSnare(ctx, t, s, out) {
+  const n = noiseSource(ctx, t, 0.42), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1300; hp.Q.value = 0.7;
+  const g = ctx.createGain(); decayEnvelope(g.gain, t, 0.34 * (0.55 + 0.45 * s), 0.003, 0.15 + 0.09 * s); n.connect(hp); hp.connect(g); g.connect(out);
+  const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(188, t); o.frequency.exponentialRampToValueAtTime(146, t + 0.09);
+  const g2 = ctx.createGain(); decayEnvelope(g2.gain, t, 0.25 * (0.5 + 0.5 * s), 0.003, 0.1); o.connect(g2); g2.connect(out); o.start(t); o.stop(t + 0.3);
+}
+function synthHihat(ctx, t, s, out) {
+  const n = noiseSource(ctx, t, 0.34), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500; hp.Q.value = 0.7;
+  const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 9000; pk.Q.value = 1.1; pk.gain.value = 8;
+  const g = ctx.createGain(); decayEnvelope(g.gain, t, 0.3 * (0.5 + 0.5 * s), 0.002, 0.05 + 0.055 * s); n.connect(hp); hp.connect(pk); pk.connect(g); g.connect(out);
+}
+function synthClap(ctx, t, s, out) {
+  const n = noiseSource(ctx, t, 0.6), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1250; bp.Q.value = 1.0;
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 650;
+  const g = ctx.createGain(), peak = Math.max(0.0004, 0.34 * (0.55 + 0.45 * s) * 1.15);
+  const tail = 0.18 + 0.05 * s;
+  const pts = [[0.002, peak], [0.011, peak * 0.12], [0.017, peak * 0.9], [0.026, peak * 0.12], [0.032, peak], [0.043, peak * 0.14], [0.049, peak * 0.95], [0.049 + tail, 0.0001]];
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(pts[0][1], t + pts[0][0]);
+  for (let i = 1; i < pts.length; i++) g.gain.exponentialRampToValueAtTime(Math.max(0.0001, pts[i][1]), t + pts[i][0]);
+  n.connect(bp); bp.connect(hp); hp.connect(g); g.connect(out);
+}
+function synthTom(ctx, t, s, out) {
+  const f0 = 195 + 35 * s, f1 = 96 + 10 * s;
+  const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + 0.2);
+  const g = ctx.createGain(); decayEnvelope(g.gain, t, 0.7 * (0.55 + 0.45 * s), 0.004, 0.32 + 0.08 * s); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.78);
+  const o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.setValueAtTime(f0 * 2, t); o2.frequency.exponentialRampToValueAtTime(f1 * 2, t + 0.12);
+  const g2 = ctx.createGain(); decayEnvelope(g2.gain, t, 0.11 * (0.5 + 0.5 * s), 0.003, 0.1); o2.connect(g2); g2.connect(out); o2.start(t); o2.stop(t + 0.3);
+}
+function synthCrash(ctx, t, s, out) {
+  const n = noiseSource(ctx, t, 1.55), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3800; hp.Q.value = 0.6;
+  const g = ctx.createGain(); decayEnvelope(g.gain, t, 0.33 * (0.55 + 0.45 * s), 0.004, 1.02 + 0.28 * s); n.connect(hp); hp.connect(g); g.connect(out);
+  const hp2 = ctx.createBiquadFilter(); hp2.type = 'highpass'; hp2.frequency.value = 4500;
+  const mg = ctx.createGain(); mg.gain.value = 1; hp2.connect(mg); mg.connect(out);
+  for (const f of [5230, 6890, 8110]) {
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; const og = ctx.createGain();
+    decayEnvelope(og.gain, t, 0.022 * (0.5 + 0.5 * s), 0.004, 0.65); o.connect(og); og.connect(hp2); o.start(t); o.stop(t + 0.75);
+  }
+}
+function playDrumSound(id, strength, when, pan) {
+  if (!audio.ctx) return;
+  const ctx = audio.ctx, s = clamp(strength, 0.05, 1), t = Math.max(ctx.currentTime + 0.001, when ?? ctx.currentTime + 0.003), out = connectPanned(ctx, pan);
+  if (id === 'kick') synthKick(ctx, t, s, out);
+  else if (id === 'snare') synthSnare(ctx, t, s, out);
+  else if (id === 'hihat') synthHihat(ctx, t, s, out);
+  else if (id === 'clap') synthClap(ctx, t, s, out);
+  else if (id === 'tom') synthTom(ctx, t, s, out);
+  else if (id === 'crash') synthCrash(ctx, t, s, out);
+}
+
+/* ---------- Synthese: Luft-Harfe (additive Plucks mit Rausch-Anschlag) ---------- */
+function playHarpSound(freq, strength, pan, when) {
+  if (!audio.ctx) return;
+  const ctx = audio.ctx, s = clamp(strength, 0.05, 1), t = Math.max(ctx.currentTime + 0.001, when), out = connectPanned(ctx, pan);
+  const base = 0.105 + 0.11 * s, bright = 0.42 + 0.58 * s, pitchScale = clamp(Math.pow(261.6 / freq, 0.25), 0.72, 1.1);
+  const partials = [[1, 1, 1.5], [2, 0.4, 1.08], [3, 0.25, 0.76], [4, 0.14, 0.52], [5, 0.08, 0.36], [6, 0.05, 0.26]];
+  for (const [mul, amp, dur] of partials) {
+    const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = freq * mul;
+    const g = ctx.createGain(), peak = Math.max(0.0003, base * amp * (mul === 1 ? 1 : bright));
+    const attack = mul === 1 ? 0.007 : 0.005, d = dur * pitchScale, end = t + attack + d;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, end);
+    osc.connect(g); g.connect(out); osc.start(t); osc.stop(end + 0.04);
+  }
+  const n = noiseSource(ctx, t, 0.04), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600;
+  const gn = ctx.createGain(); decayEnvelope(gn.gain, t, 0.045 * (0.3 + 0.7 * s), 0.002, 0.026); n.connect(hp); hp.connect(gn); gn.connect(out);
+}
+
+/* ---------- Partikel & Ringe ---------- */
+const particles = [];
+const rings = [];
+const MAX_PARTICLES = 420;
+function spawnBurst(x, y, o) {
+  const T = THEMES[state.instrument];
+  const colors = o.colors || [T.accent, '#ffffff'];
+  let count = o.count ?? 12; if (reducedMotion) count = Math.ceil(count * 0.55);
+  const angleMin = o.angleMin ?? -Math.PI * 0.92, angleMax = o.angleMax ?? -Math.PI * 0.08;
+  const speedMin = o.speedMin ?? 60, speedMax = o.speedMax ?? 300;
+  const lifeMin = o.lifeMin ?? 0.35, lifeMax = o.lifeMax ?? 0.8;
+  const sizeMin = o.sizeMin ?? 1.4, sizeMax = o.sizeMax ?? 4;
+  const gravity = o.gravity ?? 260, drag = o.drag ?? 2.0;
+  for (let i = 0; i < count; i++) {
+    if (particles.length >= MAX_PARTICLES) particles.shift();
+    const ang = angleMin + Math.random() * (angleMax - angleMin), sp = speedMin + Math.random() * (speedMax - speedMin), life = lifeMin + Math.random() * (lifeMax - lifeMin);
+    const col = colors[(Math.random() * colors.length) | 0];
+    particles.push({ x: x + (Math.random() - 0.5) * 10, y: y + (Math.random() - 0.5) * 10, vx: Math.cos(ang) * sp + (o.biasX ?? 0), vy: Math.sin(ang) * sp + (o.biasY ?? 0), life, maxLife: life, size: sizeMin + Math.random() * (sizeMax - sizeMin), rgb: rgbStr(col), gravity, drag, streak: !!o.streak });
+  }
+}
+function spawnSpark(x, y, hex) {
+  if (reducedMotion) return;
+  if (particles.length >= MAX_PARTICLES) particles.shift();
+  const life = 0.45 + Math.random() * 0.35;
+  particles.push({ x, y, vx: (Math.random() - 0.5) * 70, vy: -30 - Math.random() * 90, life, maxLife: life, size: 1.2 + Math.random() * 1.8, rgb: hex ? rgbStr(hex) : THEMES[state.instrument].rgb, gravity: -40, drag: 1.2, streak: false });
+}
+function spawnRing(x, y, o = {}) {
+  if (rings.length > 40) rings.shift();
+  const life = o.life ?? 0.4;
+  rings.push({ x, y, r: o.r ?? 8, vr: o.vr ?? 220, life, maxLife: life, rgb: rgbStr(o.color ?? THEMES[state.instrument].accent), width: o.width ?? 2 });
+}
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]; p.life -= dt; if (p.life <= 0) { particles.splice(i, 1); continue; }
+    const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.gravity * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+  }
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i]; r.life -= dt; if (r.life <= 0) { rings.splice(i, 1); continue; }
+    r.r += r.vr * dt; r.vr *= Math.exp(-2.2 * dt);
+  }
+}
+function drawParticles() {
+  const c = FX; c.save(); c.globalCompositeOperation = 'lighter';
+  for (const r of rings) {
+    const a = clamp(r.life / r.maxLife, 0, 1); c.strokeStyle = `rgba(${r.rgb},${a * 0.75})`; c.lineWidth = r.width * (0.5 + 0.5 * a);
+    c.beginPath(); c.arc(r.x, r.y, Math.max(0.1, r.r), 0, TAU); c.stroke();
+  }
+  for (const p of particles) {
+    const a = clamp(p.life / p.maxLife, 0, 1), s = p.size * (0.45 + 0.55 * a);
+    if (p.streak) {
+      c.strokeStyle = `rgba(${p.rgb},${a * 0.85})`; c.lineWidth = Math.max(1, s * 0.9); c.lineCap = 'round';
+      c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * 0.02, p.y - p.vy * 0.02); c.stroke();
+    }
+    c.fillStyle = `rgba(${p.rgb},${a * 0.22})`; c.beginPath(); c.arc(p.x, p.y, s * 3, 0, TAU); c.fill();
+    c.fillStyle = `rgba(${p.rgb},${a * 0.95})`; c.beginPath(); c.arc(p.x, p.y, s, 0, TAU); c.fill();
+    c.fillStyle = `rgba(255,255,255,${a * 0.7})`; c.beginPath(); c.arc(p.x, p.y, s * 0.42, 0, TAU); c.fill();
+  }
+  c.restore();
+}
+/* ---------- Hände: gemeinsamer Zustand für Kamera und Zeiger ---------- */
+function newHand(role) {
+  return { role, active: false, source: null, landmarks: null, tip: { x: 0, y: 0 }, palm: { x: 0, y: 0 }, tipVel: { x: 0, y: 0 }, lastSeen: -1e9, missCount: 0, drumArmed: new Array(DRUM_DEFS.length).fill(true), drumQuiet: new Array(DRUM_DEFS.length).fill(0), harpPrev: null, pointerId: null, pointerType: null };
+}
+const hands = { left: newHand('left'), right: newHand('right') };
+function handVisible(hand, now) { return !!(hand.active && hand.landmarks && (hand.source === 'pointer' || now - hand.lastSeen < 800)); }
+function computePalm(lm) { const ids = [0, 5, 9, 13, 17]; let x = 0, y = 0; for (const i of ids) { x += lm[i].x; y += lm[i].y; } return { x: x / ids.length, y: y / ids.length }; }
+function averageConvertedPoints(pts, ids) { let x = 0, y = 0; for (const i of ids) { x += pts[i].x; y += pts[i].y; } return { x: x / ids.length, y: y / ids.length }; }
+function deactivateHand(hand) {
+  hand.active = false; hand.source = null; hand.pointerId = null; hand.pointerType = null; hand.landmarks = null;
+  hand.tip = { x: 0, y: 0 }; hand.palm = { x: 0, y: 0 }; hand.tipVel = { x: 0, y: 0 }; hand.lastSeen = -1e9; hand.missCount = 0; hand.harpPrev = null;
+  hand.drumArmed.fill(true); hand.drumQuiet.fill(0);
+}
+function resetAllHands() { deactivateHand(hands.left); deactivateHand(hands.right); }
+
+/* ---------- Kamera & MediaPipe HandLandmarker (Version fest verdrahtet) ---------- */
+const VHAND_TEMPLATE = [
+  [-0.55, 1.50], [-0.95, 1.20], [-1.30, 0.90], [-1.55, 0.55], [-1.70, 0.20],
+  [-0.45, 0.85], [-0.25, 0.42], [-0.10, 0.18], [0, 0],
+  [-0.05, 0.80], [0.20, 0.55], [0.20, 0.85], [0.15, 1.05],
+  [0.30, 0.90], [0.55, 0.68], [0.55, 0.98], [0.48, 1.16],
+  [0.62, 1.04], [0.82, 0.86], [0.82, 1.10], [0.75, 1.24]
+];
+function buildVirtualHand(tx, ty, role) {
+  const scale = clamp(Math.min(view.w, view.h) * 0.045, 32, 50), sign = role === 'left' ? -1 : 1;
+  return VHAND_TEMPLATE.map(([dx, dy]) => ({ x: tx + dx * scale * sign, y: ty + dy * scale }));
+}
+function getCoverTransform() {
+  const vw = video.videoWidth || 16, vh = video.videoHeight || 9, cw = view.w, ch = view.h;
+  const scale = Math.max(cw / vw, ch / vh), dw = vw * scale, dh = vh * scale;
+  return { dw, dh, ox: (cw - dw) / 2, oy: (ch - dh) / 2 };
+}
+function rawToDisplay(p, cover) {
+  // Das Video wird nur für die Anzeige gespiegelt; die Rohkoordinaten kommen ungespiegelt von MediaPipe.
+  return { x: view.w - (cover.ox + p.x * cover.dw), y: cover.oy + p.y * cover.dh };
+}
+function applyTrackingResults(res, now) {
+  const landmarks = Array.isArray(res && res.landmarks) ? res.landmarks : [];
+  const handed = (res && (res.handedness || res.handednesses)) || [];
+  if (!landmarks.length) { missCameraHand(hands.left, now); missCameraHand(hands.right, now); return; }
+  const cover = getCoverTransform();
+  const entries = landmarks.slice(0, 2).map((raw, i) => {
+    const label = String((handed[i] && handed[i][0] && handed[i][0].categoryName) || '').toLowerCase();
+    const pts = raw.map((p) => rawToDisplay(p, cover));
+    return { pts, palm: averageConvertedPoints(pts, [0, 5, 9, 13, 17]), label };
+  });
+  const assign = { left: null, right: null };
+  if (entries.length === 1) {
+    // Eine einzelne Hand spielt immer die rechte/obere Rolle (Tonhöhe bzw. Zeigefinger).
+    assign.right = entries[0];
+  } else {
+    const a = entries[0], b = entries[1];
+    const aRole = a.label === 'left' ? 'left' : a.label === 'right' ? 'right' : null;
+    const bRole = b.label === 'left' ? 'left' : b.label === 'right' ? 'right' : null;
+    if (aRole && bRole && aRole !== bRole) { assign[aRole] = a; assign[bRole] = b; }
+    else { const sorted = entries.slice().sort((m, n) => m.palm.x - n.palm.x); assign.left = sorted[0]; assign.right = sorted[1]; }
+  }
+  for (const role of ['left', 'right']) {
+    if (assign[role]) applyCameraHand(role, assign[role].pts, now); else missCameraHand(hands[role], now);
+  }
+}
+function missCameraHand(hand, now) {
+  if (!hand.active || hand.source !== 'camera') return;
+  hand.missCount = (hand.missCount || 0) + 1;
+  hand.tipVel.x *= 0.35; hand.tipVel.y *= 0.35;
+  if (hand.missCount >= 2) deactivateHand(hand);
+}
+function applyCameraHand(role, pts, now) {
+  const hand = hands[role];
+  if (!hand.active || hand.source !== 'camera' || !hand.landmarks) {
+    hand.source = 'camera'; hand.pointerId = null; hand.pointerType = null;
+    hand.landmarks = pts.map((p) => ({ x: p.x, y: p.y })); hand.tip = hand.landmarks[8]; hand.palm = computePalm(hand.landmarks);
+    hand.tipVel.x = 0; hand.tipVel.y = 0; hand.active = true; hand.lastSeen = now; hand.missCount = 0; hand.harpPrev = null; hand.drumArmed.fill(true); hand.drumQuiet.fill(0);
+    return;
+  }
+  const dt = clamp((now - hand.lastSeen) / 1000, 0.012, 0.09), dtScale = dt * 30;
+  const oldX = hand.landmarks[8].x, oldY = hand.landmarks[8].y;
+  for (let i = 0; i < 21; i++) {
+    const cur = hand.landmarks[i], target = pts[i] || pts[pts.length - 1];
+    const speed = Math.hypot(target.x - cur.x, target.y - cur.y) / dt;
+    const base = clamp(0.42 + speed * 0.00036, 0.42, 0.9);
+    const alpha = 1 - Math.pow(1 - base, dtScale);
+    cur.x += (target.x - cur.x) * alpha; cur.y += (target.y - cur.y) * alpha;
+  }
+  const tip = hand.landmarks[8];
+  const rvx = clamp((tip.x - oldX) / dt, -9000, 9000), rvy = clamp((tip.y - oldY) / dt, -9000, 9000);
+  hand.tipVel.x += (rvx - hand.tipVel.x) * 0.58; hand.tipVel.y += (rvy - hand.tipVel.y) * 0.58;
+  hand.tip = tip; hand.palm = computePalm(hand.landmarks); hand.lastSeen = now; hand.missCount = 0;
+}
+function detectHands(now) {
+  if (state.mode !== 'camera' || !state.handLandmarker) return;
+  if (video.readyState < 2 || !video.videoWidth) return;
+  const vt = video.currentTime;
+  if (vt === state.lastVideoTime || now - state.lastDetectAt < 26) return;
+  state.lastVideoTime = vt; state.lastDetectAt = now;
+  let res;
+  try { res = state.handLandmarker.detectForVideo(video, now); }
+  catch (err) { console.warn('AIR BAND: Handtracking-Fehler', err); fallbackToPointer('Das Handtracking wurde unterbrochen. Du spielst jetzt mit Maus und Touch.'); return; }
+  applyTrackingResults(res, now);
+}
+function makeError(kind, title, message, code) { const e = new Error(message); e.kind = kind; e.title = title; e.message = message; if (code) e.code = code; return e; }
+function mapCameraError(err) {
+  const name = err && err.name;
+  if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') return makeError('camera', 'Kamerazugriff abgelehnt', 'Erlaube den Kamerazugriff in den Browser-Einstellungen (Schloss-Symbol in der Adressleiste) und versuche es erneut. Alternativ spielst du mit Maus und Touch.');
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') return makeError('camera', 'Keine Kamera gefunden', 'Verbinde eine Webcam und versuche es erneut. Oder spiele direkt mit Maus und Touch weiter.');
+  if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') return makeError('camera', 'Kamera ist belegt', 'Ein anderes Programm nutzt gerade die Kamera. Schließe es und versuche es erneut. Oder spiele mit Maus und Touch.');
+  return makeError('camera', 'Kamera nicht verfügbar', 'Die Kamera konnte nicht geöffnet werden. Prüfe die Berechtigung und versuche es erneut. Alternativ spielst du mit Maus und Touch.');
+}
+async function requestCameraStream() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw makeError('camera', 'Kamera nicht verfügbar', 'Dieser Browser oder diese Verbindung erlaubt keinen Kamerazugriff. Öffne die Seite per HTTPS oder spiele mit Maus und Touch.');
+  try { return await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } }); }
+  catch (err) { throw mapCameraError(err); }
+}
+function stopCameraStream() {
+  if (state.cameraStream) { try { state.cameraStream.getTracks().forEach((t) => t.stop()); } catch (err) {} state.cameraStream = null; }
+  try { video.pause(); } catch (err) {}
+  if (video.srcObject) video.srcObject = null;
+}
+function attachCameraEnded(stream) {
+  for (const track of stream.getVideoTracks()) track.addEventListener('ended', () => {
+    if (state.cameraStream === stream && state.mode === 'camera') fallbackToPointer('Die Kamera wurde getrennt. Du spielst jetzt mit Maus und Touch.');
+  });
+}
+function attachVideo(stream) {
+  video.srcObject = stream; video.muted = true; video.playsInline = true;
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const cleanup = () => { clearTimeout(timer); video.removeEventListener('loadeddata', onLoaded); video.removeEventListener('error', onError); };
+    const timer = setTimeout(() => { if (done) return; done = true; cleanup(); reject(makeError('camera', 'Kamera reagiert nicht', 'Das Kamerabild konnte nicht gestartet werden. Schließe andere Programme, die die Kamera nutzen, und versuche es erneut.')); }, 12000);
+    const onLoaded = () => { if (done) return; done = true; cleanup(); resolve(); };
+    const onError = () => { if (done) return; done = true; cleanup(); reject(makeError('camera', 'Kamerabild fehlgeschlagen', 'Das Kamerabild konnte nicht gelesen werden. Versuche es erneut oder spiele mit Maus und Touch.')); };
+    video.addEventListener('loadeddata', onLoaded); video.addEventListener('error', onError);
+    if (video.readyState >= 2) onLoaded();
+  }).then(async () => {
+    try { await video.play(); }
+    catch (err) { throw makeError('camera', 'Kamera startet nicht', 'Der Browser konnte das Kamerabild nicht abspielen. Versuche es erneut oder spiele mit Maus und Touch.'); }
+  });
+}
+function withTimeout(promise, ms, onTimeout) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(onTimeout()), ms);
+    promise.then((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });
+  });
+}
+function isSoftwareRenderer() {
+  try {
+    const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (!gl) return true;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) || '');
+    return /swiftshader|llvmpipe|softpipe|software/i.test(renderer);
+  } catch (err) { return false; }
+}
+async function createTracker() {
+  let mod, vision;
+  const libError = () => makeError('model', 'Handmodell nicht geladen', 'Die Tracking-Bibliothek konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut. Alternativ spielst du mit Maus und Touch.');
+  try {
+    mod = await withTimeout(import(MP_BUNDLE), 25000, libError);
+    vision = await withTimeout(mod.FilesetResolver.forVisionTasks(MP_WASM), 25000, libError);
+  } catch (err) { throw (err && err.kind) ? err : libError(); }
+  const base = { runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.55, minHandPresenceConfidence: 0.55, minTrackingConfidence: 0.55 };
+  const modelError = () => makeError('model', 'Handmodell nicht geladen', 'Das Handmodell konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut. Alternativ spielst du mit Maus und Touch.');
+  const timeoutError = () => makeError('model', 'Handmodell lädt zu langsam', 'Das Laden des Handmodells dauert zu lange. Prüfe deine Internetverbindung und versuche es erneut. Alternativ spielst du mit Maus und Touch.', 'timeout');
+  const forceCpu = new URLSearchParams(location.search).get('delegate') === 'cpu' || isSoftwareRenderer();
+  const delegates = forceCpu ? ['CPU'] : ['GPU', 'CPU'];
+  let lastErr = null;
+  for (const delegate of delegates) {
+    try {
+      const lm = await withTimeout(mod.HandLandmarker.createFromOptions(vision, { baseOptions: { modelAssetPath: MP_MODEL, delegate }, ...base }), 40000, timeoutError);
+      if (delegate === 'CPU' && !forceCpu) console.warn('AIR BAND: GPU-Handtracking nicht verfügbar, nutze CPU.');
+      return lm;
+    } catch (err) {
+      lastErr = err;
+      if (err && err.code === 'timeout') throw err;
+    }
+  }
+  throw (lastErr && lastErr.kind) ? lastErr : modelError();
+}
+function loadTracker() {
+  if (state.handLandmarker) return Promise.resolve(state.handLandmarker);
+  if (!state.trackerLoadPromise) {
+    state.trackerLoadPromise = createTracker().then((lm) => { state.handLandmarker = lm; return lm; }).catch((err) => { state.trackerLoadPromise = null; throw err; });
+  }
+  return state.trackerLoadPromise;
+}
+/* ---------- Zeiger-/Touch-Eingabe (Ersatz ohne Kamera) ---------- */
+const pointerState = { targets: new Map(), volume: 0.55, ignoreMouseUntil: 0, recentTouchAt: -1e9 };
+function clearPointerTargets() { pointerState.targets.clear(); }
+function removeMouseTarget() { for (const [pid, o] of pointerState.targets) if (o.type === 'mouse') pointerState.targets.delete(pid); }
+function pointerCoords(e) { const r = pointerLayer.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function pointerInField(pos) {
+  const f = computeField(), pad = 16;
+  return pos.x >= f.left - pad && pos.x <= f.right + pad && pos.y >= f.top - pad && pos.y <= f.bottom + pad;
+}
+// Touch erzeugt danach oft synthetische Maus-Events (z. B. bei 0,0). Die dürfen keinen Geisterzeiger erzeugen.
+function mouseIgnored(e) {
+  if ((e.pointerType || 'mouse') !== 'mouse') return false;
+  if (performance.now() < pointerState.ignoreMouseUntil) return true;
+  const sc = e.sourceCapabilities;
+  return !!(sc && sc.firesTouchEvents);
+}
+function ensurePointerTarget(e) {
+  const pos = pointerCoords(e), type = e.pointerType || 'mouse', id = e.pointerId;
+  let t = pointerState.targets.get(id);
+  if (t) { t.x = pos.x; t.y = pos.y; return t; }
+  if (type === 'mouse') {
+    for (const [pid, o] of pointerState.targets) if (o.type === 'mouse') pointerState.targets.delete(pid);
+    t = { role: 'right', type: 'mouse', x: pos.x, y: pos.y }; pointerState.targets.set(id, t); return t;
+  }
+  // Erster Finger = rechte Hand, zweiter Finger = linke Hand.
+  for (const [pid, o] of pointerState.targets) if (o.type === 'mouse') pointerState.targets.delete(pid);
+  const used = new Set(Array.from(pointerState.targets.values()).map((o) => o.role));
+  let role = null; if (!used.has('right')) role = 'right'; else if (!used.has('left')) role = 'left'; else return null;
+  t = { role, type, x: pos.x, y: pos.y }; pointerState.targets.set(id, t); return t;
+}
+function removePointerTarget(id) {
+  const t = pointerState.targets.get(id); if (!t) return;
+  pointerState.targets.delete(id);
+  if (t.role === 'right') { for (const o of pointerState.targets.values()) if (o.role === 'left') { o.role = 'right'; break; } }
+}
+function initPointerLayer() {
+  document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') pointerState.recentTouchAt = performance.now(); }, true);
+  pointerLayer.addEventListener('pointerdown', (e) => {
+    if (state.mode !== 'pointer') return;
+    const type = e.pointerType || 'mouse';
+    if (type === 'mouse' && e.button !== 0) return;
+    const pos = pointerCoords(e);
+    if (type === 'mouse' && (mouseIgnored(e) || !pointerInField(pos))) { removeMouseTarget(); return; }
+    if (type !== 'mouse' && !pointerInField(pos)) return;
+    const t = ensurePointerTarget(e);
+    if (t && type !== 'mouse') { try { pointerLayer.setPointerCapture(e.pointerId); } catch (err) {} }
+    e.preventDefault();
+  });
+  pointerLayer.addEventListener('pointermove', (e) => {
+    if (state.mode !== 'pointer') return;
+    const type = e.pointerType || 'mouse';
+    if (type === 'mouse') {
+      const pos = pointerCoords(e);
+      if (mouseIgnored(e) || !pointerInField(pos)) { removeMouseTarget(); return; }
+      ensurePointerTarget(e);
+    } else {
+      const t = pointerState.targets.get(e.pointerId);
+      if (t) { const pos = pointerCoords(e), f = computeField(); t.x = clamp(pos.x, f.left, f.right); t.y = clamp(pos.y, f.top, f.bottom); }
+    }
+  });
+  pointerLayer.addEventListener('pointerenter', (e) => {
+    if (state.mode !== 'pointer' || (e.pointerType && e.pointerType !== 'mouse')) return;
+    const pos = pointerCoords(e);
+    if (mouseIgnored(e) || !pointerInField(pos)) return;
+    ensurePointerTarget(e);
+  });
+  pointerLayer.addEventListener('pointerup', (e) => {
+    if (state.mode !== 'pointer' || e.pointerType === 'mouse') return;
+    removePointerTarget(e.pointerId);
+    pointerState.ignoreMouseUntil = performance.now() + 400;
+  });
+  pointerLayer.addEventListener('pointercancel', (e) => { if (state.mode === 'pointer') { removePointerTarget(e.pointerId); if (e.pointerType !== 'mouse') pointerState.ignoreMouseUntil = performance.now() + 400; } });
+  pointerLayer.addEventListener('pointerleave', (e) => { if (state.mode === 'pointer' && (e.pointerType === 'mouse' || !e.pointerType)) removePointerTarget(e.pointerId); });
+  pointerLayer.addEventListener('wheel', (e) => {
+    if (state.mode !== 'pointer') return;
+    e.preventDefault();
+    if (!pointerInField(pointerCoords(e))) return;
+    pointerState.volume = clamp(pointerState.volume - Math.sign(e.deltaY) * 0.05, 0.08, 1);
+  }, { passive: false });
+  pointerLayer.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+function updatePointerHands(now, dt) {
+  if (state.mode !== 'pointer') return;
+  const active = { left: null, right: null };
+  for (const [id, t] of pointerState.targets) active[t.role] = { id, role: t.role, type: t.type, x: t.x, y: t.y };
+  for (const role of ['left', 'right']) {
+    const hand = hands[role], t = active[role];
+    if (!t) { if (hand.active) deactivateHand(hand); continue; }
+    const pts = buildVirtualHand(t.x, t.y, role);
+    if (!hand.active || hand.source !== 'pointer' || hand.pointerId !== t.id) {
+      hand.source = 'pointer'; hand.pointerId = t.id; hand.pointerType = t.type; hand.landmarks = pts.map((p) => ({ x: p.x, y: p.y }));
+      hand.tip = hand.landmarks[8]; hand.palm = computePalm(hand.landmarks); hand.tipVel.x = 0; hand.tipVel.y = 0;
+      hand.active = true; hand.missCount = 0; hand.lastSeen = now; hand.harpPrev = null; hand.drumArmed.fill(true); hand.drumQuiet.fill(0);
+      continue;
+    }
+    const oldX = hand.tip.x, oldY = hand.tip.y;
+    const tau = state.instrument === 'drums' ? 0.026 : 0.042, alpha = 1 - Math.exp(-dt / tau);
+    for (let i = 0; i < pts.length; i++) { const l = hand.landmarks[i]; l.x += (pts[i].x - l.x) * alpha; l.y += (pts[i].y - l.y) * alpha; }
+    const tip = hand.landmarks[8], idt = Math.max(0.004, dt);
+    const rvx = clamp((tip.x - oldX) / idt, -9000, 9000), rvy = clamp((tip.y - oldY) / idt, -9000, 9000);
+    hand.tipVel.x += (rvx - hand.tipVel.x) * 0.62; hand.tipVel.y += (rvy - hand.tipVel.y) * 0.62;
+    hand.tip = tip; hand.palm = computePalm(hand.landmarks); hand.pointerType = t.type; hand.lastSeen = now; hand.active = true;
+  }
+}
+
+/* ---------- Theremin ---------- */
+function nearestPenta(midi) {
+  let best = 60, bestDist = Infinity;
+  for (let o = 0; o < 4; o++) for (const s of PENTA_OFFSETS) {
+    const m = 48 + o * 12 + s; if (m < 48 || m > 84) continue;
+    const d = Math.abs(m - midi); if (d < bestDist) { bestDist = d; best = m; }
+  }
+  return best;
+}
+function updateTheremin(now, dt, field) {
+  const tm = audio.theremin; if (!tm || !audio.ctx) return;
+  const t = audio.ctx.currentTime, right = hands.right, left = hands.left;
+  const rightOn = handVisible(right, now), leftOn = handVisible(left, now);
+  if (rightOn) {
+    const xNorm = clamp((right.palm.x - field.left) / field.w, 0, 1);
+    let midi = 48 + xNorm * 36; // C3 bis C6
+    if (state.penta) midi = nearestPenta(midi);
+    const sens = state.settings.sensitivity / 100;
+    let vol = 0.55;
+    if (leftOn) vol = clamp((field.bottom - left.palm.y) / field.h, 0, 1);
+    else if (state.mode === 'pointer') vol = pointerState.volume;
+    vol = Math.pow(vol, 1.45 - 0.65 * sens);
+    const amp = vol < 0.025 ? 0 : 0.035 + 0.45 * Math.pow(vol, 1.28);
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    tm.oscA.frequency.setTargetAtTime(freq, t, 0.045);
+    tm.oscB.frequency.setTargetAtTime(freq * 2, t, 0.045);
+    tm.out.gain.setTargetAtTime(amp, t, 0.055);
+    theremin.rightOn = true; theremin.vol = vol; theremin.midi = midi; theremin.freq = freq;
+    const dispMidi = Math.round(midi);
+    if (vol > 0.05 && dispMidi !== theremin.displayMidi) {
+      const first = theremin.displayMidi === null;
+      spawnBurst(right.palm.x, right.palm.y, { count: first ? 8 : 10 + Math.round(vol * 7), colors: [THEMES.theremin.accent, THEMES.theremin.soft, '#ffffff'], speedMin: 50, speedMax: 210 + 130 * vol, lifeMin: 0.35, lifeMax: 0.85, sizeMin: 1.2, sizeMax: 3.2, gravity: 170, drag: 1.8 });
+      if (!first) spawnRing(right.palm.x, right.palm.y, { r: 8, vr: 130 + 130 * vol, life: 0.42, color: THEMES.theremin.accent, width: 2 });
+      theremin.displayMidi = dispMidi;
+    } else if (vol <= 0.05) theremin.displayMidi = null;
+    if (vol > 0.08 && now - theremin.lastSparkAt > 140) { spawnSpark(right.palm.x + (Math.random() - 0.5) * 28, right.palm.y + (Math.random() - 0.5) * 28, THEMES.theremin.accent); theremin.lastSparkAt = now; }
+  } else {
+    tm.out.gain.setTargetAtTime(0, t, 0.045);
+    theremin.rightOn = false; theremin.displayMidi = null; theremin.vol = 0; theremin.midi = null; theremin.freq = null;
+  }
+}
+function gateThereminOff(tau = 0.035) { if (audio.theremin && audio.ctx) { audio.theremin.out.gain.setTargetAtTime(0, audio.ctx.currentTime, tau); audio.theremin.rightOn = false; } theremin.rightOn = false; theremin.vol = 0; theremin.midi = null; theremin.freq = null; theremin.displayMidi = null; }
+
+/* ---------- Luft-Harfe ---------- */
+function harpX(i, field) { return field.left + ((i + 0.5) / harp.strings.length) * field.w; }
+function updateHarp(now, dt, field) {
+  const N = harp.strings.length, yMin = field.top + 18, yMax = field.bottom - 22;
+  for (let i = 0; i < N; i++) { const s = harp.strings[i]; s.x = harpX(i, field); s.vib *= Math.exp(-dt * 3.1); if (s.vib < 0.001) s.vib = 0; s.hover = false; }
+  const activeHands = [];
+  for (const role of ['left', 'right']) { const h = hands[role]; if (handVisible(h, now)) activeHands.push(h); }
+  for (const s of harp.strings) { for (const h of activeHands) { if (h.tip.y >= yMin - 10 && h.tip.y <= yMax + 10 && Math.abs(h.tip.x - s.x) < 14) { s.hover = true; break; } } }
+  const sens = 0.7 + 0.6 * (state.settings.sensitivity / 100);
+  for (const role of ['left', 'right']) {
+    const hand = hands[role];
+    if (!handVisible(hand, now)) { hand.harpPrev = null; continue; }
+    const curX = hand.tip.x, curY = hand.tip.y;
+    if (!hand.harpPrev) { hand.harpPrev = { x: curX, y: curY }; continue; }
+    const px = hand.harpPrev.x, py = hand.harpPrev.y; hand.harpPrev.x = curX; hand.harpPrev.y = curY;
+    const dx = curX - px; if (Math.abs(dx) < 0.35) continue;
+    const speedX = Math.abs(hand.tipVel.x);
+    for (let i = 0; i < N; i++) {
+      const s = harp.strings[i], sx = s.x;
+      if ((px - sx) * (curX - sx) > 0) continue;
+      const tCross = clamp((sx - px) / dx, 0, 1), yHit = py + (curY - py) * tCross;
+      if (yHit < yMin || yHit > yMax) continue;
+      if (now - s.lastPluck < 110) continue;
+      const strength = clamp(0.34 + 0.62 * clamp((speedX * sens) / 2400, 0, 1), 0.34, 0.98);
+      pluckString(i, strength, sx, yHit, now, hand.tipVel.x);
+    }
+  }
+}
+function pluckString(i, strength, x, y, now, vx) {
+  const s = harp.strings[i], T = THEMES.harp;
+  s.lastPluck = now; s.vib = Math.min(1.25, Math.max(s.vib, 0.45 + 0.65 * strength));
+  harp.lastString = i; harp.lastStrength = strength; harp.lastPluckAt = now; harp.pluckCount++;
+  if (audio.ctx && state.instrument === 'harp') playHarpSound(s.freq, strength, mapRange(i, 0, harp.strings.length - 1, -0.42, 0.42), audio.ctx.currentTime + 0.002);
+  spawnBurst(x, y, { count: 10 + Math.round(12 * strength), colors: [s.color, T.accent, '#ffffff'], speedMin: 70, speedMax: 260 + 240 * strength, lifeMin: 0.35, lifeMax: 0.85, sizeMin: 1.3, sizeMax: 3.6, gravity: 190, drag: 1.7, biasX: clamp(vx * 0.06, -130, 130) });
+  spawnRing(x, y, { r: 5, vr: 150 + 140 * strength, life: 0.42, color: s.color, width: 2 });
+  setHud({ label: 'LUFT-HARFE', state: `SAITE ${i + 1}`, value: s.name, sub: `${fmtHz(s.freq)} Hz · Stärke ${Math.round(strength * 100)} %`, meter: strength });
+  ui.lastHudAt = now;
+}
+
+/* ---------- Drums ---------- */
+function layoutDrums(field) {
+  const gap = clamp(Math.min(field.w, field.h) * 0.025, 8, 18), pw = (field.w - gap * 2) / 3, ph = (field.h - gap) / 2;
+  for (const pad of drums.pads) {
+    const x = field.left + pad.col * (pw + gap), y = field.top + pad.row * (ph + gap);
+    pad.rect.x = x; pad.rect.y = y; pad.rect.w = pw; pad.rect.h = ph; pad.rect.cx = x + pw / 2; pad.rect.cy = y + ph / 2;
+  }
+}
+function hitPad(i, strength, hand, now) {
+  const pad = drums.pads[i], p = hand.tip, f = activeField;
+  pad.flash = Math.max(pad.flash, 0.45 + 0.55 * strength); pad.hover = true; pad.lastStrength = strength;
+  drums.lastPad = i; drums.lastStrength = strength; drums.lastHitAt = now; drums.hitCount++;
+  drums.log.push({ pad: i, role: hand.role, at: Math.round(now), strength: +strength.toFixed(2), vDown: +(hand.tipVel.y / pad.rect.h).toFixed(2) }); if (drums.log.length > 80) drums.log.shift();
+  if (audio.ctx && state.instrument === 'drums') playDrumSound(pad.id, strength, audio.ctx.currentTime + 0.003, pad.pan);
+  spawnBurst(p.x, p.y, { count: 12 + Math.round(14 * strength), colors: [pad.color, '#ffffff', THEMES.drums.soft], speedMin: 80, speedMax: 320 + 260 * strength, lifeMin: 0.3, lifeMax: 0.75, sizeMin: 1.5, sizeMax: 4.2, gravity: 430, drag: 1.8, biasY: -70 });
+  spawnBurst(pad.rect.cx, pad.rect.cy, { count: 6 + Math.round(6 * strength), colors: [pad.color, '#ffffff'], angleMin: 0, angleMax: TAU, speedMin: 40, speedMax: 180, lifeMin: 0.25, lifeMax: 0.6, sizeMin: 1, sizeMax: 2.6, gravity: 120 });
+  spawnRing(p.x, p.y, { r: 8, vr: 260 + 160 * strength, life: 0.38, color: pad.color, width: 2.2 });
+  spawnRing(pad.rect.cx, pad.rect.cy, { r: Math.min(pad.rect.w, pad.rect.h) * 0.25, vr: 220 + 160 * strength, life: 0.4, color: pad.color, width: 1.6 });
+  setHud({ label: 'DRUMS', state: 'TREFFER', value: pad.name, sub: `Stärke ${Math.round(strength * 100)} %`, meter: strength });
+  ui.lastHudAt = now;
+}
+function updateDrums(now, dt, field) {
+  layoutDrums(field);
+  for (const pad of drums.pads) { pad.flash *= Math.exp(-dt * 6.5); if (pad.flash < 0.002) pad.flash = 0; pad.hover = false; }
+  const sens = state.settings.sensitivity / 100;
+  const threshold = 6.0 - 4.2 * sens; // Pad-Höhen pro Sekunde – unabhängig von Bildschirmgröße
+  for (const role of ['left', 'right']) {
+    const hand = hands[role];
+    if (!handVisible(hand, now)) { hand.drumArmed.fill(true); continue; }
+    const tx = hand.tip.x, ty = hand.tip.y;
+    for (let i = 0; i < drums.pads.length; i++) {
+      const pad = drums.pads[i], r = pad.rect, inside = tx >= r.x && tx <= r.x + r.w && ty >= r.y && ty <= r.y + r.h;
+      if (!inside) { hand.drumArmed[i] = true; hand.drumQuiet[i] = 0; continue; }
+      pad.hover = true;
+      const vDown = hand.tipVel.y / r.h;
+      if (!hand.drumArmed[i]) {
+        // Erst nach kurzer Ruhe oder klarer Aufwärtsbewegung wieder scharf schalten.
+        if (vDown < threshold * 0.25) hand.drumQuiet[i] += dt; else hand.drumQuiet[i] = 0;
+        if (hand.drumQuiet[i] >= 0.065 || vDown < -threshold * 0.28) { hand.drumArmed[i] = true; hand.drumQuiet[i] = 0; }
+        continue;
+      }
+      hand.drumQuiet[i] = 0;
+      if (now < pad.cooldownUntil) continue;
+      if (vDown > threshold) {
+        const raw = clamp((vDown - threshold) / (threshold * 1.7), 0, 1), strength = clamp(0.34 + 0.66 * Math.pow(raw, 0.8), 0.34, 1), cooldown = 160 + 60 * (1 - strength);
+        hand.drumArmed[i] = false; pad.cooldownUntil = now + cooldown;
+        hitPad(i, strength, hand, now);
+      }
+    }
+  }
+}
+function resetInstrumentTransients() {
+  for (const role of ['left', 'right']) { const h = hands[role]; h.tipVel.x = 0; h.tipVel.y = 0; h.harpPrev = null; h.drumArmed.fill(true); h.drumQuiet.fill(0); }
+  for (const p of drums.pads) { p.flash = 0; p.hover = false; p.cooldownUntil = 0; p.lastStrength = 0; }
+  for (const s of harp.strings) { s.vib = 0; s.hover = false; s.lastPluck = -1e9; }
+  drums.lastHitAt = -1e9; drums.lastStrength = 0; drums.lastPad = -1;
+  harp.lastStrength = 0; harp.lastPluckAt = -1e9;
+  theremin.displayMidi = null; theremin.lastSparkAt = -1e9; theremin.rightOn = false; theremin.midi = null; theremin.freq = null; theremin.vol = 0;
+  particles.length = 0; rings.length = 0; ui.lastHudAt = 0;
+}
+/* ---------- Canvas-Hintergrund & Helfer ---------- */
+function initDust() {
+  const n = reducedMotion ? 20 : 46; dust = [];
+  for (let i = 0; i < n; i++) dust.push({ x: Math.random() * view.w, y: Math.random() * view.h, r: 0.7 + Math.random() * 1.8, a: 0.08 + Math.random() * 0.22, vx: (Math.random() - 0.5) * 8, vy: -3 - Math.random() * 8, phase: Math.random() * TAU, speed: 0.0004 + Math.random() * 0.0008 });
+}
+function updateDust(dt, now) {
+  for (const d of dust) {
+    d.x += (d.vx + Math.sin(now * d.speed + d.phase) * 5) * dt; d.y += d.vy * dt;
+    if (d.y < -10) { d.y = view.h + 10; d.x = Math.random() * view.w; }
+    if (d.x < -10) d.x = view.w + 10; else if (d.x > view.w + 10) d.x = -10;
+  }
+}
+function rr(x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  FX.beginPath(); FX.moveTo(x + rad, y); FX.arcTo(x + w, y, x + w, y + h, rad); FX.arcTo(x + w, y + h, x, y + h, rad); FX.arcTo(x, y + h, x, y, rad); FX.arcTo(x, y, x + w, y, rad); FX.closePath();
+}
+function drawGlowOrb(x, y, r, rgb, a) {
+  const g = FX.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  FX.fillStyle = g; FX.beginPath(); FX.arc(x, y, r, 0, TAU); FX.fill();
+}
+function drawChip(text, cx, cy, color, opts = {}) {
+  FX.save(); FX.font = `${opts.weight || 600} ${opts.size || 11}px "JetBrains Mono", ui-monospace, monospace`;
+  const h = opts.h || 24, w = FX.measureText(text).width + 20, x = clamp(cx - w / 2, 10, Math.max(10, view.w - w - 10)), y = clamp(cy - h / 2, 8, view.h - h - 8);
+  FX.shadowColor = rgba(color, 0.45); FX.shadowBlur = 16; FX.fillStyle = 'rgba(9,8,18,.86)'; rr(x, y, w, h, h / 2); FX.fill();
+  FX.shadowBlur = 0; FX.strokeStyle = rgba(color, 0.55); FX.lineWidth = 1; rr(x + 0.5, y + 0.5, w - 1, h - 1, h / 2); FX.stroke();
+  FX.fillStyle = opts.textColor || '#fff'; FX.textAlign = 'center'; FX.textBaseline = 'middle'; FX.fillText(text, x + w / 2, y + h / 2 + 0.5); FX.restore();
+  return { x, y, w, h };
+}
+function drawFieldCorners(field) {
+  const T = THEMES[state.instrument], L = field.left, R = field.right, Tp = field.top, B = field.bottom, len = 18;
+  FX.save(); FX.strokeStyle = `rgba(${T.rgb},.3)`; FX.lineWidth = 1.4; FX.beginPath();
+  FX.moveTo(L, Tp + len); FX.lineTo(L, Tp); FX.lineTo(L + len, Tp); FX.moveTo(R - len, Tp); FX.lineTo(R, Tp); FX.lineTo(R, Tp + len);
+  FX.moveTo(R, B - len); FX.lineTo(R, B); FX.lineTo(R - len, B); FX.moveTo(L + len, B); FX.lineTo(L, B); FX.lineTo(L, B - len); FX.stroke(); FX.restore();
+}
+function drawAmbient(now, dt, field) {
+  const T = THEMES[state.instrument], W = view.w, H = view.h;
+  if (state.mode === 'idle') {
+    drawGlowOrb(W * 0.78 + Math.sin(now * 0.00021) * W * 0.03, H * 0.36 + Math.cos(now * 0.00017) * H * 0.03, Math.max(W, H) * 0.42, '255, 79, 163', 0.17);
+    drawGlowOrb(W * 0.62 + Math.cos(now * 0.00019) * W * 0.04, H * 0.82, Math.max(W, H) * 0.36, '72, 230, 255', 0.10);
+    drawGlowOrb(W * 0.93, H * 0.2, Math.max(W, H) * 0.22, '255, 180, 90', 0.10);
+    const cx = W * (W > 900 ? 0.76 : 0.62), cy = H * 0.41;
+    FX.save();
+    for (let k = 0; k < 3; k++) {
+      const rad = Math.min(W, H) * (0.14 + k * 0.07) + Math.sin(now * 0.0009 + k) * 6;
+      FX.strokeStyle = `rgba(255,255,255,${0.10 - k * 0.025})`; FX.lineWidth = 1.2; FX.beginPath(); FX.ellipse(cx, cy, rad * 1.25, rad, 0, 0, TAU); FX.stroke();
+    }
+    FX.globalCompositeOperation = 'lighter';
+    const waves = [['255,90,168', 0.24, 1.6], ['255,180,90', 0.16, 1.3], ['72,230,255', 0.20, 1.4]];
+    for (let k = 0; k < waves.length; k++) {
+      const [rgb, alpha, lw] = waves[k], baseY = H * 0.66 + k * (H > 700 ? 34 : 24), amp = (H > 700 ? 58 : 30) * (1 - k * 0.15);
+      FX.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const nx = i / 80, env = Math.exp(-Math.pow((nx - 0.72) * 2.4, 2));
+        const y = baseY + Math.sin(nx * 11 + now * 0.0009 * (0.8 + k * 0.18) + k * 1.7) * amp * env + Math.sin(nx * 23 - now * 0.0013 + k) * amp * 0.25 * env;
+        if (i === 0) FX.moveTo(nx * W, y); else FX.lineTo(nx * W, y);
+      }
+      FX.strokeStyle = `rgba(${rgb},${alpha})`; FX.lineWidth = lw + 1.4; FX.shadowColor = `rgba(${rgb},.55)`; FX.shadowBlur = 22; FX.stroke(); FX.shadowBlur = 0;
+    }
+    FX.restore();
+  } else if (state.mode === 'pointer') {
+    drawGlowOrb(W * 0.16, field.top + field.h * 0.28, Math.max(W, H) * 0.38, T.rgb, 0.12);
+    drawGlowOrb(W * 0.86, field.top + field.h * 0.74, Math.max(W, H) * 0.38, T.rgb2, 0.09);
+  } else {
+    drawGlowOrb(W * 0.5, field.top + field.h * 0.5, Math.max(W, H) * 0.5, T.rgb, 0.035);
+  }
+  FX.save();
+  const dustRgb = state.mode === 'idle' ? '255,255,255' : T.rgb;
+  for (const d of dust) { const tw = 0.55 + 0.45 * Math.sin(now * d.speed * 2 + d.phase); FX.fillStyle = `rgba(${dustRgb},${d.a * tw * (state.mode === 'camera' ? 0.7 : 1)})`; FX.beginPath(); FX.arc(d.x, d.y, d.r, 0, TAU); FX.fill(); }
+  FX.restore();
+}
+
+/* ---------- Theremin zeichnen ---------- */
+function drawTheremin(now, field) {
+  drawFieldCorners(field);
+  const T = THEMES[state.instrument], L = field.left, R = field.right, top = field.top + 10, axisY = field.bottom - 18;
+  const xForMidi = (m) => L + ((clamp(m, 48, 84) - 48) / 36) * field.w;
+  FX.strokeStyle = 'rgba(255,255,255,.10)'; FX.lineWidth = 1; FX.beginPath(); FX.moveTo(L, axisY); FX.lineTo(R, axisY); FX.stroke();
+  const ag = FX.createLinearGradient(L, 0, R, 0); ag.addColorStop(0, `rgba(${T.rgb},.05)`); ag.addColorStop(0.5, `rgba(${T.rgb},.5)`); ag.addColorStop(1, `rgba(${T.rgb},.05)`);
+  FX.strokeStyle = ag; FX.lineWidth = 2; FX.beginPath(); FX.moveTo(L, axisY); FX.lineTo(R, axisY); FX.stroke();
+  FX.textAlign = 'center'; FX.textBaseline = 'top';
+  if (state.penta) {
+    for (const m of PENTA_MIDIS) {
+      const x = xForMidi(m), isC = m % 12 === 0;
+      FX.strokeStyle = isC ? rgba(T.accent, 0.85) : 'rgba(255,255,255,.3)'; FX.lineWidth = isC ? 1.6 : 1; FX.beginPath(); FX.moveTo(x, axisY - (isC ? 10 : 5)); FX.lineTo(x, axisY); FX.stroke();
+      if (isC) { FX.fillStyle = rgba(T.soft, 0.88); FX.font = '500 10.5px "JetBrains Mono", ui-monospace, monospace'; FX.fillText(noteName(m), clamp(x, L + 14, R - 14), axisY + 8); }
+    }
+  } else {
+    for (let m = 48; m <= 84; m++) {
+      const x = xForMidi(m), isC = m % 12 === 0, isHalf = m % 2 === 0;
+      if (!isC && !isHalf) { FX.strokeStyle = 'rgba(255,255,255,.1)'; FX.lineWidth = 1; FX.beginPath(); FX.moveTo(x, axisY - 3); FX.lineTo(x, axisY + 3); FX.stroke(); continue; }
+      FX.strokeStyle = isC ? rgba(T.accent, 0.85) : 'rgba(255,255,255,.26)'; FX.lineWidth = isC ? 1.6 : 1; FX.beginPath(); FX.moveTo(x, axisY - (isC ? 10 : 5)); FX.lineTo(x, axisY); FX.stroke();
+      if (isC) { FX.fillStyle = rgba(T.soft, 0.88); FX.font = '500 10.5px "JetBrains Mono", ui-monospace, monospace'; FX.fillText(noteName(m), clamp(x, L + 14, R - 14), axisY + 8); }
+    }
+  }
+  const right = hands.right, rightOn = handVisible(right, now);
+  if (rightOn && theremin.midi !== null) {
+    const hx = clamp(right.palm.x, L, R), hy = clamp(right.palm.y, top, field.bottom);
+    const snappedX = state.penta ? xForMidi(Math.round(theremin.midi)) : hx;
+    const bg = FX.createLinearGradient(0, top, 0, axisY); bg.addColorStop(0, rgba(T.accent, 0)); bg.addColorStop(0.35, rgba(T.accent, 0.08)); bg.addColorStop(1, rgba(T.accent, 0.3));
+    FX.fillStyle = bg; FX.fillRect(snappedX - 1.5, top, 3, axisY - top);
+    FX.save(); FX.shadowColor = rgba(T.accent, 0.9); FX.shadowBlur = 18; FX.strokeStyle = rgba(T.accent, 0.85); FX.lineWidth = 2; FX.beginPath(); FX.moveTo(snappedX, top + (axisY - top) * 0.28); FX.lineTo(snappedX, axisY); FX.stroke();
+    FX.fillStyle = T.accent; FX.beginPath(); FX.moveTo(snappedX, axisY - 7); FX.lineTo(snappedX + 6, axisY); FX.lineTo(snappedX, axisY + 7); FX.lineTo(snappedX - 6, axisY); FX.closePath(); FX.fill(); FX.restore();
+    if (Math.abs(snappedX - hx) > 2) { FX.save(); FX.strokeStyle = rgba(T.accent, 0.3); FX.setLineDash([3, 5]); FX.lineWidth = 1; FX.beginPath(); FX.moveTo(hx, axisY - 22); FX.lineTo(snappedX, axisY - 9); FX.stroke(); FX.restore(); }
+    if (state.mode !== 'idle') drawChip(`${noteName(Math.round(theremin.midi))}${state.penta ? ' · LOCK' : ''}`, snappedX, axisY - 24, T.accent, { size: 10.5, h: 24 });
+  }
+  const left = hands.left;
+  if (handVisible(left, now)) {
+    const vol = state.mode === 'idle' ? 0 : clamp((field.bottom - left.palm.y) / field.h, 0, 1), hx = left.palm.x, hy = left.palm.y, col = HAND_COLORS.left, rad = 30;
+    FX.save(); FX.strokeStyle = rgba(col, 0.18); FX.lineWidth = 3; FX.beginPath(); FX.arc(hx, hy, rad, 0, TAU); FX.stroke();
+    FX.strokeStyle = rgba(col, 0.95); FX.shadowColor = rgba(col, 0.9); FX.shadowBlur = 14; FX.lineCap = 'round'; FX.beginPath(); FX.arc(hx, hy, rad, -Math.PI / 2, -Math.PI / 2 + TAU * vol); FX.stroke(); FX.restore();
+  }
+}
+/* ---------- Drums zeichnen ---------- */
+function drawPadIcon(id, cx, cy, r, color, alpha) {
+  FX.save(); FX.translate(cx, cy); FX.strokeStyle = rgba(color, clamp(alpha, 0, 1)); FX.fillStyle = rgba(color, clamp(alpha * 0.28, 0, 1)); FX.lineWidth = 1.7; FX.lineCap = 'round'; FX.lineJoin = 'round';
+  const circ = (rad) => { FX.beginPath(); FX.arc(0, 0, rad, 0, TAU); FX.stroke(); };
+  const line = (x1, y1, x2, y2) => { FX.beginPath(); FX.moveTo(x1 * r, y1 * r); FX.lineTo(x2 * r, y2 * r); FX.stroke(); };
+  if (id === 'kick') { circ(0.72 * r); FX.beginPath(); FX.arc(0, 0, 0.25 * r, 0, TAU); FX.fill(); }
+  else if (id === 'snare') { circ(0.56 * r); line(-0.95, -0.9, -0.18, -0.1); line(0.95, -0.9, 0.18, -0.1); }
+  else if (id === 'hihat') { line(-0.98, -0.26, 0.98, -0.26); line(-0.86, -0.04, 0.86, -0.04); line(0, -0.04, 0, 0.86); line(-0.46, 0.88, 0.46, 0.88); }
+  else if (id === 'clap') { for (let k = 0; k < 5; k++) { const a = -1.05 + k * 0.525; line(Math.cos(a) * 0.36, Math.sin(a) * 0.36 - 0.05, Math.cos(a) * 0.94, Math.sin(a) * 0.94 - 0.05); } FX.beginPath(); FX.arc(0, -0.05 * r, 0.18 * r, 0, TAU); FX.fill(); }
+  else if (id === 'tom') { circ(0.64 * r); circ(0.3 * r); line(-0.96, 0.05, -0.66, 0.05); line(0.66, 0.05, 0.96, 0.05); }
+  else { circ(0.47 * r); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.2; line(Math.cos(a) * 0.68, Math.sin(a) * 0.68, Math.cos(a) * 0.94, Math.sin(a) * 0.94); } FX.beginPath(); FX.arc(0, 0, 0.14 * r, 0, TAU); FX.fill(); }
+  FX.restore();
+}
+function drawDrums(now, field) {
+  drawFieldCorners(field);
+  for (const pad of drums.pads) {
+    const r = pad.rect, rad = Math.min(22, r.w * 0.1), flash = clamp(pad.flash, 0, 1), hover = pad.hover, fs = clamp(r.w * 0.07, 12.5, 22);
+    FX.save();
+    const glow = (hover ? 16 : 0) + flash * 38;
+    if (glow > 0) { FX.shadowColor = rgba(pad.color, 0.75); FX.shadowBlur = glow; }
+    const g = FX.createLinearGradient(0, r.y, 0, r.y + r.h);
+    g.addColorStop(0, rgba(pad.color, 0.13 + flash * 0.25 + (hover ? 0.07 : 0))); g.addColorStop(0.55, `rgba(11,10,22,${0.56 + flash * 0.1})`); g.addColorStop(1, 'rgba(8,7,16,.7)');
+    FX.fillStyle = g; rr(r.x, r.y, r.w, r.h, rad); FX.fill();
+    FX.shadowBlur = 0; FX.strokeStyle = rgba(pad.color, 0.34 + (hover ? 0.28 : 0) + flash * 0.42); FX.lineWidth = 1.2 + flash * 1.6; rr(r.x, r.y, r.w, r.h, rad); FX.stroke();
+    FX.save(); rr(r.x, r.y, r.w, r.h, rad); FX.clip();
+    const tg = FX.createLinearGradient(r.x, 0, r.x + r.w, 0); tg.addColorStop(0, rgba(pad.color, 0)); tg.addColorStop(0.5, rgba(pad.color, 0.65 + flash * 0.35)); tg.addColorStop(1, rgba(pad.color, 0));
+    FX.fillStyle = tg; FX.fillRect(r.x, r.y, r.w, 2 + flash * 2);
+    if (flash > 0.01) { FX.fillStyle = `rgba(255,255,255,${flash * 0.1})`; FX.fillRect(r.x, r.y, r.w, r.h); }
+    FX.restore();
+    FX.textAlign = 'left'; FX.textBaseline = 'top'; FX.fillStyle = rgba(pad.color, 0.78); FX.font = '500 9.5px "JetBrains Mono", ui-monospace, monospace'; FX.fillText(`PAD 0${pad.idx + 1}`, r.x + 14, r.y + 13);
+    FX.textAlign = 'right'; FX.fillStyle = `rgba(255,255,255,${0.22 + (hover ? 0.28 : 0) + flash * 0.3})`; FX.font = '500 13px "JetBrains Mono", ui-monospace, monospace'; FX.fillText('↓', r.x + r.w - 14, r.y + 11);
+    drawPadIcon(pad.id, r.x + r.w / 2, r.y + r.h * 0.47, clamp(Math.min(r.w, r.h) * 0.15, 12, 30), pad.color, 0.3 + (hover ? 0.32 : 0) + flash * 0.42);
+    FX.textAlign = 'left'; FX.textBaseline = 'bottom'; FX.fillStyle = 'rgba(255,255,255,.93)'; FX.font = `700 ${fs}px "Unbounded", "Space Grotesk", sans-serif`; FX.fillText(pad.name.toUpperCase(), r.x + 14, r.y + r.h - 13);
+    if (pad.lastStrength > 0 && r.w > 170) { FX.textAlign = 'right'; FX.font = '500 10px "JetBrains Mono", ui-monospace, monospace'; FX.fillStyle = rgba(pad.color, 0.85 + flash * 0.15); FX.fillText(`${Math.round(pad.lastStrength * 100)} %`, r.x + r.w - 14, r.y + r.h - 14); }
+    FX.restore();
+  }
+}
+
+/* ---------- Luft-Harfe zeichnen ---------- */
+function drawHarp(now, field) {
+  drawFieldCorners(field);
+  const top = field.top + 10, bottom = field.bottom - 22, N = harp.strings.length;
+  FX.save(); FX.strokeStyle = 'rgba(255,255,255,.09)'; FX.lineWidth = 1; FX.beginPath(); FX.moveTo(field.left, bottom); FX.lineTo(field.right, bottom); FX.stroke();
+  for (let i = 0; i < N; i++) {
+    const s = harp.strings[i], sx = s.x, vib = clamp(s.vib, 0, 1.2), hover = s.hover, active = vib > 0.02 || hover;
+    FX.font = '500 10px "JetBrains Mono", ui-monospace, monospace'; FX.textAlign = 'center'; FX.textBaseline = 'top'; FX.fillStyle = active ? rgba(s.color, 0.95) : 'rgba(255,255,255,.48)'; FX.fillText(s.name, sx, bottom + 8);
+    if (vib > 0.012 || hover) { FX.save(); FX.strokeStyle = rgba(s.color, 0.08 + vib * 0.2 + (hover ? 0.1 : 0)); FX.lineWidth = 8 + vib * 8; FX.beginPath(); FX.moveTo(sx, top); FX.lineTo(sx, bottom); FX.stroke(); FX.restore(); }
+    if (vib > 0.012) {
+      const amp = (3.5 + vib * 9.5) * (hover ? 1.1 : 1);
+      FX.save(); FX.strokeStyle = rgba(s.color, 0.5 + vib * 0.45); FX.shadowColor = rgba(s.color, 0.75); FX.shadowBlur = 10 + vib * 12; FX.lineWidth = 1.8 + vib * 1.4; FX.beginPath();
+      for (let k = 0; k <= 30; k++) {
+        const p = k / 30, y = top + (bottom - top) * p;
+        const x = sx + Math.sin(p * Math.PI) * Math.sin(p * Math.PI * 2.5 - now * 0.045) * amp * (0.35 + vib * 0.65);
+        if (k === 0) FX.moveTo(x, y); else FX.lineTo(x, y);
+      }
+      FX.stroke(); FX.restore();
+    } else {
+      const g = FX.createLinearGradient(0, top, 0, bottom); g.addColorStop(0, rgba(s.color, hover ? 0.88 : 0.36)); g.addColorStop(1, rgba(s.color, hover ? 0.52 : 0.14));
+      FX.strokeStyle = g; FX.lineWidth = hover ? 2.2 : 1.4; FX.beginPath(); FX.moveTo(sx, top); FX.lineTo(sx, bottom); FX.stroke();
+    }
+    FX.fillStyle = rgba(s.color, active ? 1 : 0.55); FX.beginPath(); FX.arc(sx, top - 2, vib > 0.02 ? 3.2 : 2.2, 0, TAU); FX.fill();
+  }
+  FX.restore();
+}
+
+/* ---------- Hände: leuchtende Punkte & Verbindungen ---------- */
+function drawHands(now) {
+  for (const role of ['left', 'right']) {
+    const hand = hands[role]; if (!handVisible(hand, now)) continue;
+    const lm = hand.landmarks, rgb = HAND_RGB[role], col = HAND_COLORS[role];
+    FX.save(); FX.lineCap = 'round'; FX.lineJoin = 'round';
+    FX.beginPath(); FX.moveTo(lm[0].x, lm[0].y); FX.lineTo(lm[5].x, lm[5].y); FX.lineTo(lm[9].x, lm[9].y); FX.lineTo(lm[13].x, lm[13].y); FX.lineTo(lm[17].x, lm[17].y); FX.closePath(); FX.fillStyle = `rgba(${rgb},.09)`; FX.fill();
+    FX.shadowColor = `rgba(${rgb},.85)`; FX.shadowBlur = 9; FX.strokeStyle = `rgba(${rgb},.78)`; FX.lineWidth = 2; FX.beginPath();
+    for (const [a, b] of HAND_CONNECTIONS) { FX.moveTo(lm[a].x, lm[a].y); FX.lineTo(lm[b].x, lm[b].y); }
+    FX.stroke();
+    FX.fillStyle = col;
+    for (let i = 0; i < lm.length; i++) { const rad = i === 8 ? 5.4 : TIPS.has(i) ? 4 : i === 0 ? 4.6 : 2.6; FX.beginPath(); FX.arc(lm[i].x, lm[i].y, rad + 1.2, 0, TAU); FX.fill(); }
+    FX.shadowBlur = 0; FX.fillStyle = 'rgba(255,255,255,.92)';
+    for (let i = 0; i < lm.length; i++) { const rad = i === 8 ? 2.8 : TIPS.has(i) ? 2.1 : i === 0 ? 2.4 : 1.3; FX.beginPath(); FX.arc(lm[i].x, lm[i].y, rad, 0, TAU); FX.fill(); }
+    const tip = lm[8];
+    FX.strokeStyle = `rgba(${rgb},.55)`; FX.lineWidth = 1.6; FX.beginPath(); FX.arc(tip.x, tip.y, 12 + Math.sin(now * 0.006) * 2.4, 0, TAU); FX.stroke();
+    const badge = `${role === 'left' ? 'L' : 'R'} · ${hand.source === 'pointer' ? (hand.pointerType === 'mouse' ? 'MAUS' : 'TOUCH') : 'HAND'}`;
+    FX.font = '500 9.5px "JetBrains Mono", ui-monospace, monospace'; const bw = FX.measureText(badge).width + 16, bh = 21;
+    const bx = clamp(tip.x + 16, 8, Math.max(8, view.w - bw - 8)), by = clamp(tip.y - 34, 8, Math.max(8, view.h - bh - 8));
+    FX.fillStyle = 'rgba(8,7,16,.82)'; rr(bx, by, bw, bh, bh / 2); FX.fill(); FX.strokeStyle = `rgba(${rgb},.55)`; FX.lineWidth = 1; rr(bx + 0.5, by + 0.5, bw - 1, bh - 1, bh / 2); FX.stroke();
+    FX.fillStyle = '#fff'; FX.textAlign = 'center'; FX.textBaseline = 'middle'; FX.fillText(badge, bx + bw / 2, by + bh / 2 + 0.5);
+    FX.restore();
+  }
+}
+
+/* ---------- Wellenform am unteren Rand ---------- */
+function drawWave(now) {
+  const wc = WAVE.ctx, w = WAVE.w, h = WAVE.h; if (!wc || !w || !h) return;
+  wc.clearRect(0, 0, w, h);
+  const T = THEMES[state.instrument], mid = h * 0.52;
+  wc.strokeStyle = 'rgba(255,255,255,.07)'; wc.lineWidth = 1; wc.beginPath(); wc.moveTo(0, mid); wc.lineTo(w, mid); wc.stroke();
+  let data = null;
+  if (audio.analyser && audio.timeBytes) { audio.analyser.getByteTimeDomainData(audio.timeBytes); data = audio.timeBytes; }
+  const N = Math.min(170, Math.max(64, Math.floor(w / 5)));
+  wc.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, x = t * w; let v;
+    if (data) { const idx = Math.floor(t * (data.length - 1)); v = clamp(((data[idx] - 128) / 128) * 1.6, -1, 1); }
+    else v = (Math.sin(t * 18 + now * 0.0012) * 0.06 + Math.sin(t * 41 - now * 0.0016) * 0.03) * Math.sin(t * Math.PI);
+    const y = mid - v * (h * 0.4); if (i === 0) wc.moveTo(x, y); else wc.lineTo(x, y);
+  }
+  const stroke = wc.createLinearGradient(0, 0, w, 0); stroke.addColorStop(0, rgba(T.accent, 0.35)); stroke.addColorStop(0.5, T.accent); stroke.addColorStop(1, rgba(T.accent2, 0.75));
+  wc.save(); wc.strokeStyle = stroke; wc.lineWidth = 1.8; wc.lineJoin = 'round'; wc.lineCap = 'round'; wc.shadowColor = rgba(T.accent, 0.85); wc.shadowBlur = 12; wc.stroke();
+  wc.lineTo(w, mid); wc.lineTo(0, mid); wc.closePath();
+  const fill = wc.createLinearGradient(0, 0, 0, h); fill.addColorStop(0, rgba(T.accent, 0.18)); fill.addColorStop(1, rgba(T.accent, 0)); wc.shadowBlur = 0; wc.fillStyle = fill; wc.fill(); wc.restore();
+}
+/* ---------- Layout, HUD & Instrumentwechsel ---------- */
+function computeField() {
+  const cw = view.w, ch = view.h, tb = topbar.getBoundingClientRect(), si = stageInfo.getBoundingClientRect(), dk = deck.getBoundingClientRect();
+  const top = Math.min(Math.max(si.bottom + 12, tb.bottom + 10), Math.max(40, ch - 160));
+  const bottom = Math.max(top + 120, dk.top - 14);
+  const minMargin = Math.max(14, cw * 0.055), maxW = 1320;
+  const left = Math.max(minMargin, (cw - maxW) / 2), right = Math.min(cw - minMargin, (cw + maxW) / 2);
+  return { left, right, top, bottom, w: Math.max(160, right - left), h: Math.max(100, bottom - top) };
+}
+const chromeVars = { top: -1, stage: -1, deck: -1 };
+function resizeWave() {
+  const r = waveCanvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const w = Math.round(r.width), h = Math.round(r.height), dpr = view.dpr;
+  waveCanvas.width = Math.max(1, Math.round(w * dpr)); waveCanvas.height = Math.max(1, Math.round(h * dpr));
+  const wc = waveCanvas.getContext('2d'); wc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  WAVE = { ctx: wc, w, h };
+}
+function syncChromeVars() {
+  const th = Math.ceil(topbar.getBoundingClientRect().height), dh = Math.ceil(deck.getBoundingClientRect().height), st = th + 10;
+  if (th !== chromeVars.top || st !== chromeVars.stage) { app.style.setProperty('--topbar-h', th + 'px'); app.style.setProperty('--stage-top', st + 'px'); chromeVars.top = th; chromeVars.stage = st; }
+  if (dh !== chromeVars.deck) { app.style.setProperty('--deck-h', dh + 'px'); chromeVars.deck = dh; resizeWave(); }
+}
+function resizeAll() {
+  view.w = Math.max(1, window.innerWidth); view.h = Math.max(1, window.innerHeight); view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  fxCanvas.width = Math.max(1, Math.round(view.w * view.dpr)); fxCanvas.height = Math.max(1, Math.round(view.h * view.dpr));
+  FX.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); FX.lineJoin = 'round'; FX.lineCap = 'round';
+  initDust(); syncChromeVars(); resizeWave();
+}
+function setHud(next) {
+  if (next.label !== undefined && next.label !== ui.hud.label) { hudLabel.textContent = next.label; ui.hud.label = next.label; }
+  if (next.state !== undefined && next.state !== ui.hud.state) { hudState.textContent = next.state; ui.hud.state = next.state; }
+  if (next.value !== undefined && next.value !== ui.hud.value) { hudValue.textContent = next.value; ui.hud.value = next.value; }
+  if (next.sub !== undefined && next.sub !== ui.hud.sub) { hudSub.textContent = next.sub; ui.hud.sub = next.sub; }
+  if (next.meter !== undefined) { const m = clamp(next.meter, 0, 1); if (ui.hud.meter < 0 || Math.abs(m - ui.hud.meter) > 0.004) { hudMeterFill.style.transform = `scaleX(${m.toFixed(3)})`; ui.hud.meter = m; } }
+}
+function updateHudForInstrument() {
+  ui.lastHudAt = 0;
+  if (state.instrument === 'theremin') setHud({ label: 'THEREMIN', state: 'BEREIT', value: '—', sub: state.mode === 'pointer' ? 'Zeiger bewegen für Tonhöhe' : 'Rechte Hand zeigen', meter: 0 });
+  else if (state.instrument === 'drums') setHud({ label: 'DRUMS', state: 'BEREIT', value: '6 Pads', sub: 'Schnell nach unten ziehen', meter: 0 });
+  else setHud({ label: 'LUFT-HARFE', state: '13 SAITEN', value: '—', sub: state.mode === 'pointer' ? 'Quer durch die Saiten ziehen' : 'Hand durch die Saiten streichen', meter: 0 });
+}
+function updateHudLive(now) {
+  if (state.instrument === 'theremin') {
+    if (ui.lastHudAt && now - ui.lastHudAt < 60) return; ui.lastHudAt = now;
+    const on = theremin.rightOn && theremin.midi !== null;
+    setHud({ label: 'THEREMIN', state: on ? (state.penta ? 'PENTATONIK' : 'FREI') : 'BEREIT', value: on ? noteName(Math.round(theremin.midi)) : '—', sub: on ? `${fmtHz(theremin.freq)} Hz` : (state.mode === 'pointer' ? 'Zeiger bewegen für Tonhöhe' : 'Rechte Hand zeigen'), meter: on ? theremin.vol : 0 });
+  } else if (state.instrument === 'drums') {
+    if (now - ui.lastHudAt < 70) return; ui.lastHudAt = now;
+    const meter = drums.lastHitAt > 0 ? drums.lastStrength * Math.exp(-(now - drums.lastHitAt) / 450) : 0;
+    setHud({ meter: meter < 0.008 ? 0 : meter });
+  } else {
+    if (now - ui.lastHudAt < 70) return; ui.lastHudAt = now;
+    const meter = harp.lastPluckAt > 0 ? harp.lastStrength * Math.exp(-(now - harp.lastPluckAt) / 520) : 0;
+    setHud({ meter: meter < 0.008 ? 0 : meter });
+  }
+}
+function updateGuide() {
+  const g = GUIDE_TEXTS[state.instrument], pointer = state.mode === 'pointer';
+  guideKicker.textContent = g.kicker; guideText.textContent = pointer ? g.pointer : g.camera; guideSub.textContent = pointer ? g.pointerSub : g.cameraSub;
+  const showPenta = state.instrument === 'theremin';
+  pentaToggle.hidden = !showPenta; pentaToggle.setAttribute('aria-pressed', String(state.penta)); pentaLabel.textContent = state.penta ? 'Pentatonik an' : 'Pentatonik aus';
+  syncChromeVars();
+}
+function syncModeChip() {
+  const labels = { idle: 'Bereit', camera: 'Kamera live', pointer: 'Maus-Modus' };
+  modeChip.dataset.mode = state.mode; modeText.textContent = labels[state.mode] || labels.idle;
+}
+function announce(message) { srStatus.textContent = message; }
+function selectInstrument(id, { silent = false } = {}) {
+  id = String(id).toLowerCase(); if (!THEMES[id]) return;
+  const changed = state.instrument !== id || !state.instrumentReady;
+  if (!changed) { updateGuide(); return; }
+  const prev = state.instrument;
+  if (prev === 'theremin' && id !== 'theremin') gateThereminOff(0.035);
+  state.instrument = id; state.instrumentReady = true; app.dataset.instrument = id;
+  for (const btn of document.querySelectorAll('.tab')) { const on = btn.dataset.inst === id; btn.classList.toggle('is-active', on); btn.setAttribute('aria-pressed', String(on)); }
+  for (const btn of document.querySelectorAll('.act')) { const on = btn.dataset.inst === id; btn.classList.toggle('is-active', on); btn.setAttribute('aria-pressed', String(on)); }
+  resetInstrumentTransients(); updateGuide(); updateHudForInstrument();
+  if (!silent) announce(`Instrument: ${THEMES[id].label}`);
+}
+function togglePenta() {
+  if (state.starting) return;
+  state.penta = !state.penta; pentaToggle.setAttribute('aria-pressed', String(state.penta)); pentaLabel.textContent = state.penta ? 'Pentatonik an' : 'Pentatonik aus';
+  theremin.displayMidi = null; ui.lastHudAt = 0;
+  announce(state.penta ? 'Pentatonik eingeschaltet' : 'Pentatonik ausgeschaltet');
+  if (state.instrument === 'theremin') updateHudForInstrument();
+}
+let toastTimer = 0;
+function showToast(message) { toastText.textContent = message; toastEl.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, 9000); }
+function hideToast() { clearTimeout(toastTimer); toastEl.hidden = true; }
+/* ---------- Start, Ladeanzeige und Fehlerfälle ---------- */
+function showLoadState(step, pct, title) {
+  startError.hidden = true; loadBox.hidden = false; startActions.hidden = true;
+  loadTitle.textContent = title || 'Konsole wird vorbereitet'; loadPct.textContent = pct + ' %'; loadBarFill.style.width = pct + '%';
+  loadSteps.forEach((li, i) => { li.classList.toggle('done', i < step); li.classList.toggle('active', i === step); });
+}
+function resetStartUI() { startError.hidden = true; loadBox.hidden = true; startActions.hidden = false; retryBtn.disabled = false; fallbackBtn.disabled = false; fallbackBtn.hidden = false; }
+function normalizeStartError(err) {
+  if (err && err.kind) return err;
+  console.warn('AIR BAND: Unerwarteter Startfehler', err);
+  return makeError('camera', 'Start fehlgeschlagen', 'Die Konsole konnte nicht gestartet werden. Versuche es erneut oder spiele mit Maus und Touch.');
+}
+function showStartError(err) {
+  const e = normalizeStartError(err);
+  startError.hidden = false; loadBox.hidden = true; startActions.hidden = true;
+  errTitle.textContent = e.title || 'Start fehlgeschlagen'; errText.textContent = e.message || 'Etwas ist schiefgelaufen. Versuche es erneut oder spiele mit Maus und Touch.';
+  fallbackBtn.hidden = e.kind === 'audio'; retryBtn.hidden = e.kind === 'audio';
+  setTimeout(() => { if (!retryBtn.hidden) retryBtn.focus({ preventScroll: true }); }, 80);
+}
+async function startWithCamera() {
+  if (state.starting) return;
+  state.starting = true; const attempt = ++state.startAttempt; hideToast(); stopCameraStream();
+  startError.hidden = true; showLoadState(0, 8, 'Kamera wird geöffnet');
+  try { ensureAudio(); } catch (err) { state.starting = false; showStartError(err); return; }
+  let stream = null;
+  try {
+    stream = await requestCameraStream();
+    if (attempt !== state.startAttempt) { stream.getTracks().forEach((t) => t.stop()); return; }
+    state.cameraStream = stream; attachCameraEnded(stream);
+    await attachVideo(stream); if (attempt !== state.startAttempt) return;
+    showLoadState(1, 38, 'Handmodell wird geladen');
+    await loadTracker(); if (attempt !== state.startAttempt) return;
+    showLoadState(2, 86, 'Tracking wird gestartet');
+    state.lastVideoTime = -1; state.lastDetectAt = -1e9;
+    await wait(80); if (attempt !== state.startAttempt) return;
+    showLoadState(3, 100, 'Bereit');
+    await wait(140); if (attempt !== state.startAttempt) return;
+    state.starting = false;
+    enterApp('camera');
+  } catch (err) {
+    if (attempt !== state.startAttempt) return;
+    const e = normalizeStartError(err);
+    console.warn('AIR BAND:', e.title, '–', e.message);
+    stopCameraStream(); state.starting = false; showStartError(e);
+  }
+}
+function startWithoutCamera() {
+  if (state.starting) { state.startAttempt++; state.starting = false; }
+  hideToast(); stopCameraStream(); resetStartUI();
+  try { ensureAudio(); } catch (err) { state.starting = false; showStartError(err); return; }
+  state.starting = false; enterApp('pointer');
+}
+function enterApp(mode) {
+  hideToast(); clearPointerTargets(); resetAllHands();
+  state.mode = mode; app.dataset.mode = mode; state.startAttempt++;
+  if (mode === 'pointer') { const nowMs = performance.now(); pointerState.volume = 0.55; pointerState.ignoreMouseUntil = nowMs + (nowMs - pointerState.recentTouchAt < 900 ? 700 : 0); } else { state.lastVideoTime = -1; state.lastDetectAt = -1e9; }
+  syncModeChip(); resetInstrumentTransients(); updateGuide(); updateHudForInstrument(); syncChromeVars();
+  intro.classList.add('is-hidden'); intro.setAttribute('aria-hidden', 'true'); intro.inert = true;
+  const activeTab = document.querySelector(`.tab[data-inst="${state.instrument}"]`); if (activeTab) activeTab.focus({ preventScroll: true });
+  const f = computeField(), T = THEMES[state.instrument];
+  spawnBurst(f.left + f.w * 0.5, f.top + f.h * 0.45, { count: 26, colors: [T.accent, T.soft, '#ffffff'], angleMin: 0, angleMax: TAU, speedMin: 60, speedMax: 300, lifeMin: 0.5, lifeMax: 1.1, gravity: 80, drag: 1.6 });
+  announce(mode === 'pointer' ? 'Maus- und Touch-Modus gestartet.' : 'Kamera-Modus gestartet. Zeige deine Hände.');
+}
+function fallbackToPointer(reason) {
+  if (state.mode !== 'camera') return;
+  stopCameraStream(); clearPointerTargets(); resetAllHands(); pointerState.volume = 0.55; const nowMs = performance.now(); pointerState.ignoreMouseUntil = nowMs + (nowMs - pointerState.recentTouchAt < 900 ? 650 : 0);
+  state.mode = 'pointer'; app.dataset.mode = 'pointer';
+  gateThereminOff(0.04);
+  syncModeChip(); resetInstrumentTransients(); updateGuide(); updateHudForInstrument(); syncChromeVars();
+  showToast(reason || 'Die Kamera ist nicht mehr verfügbar. Du spielst jetzt mit Maus und Touch.');
+  announce('Maus- und Touch-Modus aktiv.');
+  const activeTab = document.querySelector(`.tab[data-inst="${state.instrument}"]`); if (activeTab) activeTab.focus({ preventScroll: true });
+}
+/* ---------- Hauptschleife ---------- */
+function clearFx() { FX.save(); FX.setTransform(1, 0, 0, 1, 0, 0); FX.clearRect(0, 0, fxCanvas.width, fxCanvas.height); FX.restore(); }
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = clamp((now - state.lastFrame) / 1000 || 0.016, 0.001, 0.05); state.lastFrame = now;
+  if (state.mode === 'camera') detectHands(now); else if (state.mode === 'pointer') updatePointerHands(now, dt);
+  const field = computeField(); activeField = field;
+  if (state.mode !== 'idle') {
+    if (state.instrument === 'theremin') updateTheremin(now, dt, field);
+    else if (state.instrument === 'drums') updateDrums(now, dt, field);
+    else updateHarp(now, dt, field);
+    updateHudLive(now);
+  }
+  updateParticles(dt); updateDust(dt, now);
+  clearFx();
+  drawAmbient(now, dt, field);
+  if (state.mode !== 'idle') {
+    if (state.instrument === 'theremin') drawTheremin(now, field);
+    else if (state.instrument === 'drums') drawDrums(now, field);
+    else drawHarp(now, field);
+    drawHands(now); drawParticles();
+  }
+  drawWave(now);
+}
+
+/* ---------- Ereignisse & Regler ---------- */
+for (const btn of document.querySelectorAll('.tab')) btn.addEventListener('click', () => selectInstrument(btn.dataset.inst));
+for (const btn of document.querySelectorAll('.act')) btn.addEventListener('click', () => { if (state.starting) return; selectInstrument(btn.dataset.inst); });
+startBtn.addEventListener('click', startWithCamera);
+noCamBtn.addEventListener('click', startWithoutCamera);
+retryBtn.addEventListener('click', startWithCamera);
+fallbackBtn.addEventListener('click', startWithoutCamera);
+pentaToggle.addEventListener('click', togglePenta);
+toastClose.addEventListener('click', hideToast);
+
+window.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t && (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type !== 'range'))) return;
+  if (e.key === '1' || e.key === '2' || e.key === '3') { if (state.starting || e.repeat) return; selectInstrument(KEY_TO_INST[e.key]); }
+  else if ((e.key === 'p' || e.key === 'P') && !e.repeat) togglePenta();
+});
+function bindSlider(input, output, format, onInput) {
+  const apply = () => { const v = Number(input.value); input.style.setProperty('--fill', v + '%'); output.textContent = format(v); onInput(v); };
+  input.addEventListener('input', apply); apply();
+}
+bindSlider(volumeInput, volumeOut, (v) => `${v} %`, (v) => applyVolume(v));
+bindSlider(reverbInput, reverbOut, (v) => `${v} %`, (v) => applyReverb(v));
+bindSlider(sensitivityInput, sensitivityOut, (v) => `${v} %`, (v) => { state.settings.sensitivity = v; });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { gateThereminOff(0.03); clearPointerTargets(); resetAllHands(); }
+  else state.lastFrame = performance.now();
+});
+window.addEventListener('resize', resizeAll);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { syncChromeVars(); resizeWave(); });
+if (typeof ResizeObserver !== 'undefined') {
+  const ro = new ResizeObserver(() => { syncChromeVars(); resizeWave(); });
+  ro.observe(topbar); ro.observe(deck); ro.observe(stageInfo);
+}
+
+/* ---------- Diagnose nur mit ?debug (wird für die Prüfung benutzt) ---------- */
+function getRms() {
+  if (!audio.analyser || !audio.timeBytes) return 0;
+  audio.analyser.getByteTimeDomainData(audio.timeBytes);
+  let sum = 0; const step = 4;
+  for (let i = 0; i < audio.timeBytes.length; i += step) { const v = (audio.timeBytes[i] - 128) / 128; sum += v * v; }
+  return Math.sqrt(sum / Math.ceil(audio.timeBytes.length / step));
+}
+function handSnapshot(h, now) {
+  return { active: !!h.active, visible: handVisible(h, now), source: h.source, tip: { x: h.tip.x, y: h.tip.y }, palm: { x: h.palm.x, y: h.palm.y }, tipVel: { x: h.tipVel.x, y: h.tipVel.y }, landmarks: h.landmarks ? h.landmarks.length : 0 };
+}
+if (state.debug) {
+  window.__AIRBAND__ = {
+    snapshot() {
+      const now = performance.now();
+      return {
+        mode: state.mode, instrument: state.instrument, starting: state.starting, penta: state.penta, settings: { ...state.settings },
+        audio: { exists: !!audio.ctx, state: audio.ctx ? audio.ctx.state : 'none', master: audio.master ? audio.master.gain.value : null, wet: audio.wetGain ? audio.wetGain.gain.value : null, thereminGain: audio.theremin ? audio.theremin.out.gain.value : null, freq: audio.theremin ? audio.theremin.oscA.frequency.value : null, rms: getRms(), sampleRate: audio.ctx ? audio.ctx.sampleRate : null },
+        hands: { left: handSnapshot(hands.left, now), right: handSnapshot(hands.right, now) },
+        theremin: { rightOn: theremin.rightOn, midi: theremin.midi, freq: theremin.freq, vol: theremin.vol, displayMidi: theremin.displayMidi },
+        drums: { hits: drums.hitCount, lastPad: drums.lastPad, lastStrength: drums.lastStrength, log: drums.log.slice(-30), pads: drums.pads.map((p) => ({ id: p.id, hover: p.hover, flash: p.flash, cooldownUntil: p.cooldownUntil, lastStrength: p.lastStrength, rect: { x: p.rect.x, y: p.rect.y, w: p.rect.w, h: p.rect.h, cx: p.rect.cx, cy: p.rect.cy } })) },
+        harp: { plucks: harp.pluckCount, lastString: harp.lastString, lastStrength: harp.lastStrength, strings: harp.strings.map((s) => ({ name: s.name, vib: s.vib, hover: s.hover, x: s.x, lastPluck: s.lastPluck })) },
+        particles: particles.length, rings: rings.length, field: { ...activeField },
+        pointer: { targets: Array.from(pointerState.targets.values()).map((t) => ({ ...t })), volume: pointerState.volume },
+        guide: { kicker: guideKicker.textContent, text: guideText.textContent, sub: guideSub.textContent },
+        hud: { ...ui.hud, valueText: hudValue.textContent, subText: hudSub.textContent, stateText: hudState.textContent },
+        introHidden: intro.classList.contains('is-hidden'), errorHidden: startError.hidden, errorText: errText.textContent, loadHidden: loadBox.hidden,
+        modeText: modeText.textContent
+      };
+    }
+  };
+}
+
+/* ---------- Initialisierung ---------- */
+initPointerLayer();
+syncModeChip();
+resizeAll();
+selectInstrument('theremin', { silent: true });
+state.lastFrame = performance.now();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
