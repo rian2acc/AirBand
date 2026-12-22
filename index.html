@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06060d">
-<meta name="description" content="AIR BAND – Theremin, Drums, Luft-Harfe und Luft-Klavier, gespielt mit deinen Händen vor der Webcam. Läuft lokal im Browser.">
+<meta name="description" content="AIR BAND – Theremin, Drums, Luft-Harfe, Luft-Klavier, Akkord-Pad, Beat-Loop und Pinch-Synth, gespielt mit deinen Händen vor der Webcam. Läuft lokal im Browser.">
 <title>AIR BAND — Spiel deine Hände</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,6 +24,9 @@ kbd { font-family: "JetBrains Mono", ui-monospace, monospace; }
 #app { --accent: #ff5aa8; --accent-rgb: 255, 90, 168; --accent-2: #9a7bff; --accent-2-rgb: 154, 123, 255; --topbar-h: 64px; --stage-top: 74px; --deck-h: 110px; position: fixed; inset: 0; overflow: hidden; isolation: isolate; background: #06060d; }
 #app[data-instrument="drums"] { --accent: #ffb045; --accent-rgb: 255, 176, 69; --accent-2: #ff5c7a; --accent-2-rgb: 255, 92, 122; }
 #app[data-instrument="harp"] { --accent: #48e6ff; --accent-rgb: 72, 230, 255; --accent-2: #8f8bff; --accent-2-rgb: 143, 139, 255; }
+#app[data-instrument="chords"] { --accent: #c08bff; --accent-rgb: 192, 139, 255; --accent-2: #ff7ac8; --accent-2-rgb: 255, 122, 200; }
+#app[data-instrument="looper"] { --accent: #c8ff4d; --accent-rgb: 200, 255, 77; --accent-2: #3ee6b0; --accent-2-rgb: 62, 230, 176; }
+#app[data-instrument="synth"] { --accent: #ff6b57; --accent-rgb: 255, 107, 87; --accent-2: #ffd166; --accent-2-rgb: 255, 209, 102; }
 #app::before { content: ""; position: absolute; inset: 0; z-index: 0; background: radial-gradient(1000px 700px at 12% 8%, rgba(var(--accent-rgb), .15), transparent 60%), radial-gradient(900px 700px at 90% 90%, rgba(var(--accent-2-rgb), .13), transparent 62%), linear-gradient(160deg, #080712 0%, #06060d 45%, #0b0814 100%); }
 #camera { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); opacity: 0; filter: saturate(.55) contrast(1.08) brightness(.68); background: #06060d; transition: opacity .9s ease; pointer-events: none; }
 #app[data-mode="camera"] #camera { opacity: var(--cam-opacity, .64); }
@@ -41,7 +44,8 @@ kbd { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; user-select: none; }
 .brand-mark { display: block; width: 34px; height: 34px; filter: drop-shadow(0 0 12px rgba(var(--accent-rgb), .3)); }
 .brand-name { font-family: "Unbounded", "Space Grotesk", sans-serif; font-weight: 700; font-size: .84rem; letter-spacing: .03em; white-space: nowrap; }
-.tabs { display: flex; align-items: center; gap: 3px; padding: 4px; border-radius: 999px; background: rgba(11,10,22,.68); border: 1px solid rgba(255,255,255,.11); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); box-shadow: 0 12px 34px rgba(0,0,0,.32); pointer-events: auto; }
+.tabs { display: flex; align-items: center; gap: 3px; padding: 4px; border-radius: 999px; background: rgba(11,10,22,.68); border: 1px solid rgba(255,255,255,.11); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); box-shadow: 0 12px 34px rgba(0,0,0,.32); pointer-events: auto; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+.tabs::-webkit-scrollbar { display: none; }
 .tab { appearance: none; border: 0; background: transparent; color: #b8b2cf; display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px 8px 12px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: .85rem; line-height: 1; white-space: nowrap; transition: background .22s ease, color .22s ease, box-shadow .22s ease, transform .15s ease; }
 .tab svg { width: 17px; height: 17px; flex-shrink: 0; }
 .tab kbd { font-size: .6rem; font-weight: 500; line-height: 1; padding: 3px 5px; border-radius: 6px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: rgba(255,255,255,.55); }
@@ -253,9 +257,19 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .hero-title { font-size: clamp(3.6rem, 15vw, 7.4rem); }
   .lineup { justify-self: start; max-width: 560px; }
 }
-@media (max-width: 1180px) and (min-width: 861px) {
-  .tab { padding: 8px 10px; font-size: .8rem; gap: 6px; }
+@media (max-width: 1420px) { .tab kbd { display: none; } }
+@media (max-width: 1320px) and (min-width: 861px) {
+  .tab { padding: 8px 9px; font-size: .78rem; gap: 5px; }
   .tab kbd { display: none; }
+  .tab svg { display: none; }
+}
+@media (max-width: 1020px) and (min-width: 861px) {
+  #topbar { flex-wrap: wrap; gap: 8px 10px; padding: 10px 14px 0; }
+  .brand { order: 1; }
+  .top-meta { order: 2; margin-left: auto; }
+  .tabs { order: 3; width: 100%; justify-content: space-between; gap: 2px; padding: 3px; }
+  .tab { flex: 1; justify-content: center; gap: 5px; padding: 8px 4px; font-size: .76rem; }
+  .tab svg { display: block; width: 15px; height: 15px; }
 }
 @media (max-width: 860px) {
   #topbar { flex-wrap: wrap; gap: 8px 10px; padding: 10px 12px 0; }
@@ -281,7 +295,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .penta-toggle { padding: 7px 10px; font-size: .65rem; }
 }
 @media (max-width: 600px) {
-  .tab { font-size: .7rem; padding: 8px 2px; gap: 0; }
+  .tab { font-size: .68rem; padding: 8px 2px; gap: 0; }
   .tab svg { display: none; }
   .deck-inner { padding: 10px 12px 0; }
   .controls { gap: 10px; }
@@ -358,9 +372,15 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   #wave { height: 18px; margin-top: 0; }
   .toast { bottom: calc(var(--deck-h, 70px) + 8px); padding: 8px 10px 8px 12px; font-size: .72rem; }
 }
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 980px) {
+  .tab { padding: 7px 7px; font-size: .7rem; gap: 5px; }
+  .tab svg { display: none; }
+  .tabs { overflow-x: auto; }
+}
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 740px) {
-  .brand-name { display: none; }
-  .tab { padding: 7px 6px; font-size: .66rem; gap: 4px; }
+  .brand { display: none; }
+  .perf-toggle span { display: none; }
+  .tab { padding: 7px 5px; font-size: .64rem; gap: 4px; }
   .tab svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -395,11 +415,23 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
       </button>
       <button class="tab" type="button" data-inst="harp" aria-pressed="false" title="Luft-Harfe (Taste 3)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20C5 10 10 4 19 4v16H5z"/><path d="M9 20V8M13 20V6M17 20V5"/></svg>
-        <span>Luft-Harfe</span><kbd>3</kbd>
+        <span>Harfe</span><kbd>3</kbd>
       </button>
       <button class="tab" type="button" data-inst="piano" aria-pressed="false" title="Luft-Klavier (Taste 4)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14M12 5v14M16.5 5v14"/><path d="M7.5 5v6M12 5v6M16.5 5v6" stroke-width="2.4"/></svg>
-        <span>Luft-Klavier</span><kbd>4</kbd>
+        <span>Klavier</span><kbd>4</kbd>
+      </button>
+      <button class="tab" type="button" data-inst="chords" aria-pressed="false" title="Akkord-Pad (Taste 5)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="7" rx="1.5"/><rect x="9.5" y="4" width="5" height="7" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/><rect x="3" y="13" width="5" height="7" rx="1.5"/><rect x="9.5" y="13" width="5" height="7" rx="1.5"/><rect x="16" y="13" width="5" height="7" rx="1.5"/></svg>
+        <span>Akkorde</span><kbd>5</kbd>
+      </button>
+      <button class="tab" type="button" data-inst="looper" aria-pressed="false" title="Beat-Loop (Taste 6)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="4" height="4.5" rx="1"/><rect x="8.2" y="4.5" width="4" height="4.5" rx="1" fill="currentColor"/><rect x="13.4" y="4.5" width="4" height="4.5" rx="1"/><rect x="18.6" y="4.5" width="2.4" height="4.5" rx="1"/><rect x="3" y="15" width="4" height="4.5" rx="1"/><rect x="8.2" y="15" width="4" height="4.5" rx="1"/><rect x="13.4" y="15" width="4" height="4.5" rx="1" fill="currentColor"/><rect x="18.6" y="15" width="2.4" height="4.5" rx="1"/></svg>
+        <span>Looper</span><kbd>6</kbd>
+      </button>
+      <button class="tab" type="button" data-inst="synth" aria-pressed="false" title="Pinch-Synth (Taste 7)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3.4"/><circle cx="16" cy="7" r="3.4"/><path d="M8 10.4c0 2.3 1.6 3.3 4 3.3s4-1 4-3.3"/><path d="M3 19.5c1.6 0 1.6-2.4 3.2-2.4s1.6 2.4 3.2 2.4 1.6-2.4 3.2-2.4 1.6 2.4 3.2 2.4 1.6-2.4 3.2-2.4 1.2 1.8 2 2.3"/></svg>
+        <span>Synth</span><kbd>7</kbd>
       </button>
     </nav>
     <div class="top-meta">
@@ -567,8 +599,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
       <div class="hero">
         <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Webcam-Instrument <span class="eyebrow-sep">/</span> Kein Tracking vor dem Start</p>
         <h1 id="introTitle" class="hero-title"><span>AIR</span><span class="grad">BAND</span></h1>
-        <p class="hero-lead">Vier Instrumente. Zwei Hände. <em>Kein Berühren.</em></p>
-        <p class="hero-copy">Werde selbst zum Instrument: Steuere Theremin, Drums, Luft-Harfe und Luft-Klavier nur mit deinen Händen vor der Kamera. Alles klingt und leuchtet direkt in deinem Browser.</p>
+        <p class="hero-lead">Sieben Instrumente. Zwei Hände. <em>Kein Berühren.</em></p>
+        <p class="hero-copy">Werde selbst zum Instrument: Steuere Theremin, Drums, Luft-Harfe, Luft-Klavier, Akkord-Pad, Beat-Loop und Pinch-Synth mit deinen Händen vor der Kamera oder mit Maus und Touch. Alles klingt und leuchtet direkt in deinem Browser.</p>
         <div class="start-area">
           <div id="startActions" class="start-actions">
             <button id="startBtn" class="cta" type="button"><span id="startBtnLabel">Konsole starten</span><span class="cta-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
@@ -594,7 +626,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
       </div>
 
       <aside class="lineup" aria-label="Instrumente">
-        <div class="lineup-head"><span>Das Programm</span><span class="lineup-rule" aria-hidden="true"></span><span>01—04</span></div>
+        <div class="lineup-head"><span>Das Programm</span><span class="lineup-rule" aria-hidden="true"></span><span>01—07</span></div>
         <div class="acts" role="group" aria-label="Start-Instrument wählen">
           <button class="act is-active" type="button" data-inst="theremin" aria-pressed="true" style="--act-color:#ff5aa8">
             <span class="act-no">01</span>
@@ -620,6 +652,24 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
             <span class="act-body"><span class="act-name">Luft-Klavier</span><span class="act-desc">Zeigefinger senken oder Taste antippen – zwei Oktaven.</span></span>
             <span class="act-key"><kbd>4</kbd></span>
           </button>
+          <button class="act" type="button" data-inst="chords" aria-pressed="false" style="--act-color:#c08bff">
+            <span class="act-no">05</span>
+            <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="7" rx="1.5"/><rect x="9.5" y="4" width="5" height="7" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/><rect x="3" y="13" width="5" height="7" rx="1.5"/><rect x="9.5" y="13" width="5" height="7" rx="1.5"/><rect x="16" y="13" width="5" height="7" rx="1.5"/></svg></span>
+            <span class="act-body"><span class="act-name">Akkord-Pad</span><span class="act-desc">Sechs Flächen antippen – weiche Akkorde, auch mit beiden Händen.</span></span>
+            <span class="act-key"><kbd>5</kbd></span>
+          </button>
+          <button class="act" type="button" data-inst="looper" aria-pressed="false" style="--act-color:#c8ff4d">
+            <span class="act-no">06</span>
+            <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="4" height="4.5" rx="1"/><rect x="8.2" y="4.5" width="4" height="4.5" rx="1" fill="currentColor"/><rect x="13.4" y="4.5" width="4" height="4.5" rx="1"/><rect x="18.6" y="4.5" width="2.4" height="4.5" rx="1"/><rect x="3" y="15" width="4" height="4.5" rx="1"/><rect x="8.2" y="15" width="4" height="4.5" rx="1"/><rect x="13.4" y="15" width="4" height="4.5" rx="1" fill="currentColor"/><rect x="18.6" y="15" width="2.4" height="4.5" rx="1"/></svg></span>
+            <span class="act-body"><span class="act-name">Beat-Loop</span><span class="act-desc">Schritte im Raster setzen – vier Spuren, acht Schritte, ein Groove.</span></span>
+            <span class="act-key"><kbd>6</kbd></span>
+          </button>
+          <button class="act" type="button" data-inst="synth" aria-pressed="false" style="--act-color:#ff6b57">
+            <span class="act-no">07</span>
+            <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3.4"/><circle cx="16" cy="7" r="3.4"/><path d="M8 10.4c0 2.3 1.6 3.3 4 3.3s4-1 4-3.3"/><path d="M3 19.5c1.6 0 1.6-2.4 3.2-2.4s1.6 2.4 3.2 2.4 1.6-2.4 3.2-2.4 1.6 2.4 3.2 2.4 1.6-2.4 3.2-2.4 1.2 1.8 2 2.3"/></svg></span>
+            <span class="act-body"><span class="act-name">Pinch-Synth</span><span class="act-desc">Daumen und Zeigefinger zusammendrücken – Tonhöhe und Filter mit der Hand.</span></span>
+            <span class="act-key"><kbd>7</kbd></span>
+          </button>
         </div>
         <div class="lineup-foot"><span>Kopfhörer klingen besser.</span><span aria-hidden="true">···</span></div>
       </aside>
@@ -641,9 +691,12 @@ const THEMES = {
   theremin: { label: 'Theremin', accent: '#ff5aa8', rgb: '255, 90, 168', accent2: '#9a7bff', rgb2: '154, 123, 255', soft: '#ffc2df' },
   drums: { label: 'Drums', accent: '#ffb045', rgb: '255, 176, 69', accent2: '#ff5c7a', rgb2: '255, 92, 122', soft: '#ffe0ad' },
   harp: { label: 'Luft-Harfe', accent: '#48e6ff', rgb: '72, 230, 255', accent2: '#8f8bff', rgb2: '143, 139, 255', soft: '#c4f6ff' },
-  piano: { label: 'Luft-Klavier', accent: '#7cf5b0', rgb: '124, 245, 176', accent2: '#4cc9ff', rgb2: '76, 201, 255', soft: '#d4ffe4' }
+  piano: { label: 'Luft-Klavier', accent: '#7cf5b0', rgb: '124, 245, 176', accent2: '#4cc9ff', rgb2: '76, 201, 255', soft: '#d4ffe4' },
+  chords: { label: 'Akkord-Pad', accent: '#c08bff', rgb: '192, 139, 255', accent2: '#ff7ac8', rgb2: '255, 122, 200', soft: '#ecd9ff' },
+  looper: { label: 'Beat-Loop', accent: '#c8ff4d', rgb: '200, 255, 77', accent2: '#3ee6b0', rgb2: '62, 230, 176', soft: '#eaffc4' },
+  synth: { label: 'Pinch-Synth', accent: '#ff6b57', rgb: '255, 107, 87', accent2: '#ffd166', rgb2: '255, 209, 102', soft: '#ffe0d6' }
 };
-const KEY_TO_INST = { '1': 'theremin', '2': 'drums', '3': 'harp', '4': 'piano' };
+const KEY_TO_INST = { '1': 'theremin', '2': 'drums', '3': 'harp', '4': 'piano', '5': 'chords', '6': 'looper', '7': 'synth' };
 const HAND_COLORS = { left: '#5fe7ff', right: '#ff62ae' };
 const HAND_RGB = { left: '95, 231, 255', right: '255, 98, 174' };
 const HAND_CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
@@ -655,6 +708,10 @@ const HARP_MIDIS = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88];
 const PIANO_START = 60, PIANO_KEYS_COUNT = 24;
 const PIANO_BLACK = new Set([1, 3, 6, 8, 10]);
 const PIANO_STOPS = [[76, 201, 255], [124, 245, 176]];
+const SYNTH_OFFSETS = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24];
+const SYNTH_MIDIS = SYNTH_OFFSETS.map((o) => 48 + o);
+const LOOPER_BPM = 112;
+const LOOPER_BASS = [36, 36, 34, 36, 39, 36, 34, 31];
 const TAU = Math.PI * 2;
 
 const GUIDE_TEXTS = {
@@ -663,30 +720,60 @@ const GUIDE_TEXTS = {
     camera: 'Rechte Hand nach links/rechts für die Tonhöhe. Linke Hand nach oben/unten für die Lautstärke.',
     cameraSub: 'Ohne linke Hand ist die Lautstärke mittel. Pentatonik rastet auf C-Moll ein (Taste P).',
     pointer: 'Maus oder Finger nach links/rechts für die Tonhöhe. Mausrad oder zweiter Finger (Touch) regelt die Lautstärke.',
-    pointerSub: 'Pentatonik per Schalter oder Taste P umschalten. Tasten 1–4 wechseln das Instrument.'
+    pointerSub: 'Pentatonik per Schalter oder Taste P umschalten. Tasten 1–7 wechseln das Instrument.'
   },
   drums: {
     kicker: 'DRUMS · SO GEHT’S',
     camera: 'Zeigefinger über ein Pad halten und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Anschlagstärke.',
     cameraSub: '6 Pads: Kick, Snare, Hi-Hat, Clap, Tom und Crash. Eine kurze Sperrzeit verhindert Doppeltreffer.',
     pointer: 'Maus oder Finger über ein Pad bewegen und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Anschlagstärke.',
-    pointerSub: '6 Pads: Kick, Snare, Hi-Hat, Clap, Tom und Crash. Tasten 1–4 wechseln das Instrument.'
+    pointerSub: '6 Pads: Kick, Snare, Hi-Hat, Clap, Tom und Crash. Tasten 1–7 wechseln das Instrument.'
   },
   harp: {
     kicker: 'LUFT-HARFE · SO GEHT’S',
     camera: 'Mit dem Zeigefinger quer durch die Saiten streichen. Schnelle Bewegungen spielen lauter.',
     cameraSub: '13 Saiten in C-Dur-Pentatonik. Beide Hände können gleichzeitig über die Saiten fahren.',
     pointer: 'Maus oder Finger quer durch die Saiten ziehen. Schnelle Bewegungen spielen lauter.',
-    pointerSub: '13 Saiten in C-Dur-Pentatonik. Tasten 1–4 wechseln das Instrument.'
+    pointerSub: '13 Saiten in C-Dur-Pentatonik. Tasten 1–7 wechseln das Instrument.'
   },
   piano: {
     kicker: 'LUFT-KLAVIER · SO GEHT’S',
     camera: 'Zeigefinger über eine Taste halten und kurz nach unten tippen. Die Geschwindigkeit bestimmt die Lautstärke.',
     cameraSub: 'Zwei Oktaven, 24 Tasten. Beide Hände können gleichzeitig spielen – oder seitlich über die Tasten gleiten.',
     pointer: 'Taste anklicken oder antippen – oder mit Maus oder Finger schnell nach unten ziehen.',
-    pointerSub: 'Zwei Oktaven, 24 Tasten. Tasten 1–4 wechseln das Instrument.'
+    pointerSub: 'Zwei Oktaven, 24 Tasten. Tasten 1–7 wechseln das Instrument.'
+  },
+  chords: {
+    kicker: 'AKKORD-PAD · SO GEHT’S',
+    camera: 'Zeigefinger über eine Fläche halten und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Lautstärke.',
+    cameraSub: 'Sechs Akkorde: G, Dm, E, Am, F und C. Beide Hände können gleichzeitig Akkorde spielen.',
+    pointer: 'Akkord-Fläche anklicken oder antippen – oder mit Maus oder Finger schnell nach unten ziehen.',
+    pointerSub: 'Sechs Akkorde: G, Dm, E, Am, F und C. Tasten 1–7 wechseln das Instrument.'
+  },
+  looper: {
+    kicker: 'BEAT-LOOP · SO GEHT’S',
+    camera: 'Zelle mit dem Zeigefinger antippen (kurz nach unten ziehen), um Schritte ein- oder auszuschalten.',
+    cameraSub: 'Vier Spuren, acht Schritte, 112 BPM. Play/Pause antippen oder Leertaste drücken.',
+    pointer: 'Zellen anklicken, um Schritte ein- oder auszuschalten. Play/Pause antippen oder Leertaste drücken.',
+    pointerSub: 'Vier Spuren, acht Schritte, 112 BPM. Tasten 1–7 wechseln das Instrument.'
+  },
+  synth: {
+    kicker: 'PINCH-SYNTH · SO GEHT’S',
+    camera: 'Daumen und Zeigefinger zusammendrücken für einen Ton. Links/rechts wählt die Tonhöhe, oben/unten den Filter.',
+    cameraSub: '11 Stufen in C-Moll-Pentatonik (C3–C5). Beide Hände spielen je eine Stimme.',
+    pointer: 'Maus gedrückt halten oder Finger auflegen. Links/rechts wählt die Tonhöhe, oben/unten den Filter.',
+    pointerSub: '11 Stufen in C-Moll-Pentatonik (C3–C5). Tasten 1–7 wechseln das Instrument.'
   }
 };
+
+const CHORD_DEFS = [
+  { id: 'g', name: 'G', label: 'G-Dur', notes: [55, 59, 62, 67], color: '#ffd166', pan: -0.22, row: 0, col: 0 },
+  { id: 'dm', name: 'Dm', label: 'D-Moll', notes: [50, 53, 57, 62], color: '#ff9a6b', pan: 0, row: 0, col: 1 },
+  { id: 'e', name: 'E', label: 'E-Dur', notes: [52, 56, 59, 64], color: '#9df0c8', pan: 0.22, row: 0, col: 2 },
+  { id: 'am', name: 'Am', label: 'A-Moll', notes: [57, 60, 64], color: '#c08bff', pan: -0.22, row: 1, col: 0 },
+  { id: 'f', name: 'F', label: 'F-Dur', notes: [53, 57, 60, 65], color: '#ff7ac8', pan: 0, row: 1, col: 1 },
+  { id: 'c', name: 'C', label: 'C-Dur', notes: [48, 55, 60, 64], color: '#8ad8ff', pan: 0.22, row: 1, col: 2 }
+];
 
 const DRUM_DEFS = [
   { id: 'kick', name: 'Kick', color: '#ff4d7d', pan: 0, row: 1, col: 0 },
@@ -863,9 +950,31 @@ const piano = {
 };
 piano.whiteKeys = piano.keys.filter((k) => !k.isBlack);
 piano.blackKeys = piano.keys.filter((k) => k.isBlack);
+const chords = {
+  pads: CHORD_DEFS.map((def, idx) => ({ ...def, idx, noteNames: def.notes.map(noteName), rect: { x: 0, y: 0, w: 0, h: 0, cx: 0, cy: 0 }, flash: 0, hover: false, cooldownUntil: 0, lastStrength: 0 })),
+  lastPad: -1, lastStrength: 0, lastHitAt: -1e9, hitCount: 0, log: []
+};
+const looper = {
+  bpm: LOOPER_BPM, stepCount: 8, playing: true, nextTime: 0, nextStep: 0, queue: [], visualStep: -1, visualAt: 0,
+  header: null, playBtn: null, geom: null, hover: { r: -1, c: -1, play: false },
+  tracks: [
+    { id: 'kick', name: 'Kick', color: '#ff4d7d', pan: 0, steps: [1, 0, 0, 0, 1, 0, 0, 1] },
+    { id: 'snare', name: 'Snare', color: '#ffad4d', pan: 0.05, steps: [0, 0, 1, 0, 0, 0, 1, 0] },
+    { id: 'hat', name: 'Hi-Hat', color: '#ffe36e', pan: 0.22, steps: [1, 0, 1, 0, 1, 0, 1, 1] },
+    { id: 'bass', name: 'Bass', color: '#b58cff', pan: -0.1, steps: [1, 0, 0, 1, 0, 0, 1, 0] }
+  ].map((tr) => ({ ...tr, flash: new Array(8).fill(0) })),
+  beatCount: 0, toggleCount: 0, lastToggle: null, feedbackUntil: 0, log: []
+};
+const synth = {
+  voices: {
+    left: { on: false, midi: null, freq: null, cutoff: 0, strength: 0, idx: -1, x: 0, y: 0, ratio: 1, laneX: 0 },
+    right: { on: false, midi: null, freq: null, cutoff: 0, strength: 0, idx: -1, x: 0, y: 0, ratio: 1, laneX: 0 }
+  },
+  hits: 0, lastStrength: 0, lastAt: -1e9, lastNote: null, log: []
+};
 
 /* ---------- Audio-Engine ---------- */
-const audio = { ctx: null, master: null, analyser: null, inputBus: null, dryGain: null, wetGain: null, convolver: null, tone: null, theremin: null, noiseBuffer: null, timeBytes: null };
+const audio = { ctx: null, master: null, analyser: null, inputBus: null, dryGain: null, wetGain: null, convolver: null, tone: null, theremin: null, synth: null, noiseBuffer: null, timeBytes: null };
 const volumeCurve = (v) => Math.pow(clamp(v, 0, 100) / 100, 1.6) * 0.95;
 const reverbCurve = (v) => Math.pow(clamp(v, 0, 100) / 100, 1.25) * 0.82;
 const vibratoCents = (v) => (clamp(v, 0, 100) / 100) * 9;
@@ -906,6 +1015,24 @@ function createTheremin(ctx) {
   oscA.start(); oscB.start(); lfo.start();
   audio.theremin = { out, filter, oscA, oscB, gA, gB, lfo, lfoGain, rightOn: false, midi: null, freq: null, vol: 0 };
 }
+function createSynthVoices(ctx) {
+  const voices = {};
+  for (const role of ['left', 'right']) {
+    const oscA = ctx.createOscillator(); oscA.type = 'sawtooth'; oscA.frequency.value = 220;
+    const oscB = ctx.createOscillator(); oscB.type = 'sawtooth'; oscB.frequency.value = 220; oscB.detune.value = 9;
+    const sub = ctx.createOscillator(); sub.type = 'square'; sub.frequency.value = 110;
+    const subGain = ctx.createGain(); subGain.gain.value = 0.26;
+    const mixGain = ctx.createGain(); mixGain.gain.value = 0.5;
+    const filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 1200; filter.Q.value = 4.2;
+    const out = ctx.createGain(); out.gain.value = 0;
+    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null; if (pan) pan.pan.value = role === 'left' ? -0.22 : 0.22;
+    oscA.connect(mixGain); oscB.connect(mixGain); sub.connect(subGain); subGain.connect(mixGain); mixGain.connect(filter); filter.connect(out);
+    if (pan) { out.connect(pan); pan.connect(audio.inputBus); } else out.connect(audio.inputBus);
+    oscA.start(); oscB.start(); sub.start();
+    voices[role] = { oscA, oscB, sub, filter, out, pan, on: false, midi: null, freq: null, cutoff: 1200, strength: 0 };
+  }
+  audio.synth = { voices };
+}
 function ensureAudio() {
   if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {}); return audio.ctx; }
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -926,6 +1053,7 @@ function ensureAudio() {
   inputBus.connect(dry); dry.connect(mix); inputBus.connect(conv); conv.connect(wet); wet.connect(mix); mix.connect(comp); comp.connect(tone); tone.connect(master); master.connect(analyser); analyser.connect(ctx.destination);
   audio.inputBus = inputBus; audio.dryGain = dry; audio.convolver = conv; audio.wetGain = wet; audio.tone = tone; audio.master = master; audio.analyser = analyser; audio.timeBytes = new Uint8Array(analyser.fftSize);
   createTheremin(ctx);
+  createSynthVoices(ctx);
   return ctx;
 }
 function applyVolume(v, instant = false) {
@@ -1079,6 +1207,40 @@ function playPianoSound(freq, strength, pan, when) {
   const gn = ctx.createGain(); decayEnvelope(gn.gain, t, 0.06 * (0.35 + 0.65 * s), 0.002, 0.022 + 0.018 * s); n.connect(bp); bp.connect(gn); gn.connect(out);
 }
 
+/* ---------- Synthese: Beat-Loop-Bass (Sägezahn + Sub, Hüllkurvenfilter) ---------- */
+function playBassSound(freq, strength, when, pan) {
+  if (!audio.ctx) return;
+  const ctx = audio.ctx, s = clamp(strength, 0.05, 1), t = Math.max(ctx.currentTime + 0.001, when ?? ctx.currentTime + 0.002), out = connectPanned(ctx, pan);
+  const dur = 0.24 + 0.1 * s;
+  const o1 = ctx.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = freq;
+  const o2 = ctx.createOscillator(); o2.type = 'square'; o2.frequency.value = freq * 0.5;
+  const g2 = ctx.createGain(); g2.gain.value = 0.45;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 5;
+  lp.frequency.setValueAtTime(Math.min(2400, 420 + freq * 5 + 700 * s), t); lp.frequency.exponentialRampToValueAtTime(Math.max(160, 160 + freq * 1.5), t + dur * 0.9);
+  const g = ctx.createGain(); decayEnvelope(g.gain, t, 0.34 * (0.55 + 0.45 * s), 0.006, dur + 0.06);
+  o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(out);
+  o1.start(t); o2.start(t); o1.stop(t + dur + 0.2); o2.stop(t + dur + 0.2);
+}
+
+/* ---------- Synthese: Akkord-Pad (warme, verstimmte Flächen mit langem Ausklang) ---------- */
+function playChordSound(chord, strength, pan, when) {
+  if (!audio.ctx) return;
+  const ctx = audio.ctx, s = clamp(strength, 0.1, 1), t = Math.max(ctx.currentTime + 0.001, when ?? ctx.currentTime + 0.002), out = connectPanned(ctx, pan);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7;
+  lp.frequency.setValueAtTime(700 + 1300 * s, t); lp.frequency.linearRampToValueAtTime(2100 + 1300 * s, t + 0.38);
+  lp.connect(out);
+  const dur = 2.5 + 0.8 * s, attack = 0.045 + 0.04 * (1 - s), hold = 0.34 + 0.12 * s;
+  for (const midi of chord.notes) {
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    for (const [type, detune, amp] of [['sawtooth', -6, 0.1], ['sawtooth', 7, 0.1], ['triangle', 0, 0.24]]) {
+      const osc = ctx.createOscillator(); osc.type = type; osc.frequency.value = freq; osc.detune.value = detune;
+      const g = ctx.createGain(), peak = Math.max(0.0004, amp * (0.5 + 0.5 * s));
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.setValueAtTime(peak, t + attack + hold); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(lp); osc.start(t); osc.stop(t + dur + 0.06);
+    }
+  }
+}
+
 /* ---------- Partikel & Ringe ---------- */
 const particles = [];
 const rings = [];
@@ -1141,7 +1303,7 @@ function drawParticles() {
 }
 /* ---------- Hände: gemeinsamer Zustand für Kamera und Zeiger ---------- */
 function newHand(role) {
-  return { role, active: false, source: null, landmarks: null, tip: { x: 0, y: 0 }, palm: { x: 0, y: 0 }, tipVel: { x: 0, y: 0 }, lastSeen: -1e9, missCount: 0, drumArmed: new Array(DRUM_DEFS.length).fill(true), drumQuiet: new Array(DRUM_DEFS.length).fill(0), harpPrev: null, pianoArmed: true, pianoQuiet: 0, pianoKey: -1, pianoCooldownUntil: 0, pointerId: null, pointerType: null };
+  return { role, active: false, source: null, landmarks: null, tip: { x: 0, y: 0 }, palm: { x: 0, y: 0 }, tipVel: { x: 0, y: 0 }, lastSeen: -1e9, missCount: 0, drumArmed: new Array(DRUM_DEFS.length).fill(true), drumQuiet: new Array(DRUM_DEFS.length).fill(0), harpPrev: null, pianoArmed: true, pianoQuiet: 0, pianoKey: -1, pianoCooldownUntil: 0, chordArmed: new Array(CHORD_DEFS.length).fill(true), chordQuiet: new Array(CHORD_DEFS.length).fill(0), tapKey: '', tapArmed: true, tapQuiet: 0, tapCooldownUntil: 0, synthOn: false, pinchRatio: 1, down: false, pointerId: null, pointerType: null };
 }
 const hands = { left: newHand('left'), right: newHand('right') };
 function handVisible(hand, now) { return !!(hand.active && hand.landmarks && (hand.source === 'pointer' || now - hand.lastSeen < 800)); }
@@ -1152,6 +1314,9 @@ function deactivateHand(hand) {
   hand.tip = { x: 0, y: 0 }; hand.palm = { x: 0, y: 0 }; hand.tipVel = { x: 0, y: 0 }; hand.lastSeen = -1e9; hand.missCount = 0; hand.harpPrev = null;
   hand.drumArmed.fill(true); hand.drumQuiet.fill(0);
   hand.pianoArmed = true; hand.pianoQuiet = 0; hand.pianoKey = -1; hand.pianoCooldownUntil = 0;
+  hand.chordArmed.fill(true); hand.chordQuiet.fill(0);
+  hand.tapKey = ''; hand.tapArmed = true; hand.tapQuiet = 0; hand.tapCooldownUntil = 0;
+  hand.synthOn = false; hand.pinchRatio = 1; hand.down = false;
 }
 function resetAllHands() { deactivateHand(hands.left); deactivateHand(hands.right); }
 
@@ -1214,6 +1379,7 @@ function applyCameraHand(role, pts, now) {
     hand.landmarks = pts.map((p) => ({ x: p.x, y: p.y })); hand.tip = hand.landmarks[8]; hand.palm = computePalm(hand.landmarks);
     hand.tipVel.x = 0; hand.tipVel.y = 0; hand.active = true; hand.lastSeen = now; hand.missCount = 0; hand.harpPrev = null; hand.drumArmed.fill(true); hand.drumQuiet.fill(0);
     hand.pianoArmed = true; hand.pianoQuiet = 0; hand.pianoKey = -1; hand.pianoCooldownUntil = 0;
+    hand.chordArmed.fill(true); hand.chordQuiet.fill(0); hand.tapKey = ''; hand.tapArmed = true; hand.tapQuiet = 0; hand.tapCooldownUntil = 0; hand.synthOn = false; hand.pinchRatio = 1; hand.down = false;
     return;
   }
   const dt = clamp((now - hand.lastSeen) / 1000, 0.012, 0.09), dtScale = dt * 30;
@@ -1384,20 +1550,26 @@ function initPointerLayer() {
     if (type === 'mouse' && (mouseIgnored(e) || !pointerInField(pos))) { removeMouseTarget(); return; }
     if (type !== 'mouse' && !pointerInField(pos)) return;
     const t = ensurePointerTarget(e);
+    if (t) t.down = true;
     if (t && type !== 'mouse') { try { pointerLayer.setPointerCapture(e.pointerId); } catch (err) {} }
     if (t && state.instrument === 'piano') tapPianoAt(pos.x, pos.y, type === 'mouse' ? 0.72 : 0.74, t.role, type === 'mouse' ? 'Klick' : 'Tap');
+    else if (t && state.instrument === 'chords') tapChordAt(pos.x, pos.y, type === 'mouse' ? 0.72 : 0.74, t.role, type === 'mouse' ? 'Klick' : 'Tap');
+    else if (t && state.instrument === 'looper') tapLooperAt(pos.x, pos.y, t.role, type === 'mouse' ? 'Klick' : 'Tap');
+    else if (t && state.instrument === 'synth' && type === 'mouse') { try { pointerLayer.setPointerCapture(e.pointerId); } catch (err) {} }
     e.preventDefault();
   });
   pointerLayer.addEventListener('pointermove', (e) => {
     if (state.mode !== 'pointer') return;
-    const type = e.pointerType || 'mouse';
+    const type = e.pointerType || 'mouse', pos = pointerCoords(e);
     if (type === 'mouse') {
-      const pos = pointerCoords(e);
-      if (mouseIgnored(e) || !pointerInField(pos)) { removeMouseTarget(); return; }
-      ensurePointerTarget(e);
+      const cur = pointerState.targets.get(e.pointerId);
+      if (mouseIgnored(e)) { removeMouseTarget(); return; }
+      if (!pointerInField(pos) && !(cur && cur.down)) { removeMouseTarget(); return; }
+      if (cur && cur.down) { const f = computeField(); cur.x = clamp(pos.x, f.left, f.right); cur.y = clamp(pos.y, f.top, f.bottom); }
+      else ensurePointerTarget(e);
     } else {
       const t = pointerState.targets.get(e.pointerId);
-      if (t) { const pos = pointerCoords(e), f = computeField(); t.x = clamp(pos.x, f.left, f.right); t.y = clamp(pos.y, f.top, f.bottom); }
+      if (t) { const f = computeField(); t.x = clamp(pos.x, f.left, f.right); t.y = clamp(pos.y, f.top, f.bottom); }
     }
   });
   pointerLayer.addEventListener('pointerenter', (e) => {
@@ -1407,7 +1579,7 @@ function initPointerLayer() {
     ensurePointerTarget(e);
   });
   pointerLayer.addEventListener('pointerup', (e) => {
-    if (state.mode !== 'pointer' || e.pointerType === 'mouse') return;
+    if (state.mode !== 'pointer' || (e.pointerType || 'mouse') === 'mouse') return;
     removePointerTarget(e.pointerId);
     pointerState.ignoreMouseUntil = performance.now() + 400;
   });
@@ -1420,11 +1592,22 @@ function initPointerLayer() {
     pointerState.volume = clamp(pointerState.volume - Math.sign(e.deltaY) * 0.05, 0.08, 1);
   }, { passive: false });
   pointerLayer.addEventListener('contextmenu', (e) => e.preventDefault());
+  const releaseMousePointer = (e) => {
+    if ((e.pointerType || 'mouse') !== 'mouse') return;
+    for (const t of pointerState.targets.values()) if (t.type === 'mouse' && t.down) {
+      t.down = false;
+      if (e.clientX !== undefined) { const pos = pointerCoords(e); if (!pointerInField(pos)) removeMouseTarget(); }
+      break;
+    }
+  };
+  window.addEventListener('pointerup', releaseMousePointer);
+  window.addEventListener('pointercancel', releaseMousePointer);
+  window.addEventListener('blur', () => { clearPointerTargets(); releaseSynthVoices(0.025); });
 }
 function updatePointerHands(now, dt) {
   if (state.mode !== 'pointer') return;
   const active = { left: null, right: null };
-  for (const [id, t] of pointerState.targets) active[t.role] = { id, role: t.role, type: t.type, x: t.x, y: t.y };
+  for (const [id, t] of pointerState.targets) active[t.role] = { id, role: t.role, type: t.type, x: t.x, y: t.y, down: !!t.down };
   for (const role of ['left', 'right']) {
     const hand = hands[role], t = active[role];
     if (!t) { if (hand.active) deactivateHand(hand); continue; }
@@ -1434,6 +1617,7 @@ function updatePointerHands(now, dt) {
       hand.tip = hand.landmarks[8]; hand.palm = computePalm(hand.landmarks); hand.tipVel.x = 0; hand.tipVel.y = 0;
       hand.active = true; hand.missCount = 0; hand.lastSeen = now; hand.harpPrev = null; hand.drumArmed.fill(true); hand.drumQuiet.fill(0);
       hand.pianoArmed = true; hand.pianoQuiet = 0; hand.pianoKey = -1;
+      hand.chordArmed.fill(true); hand.chordQuiet.fill(0); hand.tapKey = ''; hand.tapArmed = true; hand.tapQuiet = 0; hand.synthOn = false; hand.down = !!t.down;
       continue;
     }
     const oldX = hand.tip.x, oldY = hand.tip.y;
@@ -1442,7 +1626,7 @@ function updatePointerHands(now, dt) {
     const tip = hand.landmarks[8], idt = Math.max(0.004, dt);
     const rvx = clamp((tip.x - oldX) / idt, -9000, 9000), rvy = clamp((tip.y - oldY) / idt, -9000, 9000);
     hand.tipVel.x += (rvx - hand.tipVel.x) * 0.62; hand.tipVel.y += (rvy - hand.tipVel.y) * 0.62;
-    hand.tip = tip; hand.palm = computePalm(hand.landmarks); hand.pointerType = t.type; hand.lastSeen = now; hand.active = true;
+    hand.tip = tip; hand.palm = computePalm(hand.landmarks); hand.pointerType = t.type; hand.lastSeen = now; hand.active = true; hand.down = !!t.down;
   }
 }
 
@@ -1650,14 +1834,256 @@ function updateDrums(now, dt, field) {
     }
   }
 }
+/* ---------- Akkord-Pad ---------- */
+function layoutChords(field) {
+  const gap = clamp(Math.min(field.w, field.h) * 0.025, 8, 18), pw = (field.w - gap * 2) / 3, ph = (field.h - gap) / 2;
+  for (const pad of chords.pads) {
+    const x = field.left + pad.col * (pw + gap), y = field.top + pad.row * (ph + gap);
+    pad.rect.x = x; pad.rect.y = y; pad.rect.w = pw; pad.rect.h = ph; pad.rect.cx = x + pw / 2; pad.rect.cy = y + ph / 2;
+  }
+}
+function chordPadAtPoint(px, py) {
+  for (let i = 0; i < chords.pads.length; i++) { const r = chords.pads[i].rect; if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) return i; }
+  return -1;
+}
+function strikeChordPad(i, strength, x, y, now, role, how) {
+  const pad = chords.pads[i]; if (!pad) return;
+  const T = THEMES.chords; strength = clamp(strength, 0.12, 1);
+  pad.flash = Math.max(pad.flash, 0.55 + 0.45 * strength); pad.lastStrength = strength;
+  chords.lastPad = i; chords.lastStrength = strength; chords.lastHitAt = now; chords.hitCount++;
+  chords.log.push({ pad: i, chord: pad.name, notes: pad.noteNames.join(' '), role, how, at: Math.round(now), strength: +strength.toFixed(2) });
+  if (chords.log.length > 80) chords.log.shift();
+  if (audio.ctx && state.instrument === 'chords') playChordSound(pad, strength, pad.pan, audio.ctx.currentTime + 0.003);
+  const bx = clamp(x, pad.rect.x + 12, pad.rect.x + pad.rect.w - 12), by = clamp(y, pad.rect.y + 12, pad.rect.y + pad.rect.h - 12);
+  spawnBurst(bx, by, { count: 14 + Math.round(14 * strength), colors: [pad.color, T.accent, T.soft, '#ffffff'], speedMin: 70, speedMax: 260 + 240 * strength, lifeMin: 0.4, lifeMax: 0.95, sizeMin: 1.3, sizeMax: 3.8, gravity: 190, drag: 1.7 });
+  spawnBurst(pad.rect.cx, pad.rect.cy, { count: 6 + Math.round(6 * strength), colors: [pad.color, '#ffffff'], angleMin: 0, angleMax: TAU, speedMin: 40, speedMax: 190, lifeMin: 0.3, lifeMax: 0.7, sizeMin: 1, sizeMax: 2.6, gravity: 90 });
+  spawnRing(pad.rect.cx, pad.rect.cy, { r: Math.min(pad.rect.w, pad.rect.h) * 0.22, vr: 180 + 160 * strength, life: 0.5, color: pad.color, width: 2 });
+  setHud({ label: 'AKKORD-PAD', state: 'AKKORD', value: pad.name, sub: `${pad.label} · ${pad.noteNames.join(' ')} · ${Math.round(strength * 100)} %`, meter: strength });
+  ui.lastHudAt = now;
+}
+function tapChordAt(px, py, strength, role, how) {
+  const now = performance.now();
+  layoutChords(computeField());
+  const i = chordPadAtPoint(px, py); if (i < 0) return false;
+  const h = hands[role], pad = chords.pads[i];
+  if (h) { h.chordArmed[i] = false; h.chordQuiet[i] = 0; }
+  pad.cooldownUntil = Math.max(pad.cooldownUntil || 0, now + 170);
+  strikeChordPad(i, strength, px, py, now, role, how);
+  return true;
+}
+function updateChords(now, dt, field) {
+  layoutChords(field);
+  for (const pad of chords.pads) { pad.flash *= Math.exp(-dt * 5.6); if (pad.flash < 0.002) pad.flash = 0; pad.hover = false; }
+  const sens = state.settings.sensitivity / 100, threshold = 6.0 - 4.2 * sens;
+  for (const role of ['left', 'right']) {
+    const hand = hands[role];
+    if (!handVisible(hand, now)) { hand.chordArmed.fill(true); hand.chordQuiet.fill(0); continue; }
+    const tx = hand.tip.x, ty = hand.tip.y;
+    for (let i = 0; i < chords.pads.length; i++) {
+      const pad = chords.pads[i], r = pad.rect, inside = tx >= r.x && tx <= r.x + r.w && ty >= r.y && ty <= r.y + r.h;
+      if (!inside) { hand.chordArmed[i] = true; hand.chordQuiet[i] = 0; continue; }
+      pad.hover = true;
+      const vDown = hand.tipVel.y / r.h;
+      if (!hand.chordArmed[i]) {
+        if (vDown < threshold * 0.24) hand.chordQuiet[i] += dt; else hand.chordQuiet[i] = 0;
+        if (hand.chordQuiet[i] >= 0.07 || vDown < -threshold * 0.28) { hand.chordArmed[i] = true; hand.chordQuiet[i] = 0; }
+        continue;
+      }
+      hand.chordQuiet[i] = 0;
+      if (now < pad.cooldownUntil) continue;
+      if (vDown > threshold) {
+        const raw = clamp((vDown - threshold) / (threshold * 1.7), 0, 1), strength = clamp(0.36 + 0.64 * Math.pow(raw, 0.8), 0.36, 1), cooldown = 180 + 70 * (1 - strength);
+        hand.chordArmed[i] = false; pad.cooldownUntil = now + cooldown;
+        const how = hand.source === 'pointer' ? (hand.pointerType === 'touch' ? 'Touch' : 'Maus') : 'Luft';
+        strikeChordPad(i, strength, tx, ty, now, role, how);
+      }
+    }
+  }
+}
+
+/* ---------- Beat-Loop ---------- */
+function layoutLooper(field) {
+  const x = field.left, y = field.top + 8, w = field.w, h = Math.max(80, field.h - 14);
+  const headerH = clamp(h * 0.11, 26, 40), gap = clamp(Math.min(w, h) * 0.012, 4, 10);
+  const labelW = clamp(w * 0.12, 54, 104);
+  const gridX = x + labelW + gap, gridW = w - labelW - gap, gridY = y + headerH + gap, gridH = h - headerH - gap;
+  const cellW = (gridW - gap * 7) / 8, cellH = (gridH - gap * 3) / 4;
+  const btnH = Math.min(headerH, 34), btnW = clamp(headerH * 2.9, 72, 108);
+  looper.header = { x, y, w, h: headerH };
+  looper.playBtn = { x, y: y + (headerH - btnH) / 2, w: btnW, h: btnH };
+  looper.geom = { x: gridX, y: gridY, w: gridW, h: gridH, cellW, cellH, gap, labelW, labelX: x, rowH: cellH + gap };
+}
+function looperCellRect(r, c) {
+  const g = looper.geom;
+  return { x: g.x + c * (g.cellW + g.gap), y: g.y + r * (g.cellH + g.gap), w: g.cellW, h: g.cellH };
+}
+function looperCellAt(px, py) {
+  const g = looper.geom; if (!g) return null;
+  const c = Math.floor((px - g.x) / (g.cellW + g.gap)), r = Math.floor((py - g.y) / (g.cellH + g.gap));
+  if (r < 0 || r >= looper.tracks.length || c < 0 || c >= looper.stepCount) return null;
+  const rect = looperCellRect(r, c);
+  return (px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h) ? { r, c } : null;
+}
+function looperPlayAt(px, py) {
+  const b = looper.playBtn;
+  return !!b && px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h;
+}
+function toggleLooperStep(r, c, how, now = performance.now()) {
+  const tr = looper.tracks[r]; if (!tr || !(c >= 0 && c < looper.stepCount)) return;
+  tr.steps[c] = tr.steps[c] ? 0 : 1; const on = !!tr.steps[c];
+  looper.toggleCount++; looper.lastToggle = { track: tr.id, trackName: tr.name, step: c + 1, on, how, at: Math.round(now) };
+  looper.log.push({ track: tr.id, step: c + 1, on, how, at: Math.round(now) }); if (looper.log.length > 80) looper.log.shift();
+  const rect = looperCellRect(r, c), cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2;
+  tr.flash[c] = on ? 1 : Math.max(tr.flash[c], 0.3);
+  spawnBurst(cx, cy, { count: on ? 8 : 4, colors: [tr.color, '#ffffff'], angleMin: 0, angleMax: TAU, speedMin: 40, speedMax: on ? 190 : 110, lifeMin: 0.25, lifeMax: 0.55, sizeMin: 1, sizeMax: 2.8, gravity: 120 });
+  spawnRing(cx, cy, { r: Math.min(rect.w, rect.h) * 0.25, vr: 160, life: 0.32, color: tr.color, width: 1.6 });
+  if (on && audio.ctx) { const t = audio.ctx.currentTime + 0.004; if (tr.id === 'bass') playBassSound(LOOPER_BASS[c], 0.55, t, tr.pan); else playDrumSound(tr.id === 'hat' ? 'hihat' : tr.id, 0.55, t, tr.pan); }
+  looper.feedbackUntil = now + 900;
+  setHud({ label: 'BEAT-LOOP', state: on ? 'SCHRITT AN' : 'SCHRITT AUS', value: `${tr.name} ${c + 1}`, sub: `${looper.bpm} BPM · ${looper.playing ? 'Loop läuft' : 'pausiert'}`, meter: on ? 0.7 : 0 });
+  ui.lastHudAt = now;
+}
+function toggleLooperPlay(now = performance.now(), how = '') {
+  looper.playing = !looper.playing; looper.nextTime = 0; looper.nextStep = 0; looper.queue.length = 0; looper.visualStep = -1; looper.visualAt = 0; looper.feedbackUntil = 0;
+  looper.log.push({ play: looper.playing, how, at: Math.round(now) }); if (looper.log.length > 80) looper.log.shift();
+  setHud({ label: 'BEAT-LOOP', state: looper.playing ? 'LÄUFT' : 'PAUSE', value: `${looper.bpm} BPM`, sub: looper.playing ? 'Schritt 1/8 · 4 Spuren' : 'Leertaste oder Play drücken', meter: 0 });
+  ui.lastHudAt = now;
+  announce(looper.playing ? 'Beat-Loop läuft.' : 'Beat-Loop pausiert.');
+}
+function tapLooperAt(px, py, role, how) {
+  const now = performance.now();
+  layoutLooper(computeField());
+  const h = hands[role];
+  if (looperPlayAt(px, py)) {
+    if (h) { h.tapKey = 'play'; h.tapArmed = false; h.tapQuiet = 0; h.tapCooldownUntil = Math.max(h.tapCooldownUntil || 0, now + 220); }
+    toggleLooperPlay(now, how); return true;
+  }
+  const cell = looperCellAt(px, py); if (!cell) return false;
+  if (h) { h.tapKey = `${cell.r}:${cell.c}`; h.tapArmed = false; h.tapQuiet = 0; h.tapCooldownUntil = Math.max(h.tapCooldownUntil || 0, now + 220); }
+  toggleLooperStep(cell.r, cell.c, how, now);
+  return true;
+}
+function updateLooper(now, dt, field) {
+  layoutLooper(field);
+  for (const tr of looper.tracks) for (let c = 0; c < looper.stepCount; c++) { tr.flash[c] *= Math.exp(-dt * 5.2); if (tr.flash[c] < 0.003) tr.flash[c] = 0; }
+  let hoverR = -1, hoverC = -1, hoverPlay = false;
+  const sens = state.settings.sensitivity / 100, threshold = 5.2 - 3.8 * sens;
+  for (const role of ['left', 'right']) {
+    const hand = hands[role];
+    if (!handVisible(hand, now)) { hand.tapArmed = true; hand.tapQuiet = 0; hand.tapKey = ''; continue; }
+    const tx = hand.tip.x, ty = hand.tip.y, playHit = looperPlayAt(tx, ty), btn = looper.playBtn, cell = playHit ? null : looperCellAt(tx, ty);
+    const key = playHit ? 'play' : cell ? `${cell.r}:${cell.c}` : '';
+    if (!key) { hand.tapArmed = true; hand.tapQuiet = 0; hand.tapKey = ''; continue; }
+    if (playHit) hoverPlay = true; else { hoverR = cell.r; hoverC = cell.c; }
+    if (hand.source === 'pointer') { hand.tapArmed = true; hand.tapQuiet = 0; hand.tapKey = ''; continue; }
+    const unitH = playHit ? btn.h : looperCellRect(cell.r, cell.c).h, vDown = hand.tipVel.y / unitH;
+    if (hand.tapKey !== key) { hand.tapKey = key; hand.tapArmed = true; hand.tapQuiet = 0; }
+    if (!hand.tapArmed) {
+      if (vDown < threshold * 0.24) hand.tapQuiet += dt; else hand.tapQuiet = 0;
+      if (hand.tapQuiet >= 0.07 || vDown < -threshold * 0.3) { hand.tapArmed = true; hand.tapQuiet = 0; }
+      continue;
+    }
+    hand.tapQuiet = 0;
+    if (now < hand.tapCooldownUntil) continue;
+    if (vDown > threshold) {
+      hand.tapArmed = false; hand.tapCooldownUntil = now + 220;
+      const how = hand.source === 'pointer' ? (hand.pointerType === 'touch' ? 'Touch' : 'Maus') : 'Luft';
+      if (playHit) toggleLooperPlay(now, how); else toggleLooperStep(cell.r, cell.c, how, now);
+    }
+  }
+  looper.hover.r = hoverR; looper.hover.c = hoverC; looper.hover.play = hoverPlay;
+  const ctx = audio.ctx;
+  if (!looper.playing || !ctx) { looper.nextTime = 0; looper.nextStep = 0; looper.queue.length = 0; looper.visualStep = -1; return; }
+  const stepDur = 60 / looper.bpm / 2, nowT = ctx.currentTime;
+  if (!looper.nextTime || looper.nextTime < nowT - 0.08) { looper.nextTime = nowT + 0.06; looper.nextStep = 0; looper.queue.length = 0; }
+  let guard = 0;
+  while (looper.nextTime < nowT + 0.12 && guard++ < 16) {
+    const step = looper.nextStep, t = looper.nextTime;
+    for (const tr of looper.tracks) {
+      if (!tr.steps[step]) continue;
+      if (tr.id === 'bass') playBassSound(LOOPER_BASS[step], 0.85, t, tr.pan);
+      else playDrumSound(tr.id === 'hat' ? 'hihat' : tr.id, tr.id === 'hat' ? 0.6 : 0.86, t, tr.pan);
+    }
+    looper.queue.push({ step, time: t }); if (looper.queue.length > 24) looper.queue.shift();
+    looper.beatCount++;
+    looper.nextStep = (step + 1) % looper.stepCount; looper.nextTime += stepDur;
+  }
+  let v = -1, vt = 0;
+  for (const q of looper.queue) if (q.time <= nowT + 0.012) { v = q.step; vt = q.time; }
+  if (v !== looper.visualStep) {
+    looper.visualStep = v;
+    if (v !== -1) { looper.visualAt = vt; for (const tr of looper.tracks) if (tr.steps[v]) tr.flash[v] = Math.max(tr.flash[v], 0.85); }
+  }
+}
+
+/* ---------- Pinch-Synth ---------- */
+function releaseSynthVoices(tau = 0.03) {
+  if (audio.ctx && audio.synth) for (const role of ['left', 'right']) {
+    const v = audio.synth.voices[role];
+    if (v) { v.out.gain.setTargetAtTime(0, audio.ctx.currentTime, tau); v.on = false; v.midi = null; v.freq = null; }
+  }
+  for (const role of ['left', 'right']) { synth.voices[role].on = false; synth.voices[role].strength = 0; hands[role].synthOn = false; }
+}
+function updateSynth(now, dt, field) {
+  const ctx = audio.ctx, SV = audio.synth ? audio.synth.voices : null; if (!ctx || !SV) return;
+  const t = ctx.currentTime, T = THEMES.synth, N = SYNTH_MIDIS.length;
+  for (const role of ['left', 'right']) {
+    const hand = hands[role], vis = handVisible(hand, now), voice = SV[role], vs = synth.voices[role];
+    let on = false, ratio = 1;
+    if (vis) {
+      if (hand.source === 'camera') {
+        const lm = hand.landmarks, d = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y), palm = Math.max(8, Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y));
+        ratio = d / palm;
+        on = hand.synthOn ? ratio < 0.62 : ratio < 0.42;
+      } else { on = !!hand.down; ratio = on ? 0.25 : 1; }
+    }
+    hand.pinchRatio = ratio; hand.synthOn = vis && on;
+    if (!on) {
+      if (voice.on) { voice.out.gain.setTargetAtTime(0, t, 0.03); voice.on = false; voice.midi = null; voice.freq = null; }
+      vs.on = false; vs.strength = 0; vs.ratio = ratio;
+      continue;
+    }
+    const tx = clamp(hand.tip.x, field.left, field.right), ty = clamp(hand.tip.y, field.top, field.bottom);
+    const xNorm = clamp((tx - field.left) / field.w, 0, 1), yNorm = clamp((field.bottom - ty) / field.h, 0, 1);
+    const idx = clamp(Math.round(xNorm * (N - 1)), 0, N - 1), midi = SYNTH_MIDIS[idx], freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const cutoff = 320 * Math.pow(2, yNorm * 3.65), strength = hand.source === 'camera' ? clamp(0.55 + (0.62 - ratio) * 1.3, 0.4, 1) : 0.82;
+    const peak = 0.15 + 0.13 * strength, laneX = field.left + ((idx + 0.5) / N) * field.w, pan = (xNorm - 0.5) * 0.72;
+    const rising = !voice.on;
+    voice.oscA.frequency.setTargetAtTime(freq, t, 0.028); voice.oscB.frequency.setTargetAtTime(freq, t, 0.028); voice.sub.frequency.setTargetAtTime(freq * 0.5, t, 0.028);
+    voice.filter.frequency.setTargetAtTime(cutoff, t, 0.035); voice.out.gain.setTargetAtTime(peak, t, rising ? 0.016 : 0.03);
+    if (voice.pan) voice.pan.pan.setTargetAtTime(pan, t, 0.04);
+    voice.on = true; voice.midi = midi; voice.freq = freq; voice.cutoff = cutoff; voice.strength = strength;
+    const changedNote = vs.idx !== idx;
+    vs.on = true; vs.midi = midi; vs.freq = freq; vs.cutoff = cutoff; vs.strength = strength; vs.idx = idx; vs.x = tx; vs.y = ty; vs.ratio = ratio; vs.laneX = laneX;
+    if (rising) {
+      synth.hits++; synth.lastStrength = strength; synth.lastAt = now;
+      const entry = { role, note: noteName(midi), midi, freq: +freq.toFixed(2), cutoff: Math.round(cutoff), strength: +strength.toFixed(2), at: Math.round(now) };
+      synth.lastNote = entry; synth.log.push(entry); if (synth.log.length > 80) synth.log.shift();
+      spawnBurst(laneX, ty, { count: 10 + Math.round(8 * strength), colors: [T.accent, T.soft, '#ffffff'], speedMin: 50, speedMax: 230, lifeMin: 0.3, lifeMax: 0.75, sizeMin: 1.2, sizeMax: 3.2, gravity: 140, drag: 1.8 });
+      spawnRing(laneX, ty, { r: 7, vr: 170 + 110 * strength, life: 0.42, color: T.accent, width: 2 });
+      ui.lastHudAt = 0;
+    } else if (changedNote) {
+      spawnBurst(laneX, ty, { count: 6, colors: [T.accent, T.soft], speedMin: 40, speedMax: 160, lifeMin: 0.25, lifeMax: 0.5, sizeMin: 1, sizeMax: 2.4, gravity: 100, drag: 1.8 });
+      spawnRing(laneX, ty, { r: 6, vr: 120, life: 0.32, color: T.accent2, width: 1.6 });
+    }
+    synth.lastNote = { role, note: noteName(midi), midi, freq: +freq.toFixed(2), cutoff: Math.round(cutoff), strength: +strength.toFixed(2), at: synth.lastNote ? synth.lastNote.at : Math.round(now) };
+  }
+}
+
 function resetInstrumentTransients() {
-  for (const role of ['left', 'right']) { const h = hands[role]; h.tipVel.x = 0; h.tipVel.y = 0; h.harpPrev = null; h.drumArmed.fill(true); h.drumQuiet.fill(0); h.pianoArmed = true; h.pianoQuiet = 0; h.pianoKey = -1; h.pianoCooldownUntil = 0; }
+  for (const role of ['left', 'right']) { const h = hands[role]; h.tipVel.x = 0; h.tipVel.y = 0; h.harpPrev = null; h.drumArmed.fill(true); h.drumQuiet.fill(0); h.pianoArmed = true; h.pianoQuiet = 0; h.pianoKey = -1; h.pianoCooldownUntil = 0; h.chordArmed.fill(true); h.chordQuiet.fill(0); h.tapKey = ''; h.tapArmed = true; h.tapQuiet = 0; h.tapCooldownUntil = 0; h.synthOn = false; h.pinchRatio = 1; }
   for (const p of drums.pads) { p.flash = 0; p.hover = false; p.cooldownUntil = 0; p.lastStrength = 0; }
   for (const s of harp.strings) { s.vib = 0; s.hover = false; s.lastPluck = -1e9; }
   for (const k of piano.keys) { k.flash = 0; k.hover = false; k.lastStrength = 0; k.lastHitAt = -1e9; }
   drums.lastHitAt = -1e9; drums.lastStrength = 0; drums.lastPad = -1;
   harp.lastStrength = 0; harp.lastPluckAt = -1e9;
   piano.lastStrength = 0; piano.lastHitAt = -1e9; piano.lastKey = -1; piano.lastMidi = -1;
+  for (const pad of chords.pads) { pad.flash = 0; pad.hover = false; pad.cooldownUntil = 0; pad.lastStrength = 0; }
+  chords.lastHitAt = -1e9; chords.lastStrength = 0; chords.lastPad = -1;
+  for (const tr of looper.tracks) tr.flash.fill(0);
+  looper.nextTime = 0; looper.nextStep = 0; looper.queue.length = 0; looper.visualStep = -1; looper.visualAt = 0; looper.feedbackUntil = 0; looper.hover = { r: -1, c: -1, play: false };
+  releaseSynthVoices(0.03);
+  for (const role of ['left', 'right']) { const vs = synth.voices[role]; vs.on = false; vs.midi = null; vs.freq = null; vs.cutoff = 0; vs.strength = 0; vs.idx = -1; vs.x = 0; vs.y = 0; vs.ratio = 1; }
+  synth.lastNote = null;
   theremin.displayMidi = null; theremin.lastSparkAt = -1e9; theremin.rightOn = false; theremin.midi = null; theremin.freq = null; theremin.vol = 0;
   particles.length = 0; rings.length = 0; ui.lastHudAt = 0;
 }
@@ -1813,6 +2239,43 @@ function drawDrums(now, field) {
   }
 }
 
+/* ---------- Akkord-Pad zeichnen ---------- */
+function drawChords(now, field) {
+  drawFieldCorners(field);
+  for (const pad of chords.pads) {
+    const r = pad.rect, rad = Math.min(22, r.w * 0.08), flash = clamp(pad.flash, 0, 1), hover = pad.hover, tall = r.h >= 84;
+    FX.save();
+    const glow = (hover ? 16 : 0) + flash * 38;
+    if (glow > 0) { FX.shadowColor = rgba(pad.color, 0.75); FX.shadowBlur = glow; }
+    const g = FX.createLinearGradient(0, r.y, 0, r.y + r.h);
+    g.addColorStop(0, rgba(pad.color, 0.17 + flash * 0.34 + (hover ? 0.09 : 0))); g.addColorStop(0.6, `rgba(12,10,24,${0.58 + flash * 0.08})`); g.addColorStop(1, 'rgba(8,7,16,.72)');
+    FX.fillStyle = g; rr(r.x, r.y, r.w, r.h, rad); FX.fill();
+    FX.shadowBlur = 0; FX.strokeStyle = rgba(pad.color, 0.36 + (hover ? 0.3 : 0) + flash * 0.42); FX.lineWidth = 1.2 + flash * 1.6; rr(r.x, r.y, r.w, r.h, rad); FX.stroke();
+    FX.save(); rr(r.x, r.y, r.w, r.h, rad); FX.clip();
+    const tg = FX.createLinearGradient(r.x, 0, r.x + r.w, 0); tg.addColorStop(0, rgba(pad.color, 0)); tg.addColorStop(0.5, rgba(pad.color, 0.7 + flash * 0.3)); tg.addColorStop(1, rgba(pad.color, 0));
+    FX.fillStyle = tg; FX.fillRect(r.x, r.y, r.w, 2 + flash * 2);
+    if (flash > 0.01) { FX.fillStyle = `rgba(255,255,255,${flash * 0.1})`; FX.fillRect(r.x, r.y, r.w, r.h); }
+    FX.restore();
+    if (tall) { FX.textAlign = 'left'; FX.textBaseline = 'top'; FX.fillStyle = rgba(pad.color, 0.85); FX.font = '500 9.5px "JetBrains Mono", ui-monospace, monospace'; FX.fillText(`AKKORD 0${pad.idx + 1}`, r.x + 14, r.y + 12); }
+    const nameSize = clamp(Math.min(r.w * 0.23, r.h * (tall ? 0.4 : 0.46)), 16, 56);
+    FX.textAlign = 'left'; FX.textBaseline = 'alphabetic'; FX.font = `700 ${nameSize}px "Unbounded", "Space Grotesk", sans-serif`;
+    FX.fillStyle = `rgba(255,255,255,${0.93 + flash * 0.07})`; FX.fillText(pad.name, r.x + 14, r.y + r.h * (tall ? 0.6 : 0.55));
+    if (r.h >= 56) {
+      FX.textBaseline = 'bottom'; FX.font = `500 ${clamp(r.w * 0.042, 7.5, 11.5)}px "JetBrains Mono", ui-monospace, monospace`;
+      FX.fillStyle = flash > 0.05 ? rgba(THEMES.chords.soft, 0.96) : 'rgba(255,255,255,.6)';
+      const foot = r.w < 150 ? pad.label.toUpperCase() : `${pad.label.toUpperCase()} · ${pad.noteNames.join(' ')}`;
+      FX.fillText(foot, r.x + 14, r.y + r.h - (tall ? 13 : 8));
+    }
+    if (tall && r.w > 150) {
+      const n = pad.notes.length, base = Math.min(r.w, r.h) * 0.13, startX = r.x + r.w - 24 - (n - 1) * 13, iy = r.y + r.h * 0.37;
+      FX.strokeStyle = rgba(pad.color, 0.4 + (hover ? 0.3 : 0) + flash * 0.3); FX.lineWidth = 2.6; FX.lineCap = 'round';
+      for (let k = 0; k < n; k++) { const bh = base * (0.45 + 0.22 * k) * (1 + flash * 0.25); FX.beginPath(); FX.moveTo(startX + k * 13, iy); FX.lineTo(startX + k * 13, iy - bh); FX.stroke(); }
+      if (pad.lastStrength > 0) { FX.textAlign = 'right'; FX.textBaseline = 'bottom'; FX.font = '500 10px "JetBrains Mono", ui-monospace, monospace'; FX.fillStyle = rgba(pad.color, 0.85 + flash * 0.15); FX.fillText(`${Math.round(pad.lastStrength * 100)} %`, r.x + r.w - 14, r.y + r.h - 13); }
+    }
+    FX.restore();
+  }
+}
+
 /* ---------- Luft-Harfe zeichnen ---------- */
 function drawHarp(now, field) {
   drawFieldCorners(field);
@@ -1888,6 +2351,103 @@ function drawPiano(now, field) {
   FX.fillStyle = eg; FX.fillRect(b.x + 10, b.y - 5, b.w - 20, 1.4);
 }
 
+/* ---------- Beat-Loop zeichnen ---------- */
+function drawLooper(now, field) {
+  drawFieldCorners(field);
+  const T = THEMES.looper, g = looper.geom, btn = looper.playBtn;
+  if (!g || !btn) return;
+  const cur = looper.playing ? looper.visualStep : -1;
+  if (cur >= 0) {
+    const cr = looperCellRect(0, cur), pg = FX.createLinearGradient(0, cr.y - 4, 0, cr.y + g.h + 4);
+    pg.addColorStop(0, rgba(T.accent, 0)); pg.addColorStop(0.5, rgba(T.accent, 0.10)); pg.addColorStop(1, rgba(T.accent, 0));
+    FX.fillStyle = pg; FX.fillRect(cr.x - g.gap / 2, cr.y - 4, cr.w + g.gap, g.h + 8);
+  }
+  FX.save();
+  const hot = looper.hover.play;
+  FX.shadowColor = rgba(looper.playing ? T.accent : '#000000', looper.playing ? 0.55 : 0.3); FX.shadowBlur = hot ? 22 : 14;
+  FX.fillStyle = looper.playing ? T.accent : (hot ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.07)');
+  rr(btn.x, btn.y, btn.w, btn.h, btn.h / 2); FX.fill(); FX.shadowBlur = 0;
+  if (!looper.playing) { FX.strokeStyle = rgba(T.accent, hot ? 0.8 : 0.45); FX.lineWidth = 1.2; rr(btn.x + 0.5, btn.y + 0.5, btn.w - 1, btn.h - 1, btn.h / 2); FX.stroke(); }
+  const ink = looper.playing ? '#0c1005' : '#ffffff', iconS = Math.min(11, btn.h * 0.36), iconX = btn.x + 12, iconY = btn.y + btn.h / 2;
+  FX.fillStyle = ink; FX.strokeStyle = ink;
+  if (looper.playing) { FX.fillRect(iconX, iconY - iconS / 2, iconS * 0.32, iconS); FX.fillRect(iconX + iconS * 0.56, iconY - iconS / 2, iconS * 0.32, iconS); }
+  else { FX.beginPath(); FX.moveTo(iconX, iconY - iconS / 2); FX.lineTo(iconX + iconS * 0.9, iconY); FX.lineTo(iconX, iconY + iconS / 2); FX.closePath(); FX.fill(); }
+  FX.font = '700 10px "Unbounded", "Space Grotesk", sans-serif'; FX.textAlign = 'left'; FX.textBaseline = 'middle'; FX.fillText(looper.playing ? 'PAUSE' : 'PLAY', iconX + iconS + 8, iconY + 1);
+  FX.font = '500 10px "JetBrains Mono", ui-monospace, monospace'; FX.fillStyle = rgba(T.soft, 0.85);
+  const infoX = btn.x + btn.w + 12;
+  FX.fillText(`${looper.bpm} BPM`, infoX, iconY + 0.5);
+  if (field.w > 560) { FX.fillStyle = 'rgba(255,255,255,.45)'; FX.fillText('4 SPUREN · 8 SCHRITTE · LEERTASTE = PLAY/PAUSE', infoX + 62, iconY + 0.5); }
+  else if (field.w > 420) { FX.fillStyle = 'rgba(255,255,255,.45)'; FX.fillText('4 × 8', infoX + 62, iconY + 0.5); }
+  FX.restore();
+  for (let r = 0; r < looper.tracks.length; r++) {
+    const tr = looper.tracks[r], rect0 = looperCellRect(r, 0), cy = rect0.y + rect0.h / 2;
+    FX.save();
+    const dotR = clamp(rect0.h * 0.1, 2.5, 4.5);
+    FX.fillStyle = tr.color; FX.shadowColor = rgba(tr.color, 0.8); FX.shadowBlur = 8; FX.beginPath(); FX.arc(g.labelX + dotR + 2, cy, dotR, 0, TAU); FX.fill(); FX.shadowBlur = 0;
+    FX.font = `700 ${clamp(rect0.h * 0.16, 8.5, 12)}px "Unbounded", "Space Grotesk", sans-serif`; FX.textAlign = 'left'; FX.textBaseline = 'middle'; FX.fillStyle = 'rgba(255,255,255,.9)';
+    FX.fillText(tr.name.toUpperCase(), g.labelX + dotR * 2 + 9, cy + 0.5);
+    FX.restore();
+    for (let c = 0; c < looper.stepCount; c++) {
+      const cr = looperCellRect(r, c), on = !!tr.steps[c], fl = clamp(tr.flash[c], 0, 1), hov = looper.hover.r === r && looper.hover.c === c, isCur = cur === c, rad = clamp(cr.h * 0.2, 4, 10);
+      FX.save();
+      if (on || fl > 0.02) { FX.shadowColor = rgba(tr.color, 0.7); FX.shadowBlur = (on ? 14 : 0) + fl * 22 + (isCur && on ? 10 : 0); }
+      const bg = FX.createLinearGradient(0, cr.y, 0, cr.y + cr.h);
+      if (on) { bg.addColorStop(0, rgba(tr.color, 0.92 - fl * 0.1 + (isCur ? 0.08 : 0))); bg.addColorStop(1, rgba(tr.color, 0.46 + (isCur ? 0.2 : 0) + fl * 0.2)); }
+      else { bg.addColorStop(0, `rgba(255,255,255,${0.045 + (hov ? 0.07 : 0) + (isCur ? 0.035 : 0)})`); bg.addColorStop(1, `rgba(8,7,16,${0.55 + (hov ? 0.08 : 0)})`); }
+      FX.fillStyle = bg; rr(cr.x, cr.y, cr.w, cr.h, rad); FX.fill();
+      FX.shadowBlur = 0;
+      FX.strokeStyle = on ? rgba(tr.color, 0.85 + fl * 0.15) : hov ? rgba(T.accent, 0.85) : isCur ? rgba(T.accent, 0.5) : 'rgba(255,255,255,.1)';
+      FX.lineWidth = on ? 1 + fl * 1.4 : hov ? 1.6 : 1; rr(cr.x + 0.5, cr.y + 0.5, cr.w - 1, cr.h - 1, rad); FX.stroke();
+      if (on) { FX.fillStyle = 'rgba(255,255,255,.22)'; rr(cr.x + 3, cr.y + 2.5, Math.max(2, cr.w - 6), 2.2, 2); FX.fill(); }
+      if (fl > 0.02) { FX.fillStyle = `rgba(255,255,255,${fl * 0.26})`; rr(cr.x, cr.y, cr.w, cr.h, rad); FX.fill(); }
+      if (cr.w >= 40) { FX.font = '500 9px "JetBrains Mono", ui-monospace, monospace'; FX.textAlign = 'left'; FX.textBaseline = 'top'; FX.fillStyle = on ? 'rgba(8,10,6,.68)' : 'rgba(255,255,255,.32)'; FX.fillText(String(c + 1), cr.x + 7, cr.y + 6); }
+      if (on && tr.id === 'bass' && cr.w >= 52 && cr.h >= 40) { FX.font = '500 9px "JetBrains Mono", ui-monospace, monospace'; FX.textAlign = 'right'; FX.textBaseline = 'bottom'; FX.fillStyle = 'rgba(8,10,6,.74)'; FX.fillText(noteName(LOOPER_BASS[c]), cr.x + cr.w - 7, cr.y + cr.h - 6); }
+      FX.restore();
+    }
+  }
+}
+
+/* ---------- Pinch-Synth zeichnen ---------- */
+function drawSynth(now, field) {
+  drawFieldCorners(field);
+  const T = THEMES.synth, N = SYNTH_MIDIS.length, L = field.left, R = field.right, top = field.top + 8, bottom = field.bottom - 22, laneH = bottom - top, laneW = field.w / N;
+  FX.save();
+  const fg = FX.createLinearGradient(0, top, 0, bottom); fg.addColorStop(0, rgba(T.accent, 0.11)); fg.addColorStop(0.55, rgba(T.accent2, 0.035)); fg.addColorStop(1, 'rgba(0,0,0,0)');
+  FX.fillStyle = fg; rr(L, top, field.w, laneH, 16); FX.fill();
+  for (let i = 0; i < N; i++) {
+    const cx = L + ((i + 0.5) / N) * field.w, midi = SYNTH_MIDIS[i], isC = midi % 12 === 0;
+    if (i > 0) { FX.strokeStyle = 'rgba(255,255,255,.06)'; FX.lineWidth = 1; FX.beginPath(); FX.moveTo(L + (i / N) * field.w, top + 8); FX.lineTo(L + (i / N) * field.w, bottom - 4); FX.stroke(); }
+    FX.font = `500 ${clamp(laneW * 0.22, 7.5, 11)}px "JetBrains Mono", ui-monospace, monospace`; FX.textAlign = 'center'; FX.textBaseline = 'top'; FX.fillStyle = isC ? rgba(T.soft, 0.95) : 'rgba(255,255,255,.46)'; FX.fillText(noteName(midi), cx, bottom + 7);
+    FX.fillStyle = isC ? rgba(T.accent, 0.85) : 'rgba(255,255,255,.22)'; FX.beginPath(); FX.arc(cx, top + 7, isC ? 2.6 : 1.8, 0, TAU); FX.fill();
+  }
+  for (const role of ['left', 'right']) {
+    const h = hands[role], vs = synth.voices[role];
+    if (vs.on || !handVisible(h, now)) continue;
+    if (h.tip.y < top || h.tip.y > bottom) continue;
+    const idx = clamp(Math.round(clamp((h.tip.x - L) / field.w, 0, 1) * (N - 1)), 0, N - 1), cx = L + ((idx + 0.5) / N) * field.w;
+    FX.strokeStyle = 'rgba(255,255,255,.24)'; FX.lineWidth = 1; rr(cx - laneW * 0.4, top + 2, laneW * 0.8, laneH - 4, Math.min(10, laneW * 0.3)); FX.stroke();
+  }
+  for (const role of ['left', 'right']) {
+    const vs = synth.voices[role]; if (!vs.on) continue;
+    const cx = L + ((vs.idx + 0.5) / N) * field.w, y = clamp(vs.y, top + 10, bottom - 10), lr = Math.min(10, laneW * 0.3);
+    const lg = FX.createLinearGradient(0, top, 0, bottom); lg.addColorStop(0, rgba(T.accent, 0.06)); lg.addColorStop(1, rgba(T.accent, 0.4));
+    FX.fillStyle = lg; rr(cx - laneW * 0.42, top + 2, laneW * 0.84, laneH - 4, lr); FX.fill();
+    FX.strokeStyle = rgba(T.accent, 0.55); FX.lineWidth = 1.4; rr(cx - laneW * 0.42, top + 2, laneW * 0.84, laneH - 4, lr); FX.stroke();
+    FX.save(); FX.strokeStyle = rgba(T.accent2, 0.7); FX.lineWidth = 1.4; FX.setLineDash([4, 6]); FX.beginPath(); FX.moveTo(L + 6, y); FX.lineTo(R - 6, y); FX.stroke(); FX.restore();
+    const bg = FX.createLinearGradient(0, top, 0, bottom); bg.addColorStop(0, rgba(T.accent, 0)); bg.addColorStop(1, rgba(T.accent, 0.5));
+    FX.fillStyle = bg; FX.fillRect(cx - 1.5, top, 3, bottom - top);
+    const ringR = Math.min(laneW * 0.34, 22);
+    FX.save(); FX.shadowColor = rgba(T.accent, 0.9); FX.shadowBlur = 20; FX.strokeStyle = rgba(T.accent, 0.95); FX.lineWidth = 2.2; FX.beginPath(); FX.arc(cx, y, ringR + Math.sin(now * 0.008) * 1.5, 0, TAU); FX.stroke(); FX.restore();
+    FX.fillStyle = `rgba(${HAND_RGB[role]},.9)`; FX.beginPath(); FX.arc(cx, y, 4.2, 0, TAU); FX.fill();
+    if (state.mode !== 'idle') drawChip(`${noteName(vs.midi)} · ${Math.round(vs.cutoff)} Hz`, cx, clamp(y - ringR - 18, top + 20, bottom - 18), T.accent, { size: 10.5, h: 24 });
+  }
+  if (!synth.voices.left.on && !synth.voices.right.on) {
+    FX.font = '500 10px "JetBrains Mono", ui-monospace, monospace'; FX.textAlign = 'center'; FX.textBaseline = 'middle'; FX.fillStyle = 'rgba(255,255,255,.5)';
+    FX.fillText(state.mode === 'pointer' ? 'MAUS ODER FINGER GEDRÜCKT HALTEN' : 'DAUMEN + ZEIGEFINGER ZUSAMMENDRÜCKEN', L + field.w / 2, top + 30);
+  }
+  FX.restore();
+}
+
 /* ---------- Hände: leuchtende Punkte & Verbindungen ---------- */
 function drawHands(now) {
   for (const role of ['left', 'right']) {
@@ -1906,7 +2466,8 @@ function drawHands(now) {
     FX.strokeStyle = `rgba(${rgb},.55)`; FX.lineWidth = 1.6; FX.beginPath(); FX.arc(tip.x, tip.y, 12 + Math.sin(now * 0.006) * 2.4, 0, TAU); FX.stroke();
     const badge = `${role === 'left' ? 'L' : 'R'} · ${hand.source === 'pointer' ? (hand.pointerType === 'mouse' ? 'MAUS' : 'TOUCH') : 'HAND'}`;
     FX.font = '500 9.5px "JetBrains Mono", ui-monospace, monospace'; const bw = FX.measureText(badge).width + 16, bh = 21;
-    const bx = clamp(tip.x + 16, 8, Math.max(8, view.w - bw - 8)), by = clamp(tip.y - 34, 8, Math.max(8, view.h - bh - 8));
+    const below = state.instrument === 'synth' && synth.voices[role].on;
+    const bx = clamp(tip.x + 16, 8, Math.max(8, view.w - bw - 8)), by = clamp(below ? tip.y + 30 : tip.y - 34, 8, Math.max(8, view.h - bh - 8));
     FX.fillStyle = 'rgba(8,7,16,.82)'; rr(bx, by, bw, bh, bh / 2); FX.fill(); FX.strokeStyle = `rgba(${rgb},.55)`; FX.lineWidth = 1; rr(bx + 0.5, by + 0.5, bw - 1, bh - 1, bh / 2); FX.stroke();
     FX.fillStyle = '#fff'; FX.textAlign = 'center'; FX.textBaseline = 'middle'; FX.fillText(badge, bx + bw / 2, by + bh / 2 + 0.5);
     FX.restore();
@@ -1976,7 +2537,10 @@ function updateHudForInstrument() {
   if (state.instrument === 'theremin') setHud({ label: 'THEREMIN', state: 'BEREIT', value: '—', sub: state.mode === 'pointer' ? 'Zeiger bewegen für Tonhöhe' : 'Rechte Hand zeigen', meter: 0 });
   else if (state.instrument === 'drums') setHud({ label: 'DRUMS', state: 'BEREIT', value: '6 Pads', sub: 'Schnell nach unten ziehen', meter: 0 });
   else if (state.instrument === 'harp') setHud({ label: 'LUFT-HARFE', state: '13 SAITEN', value: '—', sub: state.mode === 'pointer' ? 'Quer durch die Saiten ziehen' : 'Hand durch die Saiten streichen', meter: 0 });
-  else setHud({ label: 'LUFT-KLAVIER', state: 'BEREIT', value: '24 Tasten', sub: state.mode === 'pointer' ? 'Taste anklicken oder nach unten ziehen' : 'Zeigefinger senken zum Anschlag', meter: 0 });
+  else if (state.instrument === 'piano') setHud({ label: 'LUFT-KLAVIER', state: 'BEREIT', value: '24 Tasten', sub: state.mode === 'pointer' ? 'Taste anklicken oder nach unten ziehen' : 'Zeigefinger senken zum Anschlag', meter: 0 });
+  else if (state.instrument === 'chords') setHud({ label: 'AKKORD-PAD', state: 'BEREIT', value: '6 Akkorde', sub: state.mode === 'pointer' ? 'Fläche anklicken oder nach unten ziehen' : 'Zeigefinger über eine Fläche, dann nach unten', meter: 0 });
+  else if (state.instrument === 'looper') setHud({ label: 'BEAT-LOOP', state: looper.playing ? 'LÄUFT' : 'PAUSE', value: `${looper.bpm} BPM`, sub: state.mode === 'pointer' ? 'Zellen anklicken · 4 × 8' : 'Zelle antippen · 4 × 8', meter: 0 });
+  else setHud({ label: 'PINCH-SYNTH', state: 'BEREIT', value: '—', sub: state.mode === 'pointer' ? 'Maus oder Finger gedrückt halten' : 'Daumen und Zeigefinger zusammendrücken', meter: 0 });
 }
 function updateHudLive(now) {
   if (state.instrument === 'theremin') {
@@ -1991,10 +2555,25 @@ function updateHudLive(now) {
     if (now - ui.lastHudAt < 70) return; ui.lastHudAt = now;
     const meter = harp.lastPluckAt > 0 ? harp.lastStrength * Math.exp(-(now - harp.lastPluckAt) / 520) : 0;
     setHud({ meter: meter < 0.008 ? 0 : meter });
-  } else {
+  } else if (state.instrument === 'piano') {
     if (now - ui.lastHudAt < 70) return; ui.lastHudAt = now;
     const meter = piano.lastHitAt > 0 ? piano.lastStrength * Math.exp(-(now - piano.lastHitAt) / 520) : 0;
     setHud({ meter: meter < 0.008 ? 0 : meter });
+  } else if (state.instrument === 'chords') {
+    if (now - ui.lastHudAt < 70) return; ui.lastHudAt = now;
+    const meter = chords.lastHitAt > 0 ? chords.lastStrength * Math.exp(-(now - chords.lastHitAt) / 560) : 0;
+    setHud({ meter: meter < 0.008 ? 0 : meter });
+  } else if (state.instrument === 'looper') {
+    if (now - ui.lastHudAt < 80) return; ui.lastHudAt = now;
+    let pulse = 0;
+    if (looper.playing && audio.ctx && looper.visualAt) pulse = Math.exp(-Math.max(0, audio.ctx.currentTime - looper.visualAt) / 0.11);
+    if (now < looper.feedbackUntil) { setHud({ meter: looper.playing ? 0.3 + 0.6 * pulse : (looper.lastToggle && looper.lastToggle.on ? 0.7 : 0) }); return; }
+    setHud({ state: looper.playing ? 'LÄUFT' : 'PAUSE', value: `${looper.bpm} BPM`, sub: looper.playing ? `Schritt ${Math.max(0, looper.visualStep) + 1}/8 · 4 Spuren` : 'Leertaste oder Play drücken', meter: looper.playing ? 0.3 + 0.6 * pulse : 0 });
+  } else {
+    if (now - ui.lastHudAt < 60) return; ui.lastHudAt = now;
+    const vs = synth.voices, pick = vs.right.on ? vs.right : vs.left.on ? vs.left : null, hint = state.mode === 'pointer' ? 'Maus oder Finger gedrückt halten' : 'Daumen und Zeigefinger zusammendrücken';
+    if (pick) setHud({ state: 'KLINGT', value: noteName(pick.midi), sub: `${fmtHz(pick.freq)} Hz · Filter ${Math.round(pick.cutoff)} Hz`, meter: pick.strength });
+    else setHud({ state: 'BEREIT', value: '—', sub: hint, meter: 0 });
   }
 }
 function updateGuide() {
@@ -2225,7 +2804,10 @@ function frame(now) {
     if (state.instrument === 'theremin') updateTheremin(now, dt, field);
     else if (state.instrument === 'drums') updateDrums(now, dt, field);
     else if (state.instrument === 'harp') updateHarp(now, dt, field);
-    else updatePiano(now, dt, field);
+    else if (state.instrument === 'piano') updatePiano(now, dt, field);
+    else if (state.instrument === 'chords') updateChords(now, dt, field);
+    else if (state.instrument === 'looper') updateLooper(now, dt, field);
+    else updateSynth(now, dt, field);
     updateHudLive(now);
   }
   updateParticles(dt); updateDust(dt, now);
@@ -2235,7 +2817,10 @@ function frame(now) {
     if (state.instrument === 'theremin') drawTheremin(now, field);
     else if (state.instrument === 'drums') drawDrums(now, field);
     else if (state.instrument === 'harp') drawHarp(now, field);
-    else drawPiano(now, field);
+    else if (state.instrument === 'piano') drawPiano(now, field);
+    else if (state.instrument === 'chords') drawChords(now, field);
+    else if (state.instrument === 'looper') drawLooper(now, field);
+    else drawSynth(now, field);
     drawHands(now); drawParticles();
   }
   drawWave(now);
@@ -2261,7 +2846,8 @@ window.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;
   if (t && (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type !== 'range'))) return;
-  if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') { if (state.starting || e.repeat) return; selectInstrument(KEY_TO_INST[e.key]); }
+  if (e.key >= '1' && e.key <= '7' && e.key.length === 1) { if (state.starting || e.repeat) return; selectInstrument(KEY_TO_INST[e.key]); }
+  else if (e.key === ' ' || e.key === 'Spacebar') { if (state.instrument !== 'looper' || state.mode === 'idle' || state.starting || e.repeat) return; e.preventDefault(); toggleLooperPlay(performance.now(), 'Taste'); }
   else if ((e.key === 'p' || e.key === 'P') && !e.repeat) togglePenta();
   else if ((e.key === 'f' || e.key === 'F') && !e.repeat && state.mode !== 'idle' && !state.starting) setPerfEnabled(!state.perf);
   else if ((e.key === 'e' || e.key === 'E') && !e.repeat && !state.starting) { e.preventDefault(); openSettings(); }
@@ -2298,7 +2884,7 @@ settingsReset.addEventListener('click', resetSettings);
 syncSettingsUI();
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { gateThereminOff(0.03); clearPointerTargets(); resetAllHands(); resetPerfCamera(); }
+  if (document.hidden) { gateThereminOff(0.03); releaseSynthVoices(0.03); clearPointerTargets(); resetAllHands(); resetPerfCamera(); looper.nextTime = 0; looper.nextStep = 0; looper.queue.length = 0; looper.visualStep = -1; }
   else state.lastFrame = performance.now();
 });
 window.addEventListener('resize', resizeAll);
@@ -2317,7 +2903,7 @@ function getRms() {
   return Math.sqrt(sum / Math.ceil(audio.timeBytes.length / step));
 }
 function handSnapshot(h, now) {
-  return { active: !!h.active, visible: handVisible(h, now), source: h.source, tip: { x: h.tip.x, y: h.tip.y }, palm: { x: h.palm.x, y: h.palm.y }, tipVel: { x: h.tipVel.x, y: h.tipVel.y }, landmarks: h.landmarks ? h.landmarks.length : 0 };
+  return { active: !!h.active, visible: handVisible(h, now), source: h.source, down: !!h.down, pinch: +Number(h.pinchRatio ?? 1).toFixed(3), tip: { x: h.tip.x, y: h.tip.y }, palm: { x: h.palm.x, y: h.palm.y }, tipVel: { x: h.tipVel.x, y: h.tipVel.y }, landmarks: h.landmarks ? h.landmarks.length : 0 };
 }
 if (state.debug) {
   window.__AIRBAND__ = {
@@ -2325,12 +2911,15 @@ if (state.debug) {
       const now = performance.now(); readAudioLatency();
       return {
         mode: state.mode, instrument: state.instrument, starting: state.starting, penta: state.penta, settings: { ...state.settings }, settingsOpen: !settingsPanel.hidden,
-        audio: { exists: !!audio.ctx, state: audio.ctx ? audio.ctx.state : 'none', master: audio.master ? audio.master.gain.value : null, wet: audio.wetGain ? audio.wetGain.gain.value : null, tone: audio.tone ? audio.tone.gain.value : null, vibrato: audio.theremin ? audio.theremin.lfoGain.gain.value : null, thereminGain: audio.theremin ? audio.theremin.out.gain.value : null, freq: audio.theremin ? audio.theremin.oscA.frequency.value : null, rms: getRms(), sampleRate: audio.ctx ? audio.ctx.sampleRate : null },
+        audio: { exists: !!audio.ctx, state: audio.ctx ? audio.ctx.state : 'none', master: audio.master ? audio.master.gain.value : null, wet: audio.wetGain ? audio.wetGain.gain.value : null, tone: audio.tone ? audio.tone.gain.value : null, vibrato: audio.theremin ? audio.theremin.lfoGain.gain.value : null, thereminGain: audio.theremin ? audio.theremin.out.gain.value : null, freq: audio.theremin ? audio.theremin.oscA.frequency.value : null, synth: audio.synth ? { left: { on: audio.synth.voices.left.on, gain: audio.synth.voices.left.out.gain.value, freq: audio.synth.voices.left.oscA.frequency.value, cutoff: audio.synth.voices.left.filter.frequency.value }, right: { on: audio.synth.voices.right.on, gain: audio.synth.voices.right.out.gain.value, freq: audio.synth.voices.right.oscA.frequency.value, cutoff: audio.synth.voices.right.filter.frequency.value } } : null, rms: getRms(), sampleRate: audio.ctx ? audio.ctx.sampleRate : null },
         hands: { left: handSnapshot(hands.left, now), right: handSnapshot(hands.right, now) },
         theremin: { rightOn: theremin.rightOn, midi: theremin.midi, freq: theremin.freq, vol: theremin.vol, displayMidi: theremin.displayMidi },
         drums: { hits: drums.hitCount, lastPad: drums.lastPad, lastStrength: drums.lastStrength, log: drums.log.slice(-30), pads: drums.pads.map((p) => ({ id: p.id, hover: p.hover, flash: p.flash, cooldownUntil: p.cooldownUntil, lastStrength: p.lastStrength, rect: { x: p.rect.x, y: p.rect.y, w: p.rect.w, h: p.rect.h, cx: p.rect.cx, cy: p.rect.cy } })) },
         harp: { plucks: harp.pluckCount, lastString: harp.lastString, lastStrength: harp.lastStrength, strings: harp.strings.map((s) => ({ name: s.name, vib: s.vib, hover: s.hover, x: s.x, lastPluck: s.lastPluck })) },
         piano: { hits: piano.hitCount, lastKey: piano.lastKey, lastMidi: piano.lastMidi, lastStrength: piano.lastStrength, lastHitAt: piano.lastHitAt, board: piano.board ? { ...piano.board } : null, log: piano.log.slice(-30), keys: piano.keys.map((k) => ({ idx: k.idx, name: k.name, midi: k.midi, isBlack: k.isBlack, hover: k.hover, flash: k.flash, color: k.color, x: k.x, y: k.y, w: k.w, h: k.h })) },
+        chords: { hits: chords.hitCount, lastPad: chords.lastPad, lastStrength: chords.lastStrength, lastHitAt: chords.lastHitAt, log: chords.log.slice(-30), pads: chords.pads.map((p) => ({ idx: p.idx, id: p.id, name: p.name, label: p.label, notes: p.notes.slice(), noteNames: p.noteNames.slice(), color: p.color, hover: p.hover, flash: p.flash, cooldownUntil: p.cooldownUntil, lastStrength: p.lastStrength, rect: { ...p.rect } })) },
+        looper: { playing: looper.playing, bpm: looper.bpm, stepCount: looper.stepCount, visualStep: looper.visualStep, nextStep: looper.nextStep, beatCount: looper.beatCount, toggleCount: looper.toggleCount, lastToggle: looper.lastToggle, hover: { ...looper.hover }, playBtn: looper.playBtn ? { ...looper.playBtn } : null, geom: looper.geom ? { ...looper.geom } : null, log: looper.log.slice(-30), bassNotes: LOOPER_BASS.map((m) => noteName(m)), tracks: looper.tracks.map((tr) => ({ id: tr.id, name: tr.name, color: tr.color, steps: tr.steps.slice(), flash: tr.flash.map((f) => +f.toFixed(3)) })) },
+        synth: { hits: synth.hits, lastStrength: synth.lastStrength, lastAt: synth.lastAt, lastNote: synth.lastNote ? { ...synth.lastNote } : null, notes: SYNTH_MIDIS.map((m) => noteName(m)), log: synth.log.slice(-30), voices: { left: { ...synth.voices.left }, right: { ...synth.voices.right } } },
         particles: particles.length, rings: rings.length, field: { ...activeField },
         pointer: { targets: Array.from(pointerState.targets.values()).map((t) => ({ ...t })), volume: pointerState.volume },
         guide: { kicker: guideKicker.textContent, text: guideText.textContent, sub: guideSub.textContent },
