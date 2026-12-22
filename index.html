@@ -54,6 +54,23 @@ kbd { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .mode-chip i { width: 7px; height: 7px; border-radius: 50%; background: #8d87a6; box-shadow: 0 0 0 3px rgba(141,135,166,.15); }
 .mode-chip[data-mode="camera"] i { background: #62f2a5; box-shadow: 0 0 0 3px rgba(98,242,165,.16), 0 0 12px rgba(98,242,165,.8); animation: breathe 2.4s ease-in-out infinite; }
 .mode-chip[data-mode="pointer"] i { background: #ffc857; box-shadow: 0 0 0 3px rgba(255,200,87,.15), 0 0 12px rgba(255,200,87,.6); }
+.perf-toggle { appearance: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(11,10,22,.5); color: #9791b0; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; line-height: 1; white-space: nowrap; cursor: pointer; pointer-events: auto; transition: color .2s ease, background .2s ease, border-color .2s ease; }
+.perf-toggle svg { width: 12px; height: 12px; flex-shrink: 0; }
+.perf-toggle:hover { color: #fff; background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.2); }
+.perf-toggle:active { transform: scale(.97); }
+.perf-toggle[aria-pressed="true"] { color: #fff; border-color: rgba(var(--accent-rgb), .5); background: rgba(var(--accent-rgb), .13); }
+.perf-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.perf-hud { position: fixed; top: calc(var(--info-bottom, 150px) + 12px); right: clamp(14px, 3vw, 32px); z-index: 8; width: 188px; padding: 8px 11px 9px; border-radius: 13px; background: rgba(9,8,18,.86); border: 1px solid rgba(255,255,255,.09); box-shadow: 0 10px 28px rgba(0,0,0,.26); font-family: "JetBrains Mono", ui-monospace, monospace; color: #b9b3ce; pointer-events: none; opacity: .93; }
+.perf-hud[hidden] { display: none; }
+#app[data-mode="idle"] .perf-hud { display: none; }
+.perf-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 5px; font-size: .5rem; letter-spacing: .15em; text-transform: uppercase; color: #88829f; }
+.perf-mode { display: inline-flex; align-items: center; gap: 5px; color: #a9a3c0; }
+.perf-mode i { width: 5px; height: 5px; border-radius: 50%; background: #8d87a6; }
+.perf-hud[data-mode="camera"] .perf-mode i { background: #62f2a5; box-shadow: 0 0 8px rgba(98,242,165,.8); }
+.perf-hud[data-mode="pointer"] .perf-mode i { background: #ffc857; box-shadow: 0 0 8px rgba(255,200,87,.6); }
+.perf-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; line-height: 1.65; }
+.perf-row span { font-size: .5rem; letter-spacing: .11em; text-transform: uppercase; color: #817b98; }
+.perf-row b { font-weight: 500; font-size: .62rem; letter-spacing: .02em; color: #f1edfb; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 #stage { position: absolute; inset: 0; z-index: 6; pointer-events: none; outline: none; }
 #stageInfo { position: absolute; top: var(--stage-top, 74px); left: clamp(14px, 3vw, 32px); right: clamp(14px, 3vw, 32px); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; pointer-events: none; }
@@ -187,8 +204,9 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .brand { order: 1; }
   .brand-mark { width: 29px; height: 29px; }
   .brand-name { font-size: .77rem; }
-  .top-meta { order: 2; margin-left: auto; }
+  .top-meta { order: 2; margin-left: auto; gap: 7px; }
   .mode-chip { padding: 7px 10px; font-size: .57rem; }
+  .perf-toggle { padding: 7px 9px; font-size: .54rem; gap: 5px; }
   .tabs { order: 3; width: 100%; justify-content: space-between; gap: 2px; padding: 3px; }
   .tab { flex: 1; justify-content: center; gap: 6px; padding: 8px 6px; font-size: .77rem; }
   .tab kbd { display: none; }
@@ -212,6 +230,9 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .control output { font-size: .62rem; }
   input[type="range"] { height: 24px; }
   #wave { height: 30px; margin-top: 2px; }
+  .perf-hud { width: 166px; padding: 7px 9px 8px; font-size: .56rem; }
+  .perf-head { margin-bottom: 4px; font-size: .48rem; }
+  .perf-row span { font-size: .48rem; }
   .hero-title { font-size: clamp(3.35rem, 19vw, 5.4rem); }
   .hero-copy { margin-bottom: 22px; font-size: .9rem; }
   .cta { gap: 11px; padding: 8px 9px 8px 20px; font-size: .94rem; }
@@ -227,6 +248,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 @media (max-width: 380px) {
   .tab { font-size: .7rem; }
   .tab svg { display: none; }
+  .perf-toggle span { display: none; }
+  .perf-toggle { padding: 7px 8px; }
   .penta-toggle { padding: 6px 8px; font-size: .6rem; }
   #guideText { font-size: .72rem; }
   .guide-sub { font-size: .63rem; }
@@ -244,6 +267,12 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .brand-name { font-size: .74rem; }
   .top-meta { order: initial; margin-left: 0; }
   .mode-chip { padding: 6px 9px; font-size: .54rem; }
+  .perf-toggle { padding: 6px 8px; font-size: .52rem; gap: 5px; }
+  .perf-hud { width: 162px; padding: 6px 9px 7px; font-size: .54rem; }
+  .perf-head { margin-bottom: 3px; font-size: .46rem; }
+  .perf-row { line-height: 1.45; }
+  .perf-row span { font-size: .46rem; }
+  .perf-row b { font-size: .56rem; }
   .tabs { order: initial; flex: 0 1 auto; width: auto; margin: 0 auto; padding: 3px; gap: 2px; }
   .tab { flex: 0 0 auto; padding: 7px 9px; font-size: .72rem; gap: 6px; }
   .tab svg { display: block; width: 14px; height: 14px; }
@@ -308,6 +337,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
       </button>
     </nav>
     <div class="top-meta">
+      <button id="perfToggle" class="perf-toggle" type="button" aria-pressed="false" aria-controls="perfHud" aria-label="Performance-HUD ein- oder ausblenden" title="Performance-HUD ein-/ausblenden (Taste F)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-7 4.5 14 2.5-7H21"/></svg>
+        <span>Perf</span>
+      </button>
       <div class="mode-chip" id="modeChip" data-mode="idle" role="status"><i aria-hidden="true"></i><span id="modeText">Bereit</span></div>
     </div>
   </header>
@@ -351,6 +384,13 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
       <canvas id="wave" aria-hidden="true"></canvas>
     </div>
   </section>
+
+  <aside id="perfHud" class="perf-hud" aria-label="Performance-Werte" data-mode="idle" title="Kamera: verarbeitete Kamerabilder pro Sekunde (Tracking). Inferenz: mittlere Dauer der Handerkennung. Audio: geschätzte Ausgabe-Latenz (baseLatency + outputLatency)." hidden>
+    <div class="perf-head"><span>Perf</span><span class="perf-mode"><i aria-hidden="true"></i><span id="perfMode">Bereit</span></span></div>
+    <div class="perf-row"><span>Kamera</span><b id="perfCam">–</b></div>
+    <div class="perf-row"><span>Inferenz</span><b id="perfInfer">–</b></div>
+    <div class="perf-row"><span>Audio</span><b id="perfAudio">–</b></div>
+  </aside>
 
   <div id="toast" class="toast" role="status" hidden>
     <span class="toast-dot" aria-hidden="true"></span><p id="toastText"></p><button id="toastClose" type="button">OK</button>
@@ -412,7 +452,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
         <div class="lineup-foot"><span>Kopfhörer klingen besser.</span><span aria-hidden="true">···</span></div>
       </aside>
     </div>
-    <footer class="intro-foot"><span>MediaPipe Hand Landmarker 0.10.21 · Web Audio API</span><span>Läuft lokal in deinem Browser</span></footer>
+    <footer class="intro-foot"><span>MediaPipe Hand Landmarker 0.10.21 · Web Audio API</span><span>Perf-HUD: Taste F oder ?perf=1</span><span>Läuft lokal in deinem Browser</span></footer>
   </section>
 </div>
 <script type="module">
@@ -528,6 +568,12 @@ const guideText = $('guideText');
 const guideSub = $('guideSub');
 const pentaToggle = $('pentaToggle');
 const pentaLabel = $('pentaLabel');
+const perfToggle = $('perfToggle');
+const perfHud = $('perfHud');
+const perfMode = $('perfMode');
+const perfCam = $('perfCam');
+const perfInfer = $('perfInfer');
+const perfAudio = $('perfAudio');
 const volumeInput = $('volume');
 const reverbInput = $('reverb');
 const sensitivityInput = $('sensitivity');
@@ -553,17 +599,19 @@ const retryBtn = $('retryBtn');
 const fallbackBtn = $('fallbackBtn');
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const queryParams = new URLSearchParams(location.search);
 const state = {
   instrument: 'theremin', instrumentReady: false, starting: false, mode: 'idle', penta: true,
   settings: { volume: 72, reverb: 35, sensitivity: 55 },
   cameraStream: null, handLandmarker: null, trackerLoadPromise: null, startAttempt: 0,
   lastDetectAt: -1e9, lastVideoTime: -1, lastFrame: 0,
-  debug: new URLSearchParams(location.search).has('debug')
+  debug: queryParams.has('debug'), perf: queryParams.has('perf') || queryParams.has('debug')
 };
 const view = { w: 1, h: 1, dpr: 1 };
 let activeField = { left: 0, right: 1, top: 0, bottom: 1, w: 1, h: 1 };
 let dust = [];
-const ui = { hud: { label: '', state: '', value: '', sub: '', meter: -1 }, lastHudAt: 0 };
+const ui = { hud: { label: '', state: '', value: '', sub: '', meter: -1 }, lastHudAt: 0, perf: { cam: '', infer: '', audio: '', mode: '', lastPaint: 0 } };
+const perf = { camFps: null, inferMs: null, audioMs: null, audioBase: null, audioOutput: null, detectCount: 0, camFrames: 0, camWindowStart: 0 };
 
 /* ---------- Instrument-Laufzeit ---------- */
 const theremin = { displayMidi: null, lastSparkAt: -1e9, rightOn: false, midi: null, freq: null, vol: 0 };
@@ -898,6 +946,16 @@ function applyCameraHand(role, pts, now) {
   hand.tipVel.x += (rvx - hand.tipVel.x) * 0.58; hand.tipVel.y += (rvy - hand.tipVel.y) * 0.58;
   hand.tip = tip; hand.palm = computePalm(hand.landmarks); hand.lastSeen = now; hand.missCount = 0;
 }
+function recordInference(ms) {
+  perf.inferMs = perf.inferMs === null ? ms : perf.inferMs + (ms - perf.inferMs) * 0.2;
+  perf.detectCount++;
+  const t = performance.now();
+  if (!perf.camWindowStart || t - perf.camWindowStart > 2000) { perf.camWindowStart = t; perf.camFrames = 0; perf.camFps = null; }
+  perf.camFrames++;
+  const elapsed = t - perf.camWindowStart;
+  if (elapsed >= 500) { perf.camFps = perf.camFrames / (elapsed / 1000); perf.camWindowStart = t; perf.camFrames = 0; }
+}
+function resetPerfCamera() { perf.camFps = null; perf.inferMs = null; perf.camFrames = 0; perf.camWindowStart = 0; }
 function detectHands(now) {
   if (state.mode !== 'camera' || !state.handLandmarker) return;
   if (video.readyState < 2 || !video.videoWidth) return;
@@ -905,8 +963,10 @@ function detectHands(now) {
   if (vt === state.lastVideoTime || now - state.lastDetectAt < 26) return;
   state.lastVideoTime = vt; state.lastDetectAt = now;
   let res;
+  const t0 = performance.now();
   try { res = state.handLandmarker.detectForVideo(video, now); }
   catch (err) { console.warn('AIR BAND: Handtracking-Fehler', err); fallbackToPointer('Das Handtracking wurde unterbrochen. Du spielst jetzt mit Maus und Touch.'); return; }
+  recordInference(performance.now() - t0);
   applyTrackingResults(res, now);
 }
 function makeError(kind, title, message, code) { const e = new Error(message); e.kind = kind; e.title = title; e.message = message; if (code) e.code = code; return e; }
@@ -1473,7 +1533,7 @@ function computeField() {
   const left = Math.max(minMargin, (cw - maxW) / 2), right = Math.min(cw - minMargin, (cw + maxW) / 2);
   return { left, right, top, bottom, w: Math.max(160, right - left), h: Math.max(100, bottom - top) };
 }
-const chromeVars = { top: -1, stage: -1, deck: -1 };
+const chromeVars = { top: -1, stage: -1, deck: -1, infoBottom: -1 };
 function resizeWave() {
   const r = waveCanvas.getBoundingClientRect(); if (!r.width || !r.height) return;
   const w = Math.round(r.width), h = Math.round(r.height), dpr = view.dpr;
@@ -1485,6 +1545,8 @@ function syncChromeVars() {
   const th = Math.ceil(topbar.getBoundingClientRect().height), dh = Math.ceil(deck.getBoundingClientRect().height), st = th + 10;
   if (th !== chromeVars.top || st !== chromeVars.stage) { app.style.setProperty('--topbar-h', th + 'px'); app.style.setProperty('--stage-top', st + 'px'); chromeVars.top = th; chromeVars.stage = st; }
   if (dh !== chromeVars.deck) { app.style.setProperty('--deck-h', dh + 'px'); chromeVars.deck = dh; resizeWave(); }
+  const ib = Math.ceil(stageInfo.getBoundingClientRect().bottom);
+  if (ib !== chromeVars.infoBottom) { app.style.setProperty('--info-bottom', ib + 'px'); chromeVars.infoBottom = ib; }
 }
 function resizeAll() {
   view.w = Math.max(1, window.innerWidth); view.h = Math.max(1, window.innerHeight); view.dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1530,6 +1592,41 @@ function updateGuide() {
 function syncModeChip() {
   const labels = { idle: 'Bereit', camera: 'Kamera live', pointer: 'Maus-Modus' };
   modeChip.dataset.mode = state.mode; modeText.textContent = labels[state.mode] || labels.idle;
+}
+/* ---------- Optionales Performance-HUD (Taste F, ?perf=1 oder ?debug=1) ---------- */
+function readAudioLatency() {
+  const ctx = audio.ctx;
+  if (!ctx) { perf.audioMs = null; perf.audioBase = null; perf.audioOutput = null; return; }
+  let base = null, output = null;
+  try { if (typeof ctx.baseLatency === 'number' && isFinite(ctx.baseLatency)) base = ctx.baseLatency; } catch (err) {}
+  try { if (typeof ctx.outputLatency === 'number' && isFinite(ctx.outputLatency)) output = ctx.outputLatency; } catch (err) {}
+  perf.audioBase = base; perf.audioOutput = output;
+  perf.audioMs = base === null && output === null ? null : (base || 0) + (output || 0);
+}
+function fmtPerfFps(v) { return (v >= 100 ? String(Math.round(v)) : v.toFixed(1)).replace('.', ',') + ' fps'; }
+function fmtPerfMs(v) { return v.toFixed(1).replace('.', ',') + ' ms'; }
+function updatePerfHud(now, force = false) {
+  if (!state.perf) return;
+  if (!force && now - ui.perf.lastPaint < 250) return;
+  ui.perf.lastPaint = now;
+  readAudioLatency();
+  const camOn = state.mode === 'camera';
+  const camText = camOn ? (perf.camFps === null ? '…' : fmtPerfFps(perf.camFps)) : '–';
+  const inferText = camOn ? (perf.inferMs === null ? '…' : fmtPerfMs(perf.inferMs)) : '–';
+  const audioText = perf.audioMs === null ? '–' : fmtPerfMs(perf.audioMs);
+  if (camText !== ui.perf.cam) { perfCam.textContent = camText; ui.perf.cam = camText; }
+  if (inferText !== ui.perf.infer) { perfInfer.textContent = inferText; ui.perf.infer = inferText; }
+  if (audioText !== ui.perf.audio) { perfAudio.textContent = audioText; ui.perf.audio = audioText; }
+  const modeLabel = state.mode === 'camera' ? 'Kamera' : state.mode === 'pointer' ? 'Maus' : 'Bereit';
+  if (modeLabel !== ui.perf.mode) { perfMode.textContent = modeLabel; perfHud.dataset.mode = state.mode; ui.perf.mode = modeLabel; }
+}
+function setPerfEnabled(on, { silent = false } = {}) {
+  state.perf = !!on;
+  perfToggle.setAttribute('aria-pressed', String(state.perf));
+  perfHud.hidden = !state.perf;
+  ui.perf.lastPaint = 0;
+  if (state.perf) updatePerfHud(performance.now(), true);
+  if (!silent) announce(state.perf ? 'Performance-HUD eingeblendet.' : 'Performance-HUD ausgeblendet.');
 }
 function announce(message) { srStatus.textContent = message; }
 function selectInstrument(id, { silent = false } = {}) {
@@ -1587,7 +1684,7 @@ async function startWithCamera() {
     showLoadState(1, 38, 'Handmodell wird geladen');
     await loadTracker(); if (attempt !== state.startAttempt) return;
     showLoadState(2, 86, 'Tracking wird gestartet');
-    state.lastVideoTime = -1; state.lastDetectAt = -1e9;
+    state.lastVideoTime = -1; state.lastDetectAt = -1e9; resetPerfCamera();
     await wait(80); if (attempt !== state.startAttempt) return;
     showLoadState(3, 100, 'Bereit');
     await wait(140); if (attempt !== state.startAttempt) return;
@@ -1608,7 +1705,7 @@ function startWithoutCamera() {
 }
 function enterApp(mode) {
   hideToast(); clearPointerTargets(); resetAllHands();
-  state.mode = mode; app.dataset.mode = mode; state.startAttempt++;
+  state.mode = mode; app.dataset.mode = mode; state.startAttempt++; resetPerfCamera();
   if (mode === 'pointer') { const nowMs = performance.now(); pointerState.volume = 0.55; pointerState.ignoreMouseUntil = nowMs + (nowMs - pointerState.recentTouchAt < 900 ? 700 : 0); } else { state.lastVideoTime = -1; state.lastDetectAt = -1e9; }
   syncModeChip(); resetInstrumentTransients(); updateGuide(); updateHudForInstrument(); syncChromeVars();
   intro.classList.add('is-hidden'); intro.setAttribute('aria-hidden', 'true'); intro.inert = true;
@@ -1620,7 +1717,7 @@ function enterApp(mode) {
 function fallbackToPointer(reason) {
   if (state.mode !== 'camera') return;
   stopCameraStream(); clearPointerTargets(); resetAllHands(); pointerState.volume = 0.55; const nowMs = performance.now(); pointerState.ignoreMouseUntil = nowMs + (nowMs - pointerState.recentTouchAt < 900 ? 650 : 0);
-  state.mode = 'pointer'; app.dataset.mode = 'pointer';
+  state.mode = 'pointer'; app.dataset.mode = 'pointer'; resetPerfCamera();
   gateThereminOff(0.04);
   syncModeChip(); resetInstrumentTransients(); updateGuide(); updateHudForInstrument(); syncChromeVars();
   showToast(reason || 'Die Kamera ist nicht mehr verfügbar. Du spielst jetzt mit Maus und Touch.');
@@ -1661,6 +1758,7 @@ retryBtn.addEventListener('click', startWithCamera);
 fallbackBtn.addEventListener('click', startWithoutCamera);
 pentaToggle.addEventListener('click', togglePenta);
 toastClose.addEventListener('click', hideToast);
+perfToggle.addEventListener('click', () => setPerfEnabled(!state.perf));
 
 window.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1668,6 +1766,7 @@ window.addEventListener('keydown', (e) => {
   if (t && (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type !== 'range'))) return;
   if (e.key === '1' || e.key === '2' || e.key === '3') { if (state.starting || e.repeat) return; selectInstrument(KEY_TO_INST[e.key]); }
   else if ((e.key === 'p' || e.key === 'P') && !e.repeat) togglePenta();
+  else if ((e.key === 'f' || e.key === 'F') && !e.repeat && state.mode !== 'idle' && !state.starting) setPerfEnabled(!state.perf);
 });
 function bindSlider(input, output, format, onInput) {
   const apply = () => { const v = Number(input.value); input.style.setProperty('--fill', v + '%'); output.textContent = format(v); onInput(v); };
@@ -1678,7 +1777,7 @@ bindSlider(reverbInput, reverbOut, (v) => `${v} %`, (v) => applyReverb(v));
 bindSlider(sensitivityInput, sensitivityOut, (v) => `${v} %`, (v) => { state.settings.sensitivity = v; });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { gateThereminOff(0.03); clearPointerTargets(); resetAllHands(); }
+  if (document.hidden) { gateThereminOff(0.03); clearPointerTargets(); resetAllHands(); resetPerfCamera(); }
   else state.lastFrame = performance.now();
 });
 window.addEventListener('resize', resizeAll);
@@ -1702,7 +1801,7 @@ function handSnapshot(h, now) {
 if (state.debug) {
   window.__AIRBAND__ = {
     snapshot() {
-      const now = performance.now();
+      const now = performance.now(); readAudioLatency();
       return {
         mode: state.mode, instrument: state.instrument, starting: state.starting, penta: state.penta, settings: { ...state.settings },
         audio: { exists: !!audio.ctx, state: audio.ctx ? audio.ctx.state : 'none', master: audio.master ? audio.master.gain.value : null, wet: audio.wetGain ? audio.wetGain.gain.value : null, thereminGain: audio.theremin ? audio.theremin.out.gain.value : null, freq: audio.theremin ? audio.theremin.oscA.frequency.value : null, rms: getRms(), sampleRate: audio.ctx ? audio.ctx.sampleRate : null },
@@ -1714,6 +1813,7 @@ if (state.debug) {
         pointer: { targets: Array.from(pointerState.targets.values()).map((t) => ({ ...t })), volume: pointerState.volume },
         guide: { kicker: guideKicker.textContent, text: guideText.textContent, sub: guideSub.textContent },
         hud: { ...ui.hud, valueText: hudValue.textContent, subText: hudSub.textContent, stateText: hudState.textContent },
+        perf: { enabled: state.perf, cameraFps: perf.camFps, inferenceMs: perf.inferMs, detections: perf.detectCount, audioLatencyMs: perf.audioMs, baseLatencyMs: perf.audioBase, outputLatencyMs: perf.audioOutput, hudHidden: perfHud.hidden, togglePressed: perfToggle.getAttribute('aria-pressed'), hudText: { mode: perfMode.textContent, cam: perfCam.textContent, infer: perfInfer.textContent, audio: perfAudio.textContent } },
         introHidden: intro.classList.contains('is-hidden'), errorHidden: startError.hidden, errorText: errText.textContent, loadHidden: loadBox.hidden,
         modeText: modeText.textContent
       };
@@ -1724,6 +1824,8 @@ if (state.debug) {
 /* ---------- Initialisierung ---------- */
 initPointerLayer();
 syncModeChip();
+setPerfEnabled(state.perf, { silent: true });
+setInterval(() => { if (state.perf) updatePerfHud(performance.now(), true); }, 250);
 resizeAll();
 selectInstrument('theremin', { silent: true });
 state.lastFrame = performance.now();
