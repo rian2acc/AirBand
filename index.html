@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06060d">
-<meta name="description" content="AIR BAND – Theremin, Drums und Luft-Harfe, gespielt mit deinen Händen vor der Webcam. Läuft lokal im Browser.">
+<meta name="description" content="AIR BAND – Theremin, Drums, Luft-Harfe und Luft-Klavier, gespielt mit deinen Händen vor der Webcam. Läuft lokal im Browser.">
 <title>AIR BAND — Spiel deine Hände</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -199,6 +199,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .hero-title { font-size: clamp(3.6rem, 15vw, 7.4rem); }
   .lineup { justify-self: start; max-width: 560px; }
 }
+@media (max-width: 1180px) and (min-width: 861px) {
+  .tab { padding: 8px 10px; font-size: .8rem; gap: 6px; }
+  .tab kbd { display: none; }
+}
 @media (max-width: 860px) {
   #topbar { flex-wrap: wrap; gap: 8px 10px; padding: 10px 12px 0; }
   .brand { order: 1; }
@@ -208,7 +212,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .mode-chip { padding: 7px 10px; font-size: .57rem; }
   .perf-toggle { padding: 7px 9px; font-size: .54rem; gap: 5px; }
   .tabs { order: 3; width: 100%; justify-content: space-between; gap: 2px; padding: 3px; }
-  .tab { flex: 1; justify-content: center; gap: 6px; padding: 8px 6px; font-size: .77rem; }
+  .tab { flex: 1; justify-content: center; gap: 6px; padding: 8px 4px; font-size: .74rem; }
   .tab kbd { display: none; }
   .tab svg { width: 15px; height: 15px; }
   #stageInfo { flex-direction: column; align-items: stretch; gap: 8px; left: 12px; right: 12px; }
@@ -223,6 +227,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .penta-toggle { padding: 7px 10px; font-size: .65rem; }
 }
 @media (max-width: 600px) {
+  .tab { font-size: .7rem; padding: 8px 2px; gap: 0; }
+  .tab svg { display: none; }
   .deck-inner { padding: 10px 12px 0; }
   .controls { gap: 10px; }
   .control-head { flex-direction: column; align-items: flex-start; gap: 1px; margin-bottom: 3px; }
@@ -246,7 +252,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .intro-foot { padding: 0 20px 16px; font-size: .53rem; }
 }
 @media (max-width: 380px) {
-  .tab { font-size: .7rem; }
+  .tab { font-size: .63rem; padding: 7px 1px; }
   .tab svg { display: none; }
   .perf-toggle span { display: none; }
   .perf-toggle { padding: 7px 8px; }
@@ -300,6 +306,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 }
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 740px) {
   .brand-name { display: none; }
+  .tab { padding: 7px 6px; font-size: .66rem; gap: 4px; }
+  .tab svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; transition-duration: .001ms !important; }
@@ -334,6 +342,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
       <button class="tab" type="button" data-inst="harp" aria-pressed="false" title="Luft-Harfe (Taste 3)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20C5 10 10 4 19 4v16H5z"/><path d="M9 20V8M13 20V6M17 20V5"/></svg>
         <span>Luft-Harfe</span><kbd>3</kbd>
+      </button>
+      <button class="tab" type="button" data-inst="piano" aria-pressed="false" title="Luft-Klavier (Taste 4)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14M12 5v14M16.5 5v14"/><path d="M7.5 5v6M12 5v6M16.5 5v6" stroke-width="2.4"/></svg>
+        <span>Luft-Klavier</span><kbd>4</kbd>
       </button>
     </nav>
     <div class="top-meta">
@@ -402,8 +414,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
       <div class="hero">
         <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Webcam-Instrument <span class="eyebrow-sep">/</span> Kein Tracking vor dem Start</p>
         <h1 id="introTitle" class="hero-title"><span>AIR</span><span class="grad">BAND</span></h1>
-        <p class="hero-lead">Drei Instrumente. Zwei Hände. <em>Kein Berühren.</em></p>
-        <p class="hero-copy">Werde selbst zum Instrument: Steuere Theremin, Drums und Luft-Harfe nur mit deinen Händen vor der Kamera. Alles klingt und leuchtet direkt in deinem Browser.</p>
+        <p class="hero-lead">Vier Instrumente. Zwei Hände. <em>Kein Berühren.</em></p>
+        <p class="hero-copy">Werde selbst zum Instrument: Steuere Theremin, Drums, Luft-Harfe und Luft-Klavier nur mit deinen Händen vor der Kamera. Alles klingt und leuchtet direkt in deinem Browser.</p>
         <div class="start-area">
           <div id="startActions" class="start-actions">
             <button id="startBtn" class="cta" type="button"><span id="startBtnLabel">Konsole starten</span><span class="cta-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
@@ -428,7 +440,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
       </div>
 
       <aside class="lineup" aria-label="Instrumente">
-        <div class="lineup-head"><span>Das Programm</span><span class="lineup-rule" aria-hidden="true"></span><span>01—03</span></div>
+        <div class="lineup-head"><span>Das Programm</span><span class="lineup-rule" aria-hidden="true"></span><span>01—04</span></div>
         <div class="acts" role="group" aria-label="Start-Instrument wählen">
           <button class="act is-active" type="button" data-inst="theremin" aria-pressed="true" style="--act-color:#ff5aa8">
             <span class="act-no">01</span>
@@ -447,6 +459,12 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
             <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20C5 10 10 4 19 4v16H5z"/><path d="M9 20V8M13 20V6M17 20V5"/></svg></span>
             <span class="act-body"><span class="act-name">Luft-Harfe</span><span class="act-desc">Hand durch die Saiten streichen – 13 Töne.</span></span>
             <span class="act-key"><kbd>3</kbd></span>
+          </button>
+          <button class="act" type="button" data-inst="piano" aria-pressed="false" style="--act-color:#7cf5b0">
+            <span class="act-no">04</span>
+            <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14M12 5v14M16.5 5v14"/><path d="M7.5 5v6M12 5v6M16.5 5v6" stroke-width="2.4"/></svg></span>
+            <span class="act-body"><span class="act-name">Luft-Klavier</span><span class="act-desc">Zeigefinger senken oder Taste antippen – zwei Oktaven.</span></span>
+            <span class="act-key"><kbd>4</kbd></span>
           </button>
         </div>
         <div class="lineup-foot"><span>Kopfhörer klingen besser.</span><span aria-hidden="true">···</span></div>
@@ -468,9 +486,10 @@ const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarke
 const THEMES = {
   theremin: { label: 'Theremin', accent: '#ff5aa8', rgb: '255, 90, 168', accent2: '#9a7bff', rgb2: '154, 123, 255', soft: '#ffc2df' },
   drums: { label: 'Drums', accent: '#ffb045', rgb: '255, 176, 69', accent2: '#ff5c7a', rgb2: '255, 92, 122', soft: '#ffe0ad' },
-  harp: { label: 'Luft-Harfe', accent: '#48e6ff', rgb: '72, 230, 255', accent2: '#8f8bff', rgb2: '143, 139, 255', soft: '#c4f6ff' }
+  harp: { label: 'Luft-Harfe', accent: '#48e6ff', rgb: '72, 230, 255', accent2: '#8f8bff', rgb2: '143, 139, 255', soft: '#c4f6ff' },
+  piano: { label: 'Luft-Klavier', accent: '#7cf5b0', rgb: '124, 245, 176', accent2: '#4cc9ff', rgb2: '76, 201, 255', soft: '#d4ffe4' }
 };
-const KEY_TO_INST = { '1': 'theremin', '2': 'drums', '3': 'harp' };
+const KEY_TO_INST = { '1': 'theremin', '2': 'drums', '3': 'harp', '4': 'piano' };
 const HAND_COLORS = { left: '#5fe7ff', right: '#ff62ae' };
 const HAND_RGB = { left: '95, 231, 255', right: '255, 98, 174' };
 const HAND_CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
@@ -479,6 +498,9 @@ const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 
 const PENTA_OFFSETS = [0, 3, 5, 7, 10];
 const PENTA_MIDIS = (() => { const a = []; for (let o = 0; o < 4; o++) for (const s of PENTA_OFFSETS) { const m = 48 + o * 12 + s; if (m <= 84) a.push(m); } return a; })();
 const HARP_MIDIS = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88];
+const PIANO_START = 60, PIANO_KEYS_COUNT = 24;
+const PIANO_BLACK = new Set([1, 3, 6, 8, 10]);
+const PIANO_STOPS = [[76, 201, 255], [124, 245, 176]];
 const TAU = Math.PI * 2;
 
 const GUIDE_TEXTS = {
@@ -487,21 +509,28 @@ const GUIDE_TEXTS = {
     camera: 'Rechte Hand nach links/rechts für die Tonhöhe. Linke Hand nach oben/unten für die Lautstärke.',
     cameraSub: 'Ohne linke Hand ist die Lautstärke mittel. Pentatonik rastet auf C-Moll ein (Taste P).',
     pointer: 'Maus oder Finger nach links/rechts für die Tonhöhe. Mausrad oder zweiter Finger (Touch) regelt die Lautstärke.',
-    pointerSub: 'Pentatonik per Schalter oder Taste P umschalten. Tasten 1–3 wechseln das Instrument.'
+    pointerSub: 'Pentatonik per Schalter oder Taste P umschalten. Tasten 1–4 wechseln das Instrument.'
   },
   drums: {
     kicker: 'DRUMS · SO GEHT’S',
     camera: 'Zeigefinger über ein Pad halten und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Anschlagstärke.',
     cameraSub: '6 Pads: Kick, Snare, Hi-Hat, Clap, Tom und Crash. Eine kurze Sperrzeit verhindert Doppeltreffer.',
     pointer: 'Maus oder Finger über ein Pad bewegen und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Anschlagstärke.',
-    pointerSub: '6 Pads: Kick, Snare, Hi-Hat, Clap, Tom und Crash. Tasten 1–3 wechseln das Instrument.'
+    pointerSub: '6 Pads: Kick, Snare, Hi-Hat, Clap, Tom und Crash. Tasten 1–4 wechseln das Instrument.'
   },
   harp: {
     kicker: 'LUFT-HARFE · SO GEHT’S',
     camera: 'Mit dem Zeigefinger quer durch die Saiten streichen. Schnelle Bewegungen spielen lauter.',
     cameraSub: '13 Saiten in C-Dur-Pentatonik. Beide Hände können gleichzeitig über die Saiten fahren.',
     pointer: 'Maus oder Finger quer durch die Saiten ziehen. Schnelle Bewegungen spielen lauter.',
-    pointerSub: '13 Saiten in C-Dur-Pentatonik. Tasten 1–3 wechseln das Instrument.'
+    pointerSub: '13 Saiten in C-Dur-Pentatonik. Tasten 1–4 wechseln das Instrument.'
+  },
+  piano: {
+    kicker: 'LUFT-KLAVIER · SO GEHT’S',
+    camera: 'Zeigefinger über eine Taste halten und kurz nach unten tippen. Die Geschwindigkeit bestimmt die Lautstärke.',
+    cameraSub: 'Zwei Oktaven, 24 Tasten. Beide Hände können gleichzeitig spielen – oder seitlich über die Tasten gleiten.',
+    pointer: 'Taste anklicken oder antippen – oder mit Maus oder Finger schnell nach unten ziehen.',
+    pointerSub: 'Zwei Oktaven, 24 Tasten. Tasten 1–4 wechseln das Instrument.'
   }
 };
 
@@ -627,6 +656,17 @@ const harp = {
   }),
   lastString: -1, lastStrength: 0, lastPluckAt: -1e9, pluckCount: 0
 };
+const piano = {
+  board: null, whiteW: 1, unit: 120, whiteKeys: [], blackKeys: [],
+  keys: Array.from({ length: PIANO_KEYS_COUNT }, (_, i) => {
+    const midi = PIANO_START + i, semi = midi % 12, isBlack = PIANO_BLACK.has(semi);
+    const rgb = sampleStops(PIANO_STOPS, i / (PIANO_KEYS_COUNT - 1));
+    return { idx: i, midi, semi, isBlack, whiteIndex: 0, freq: 440 * Math.pow(2, (midi - 69) / 12), name: noteName(midi), color: rgbToHex(rgb.r, rgb.g, rgb.b), flash: 0, hover: false, lastStrength: 0, lastHitAt: -1e9, x: 0, y: 0, w: 0, h: 0 };
+  }),
+  lastKey: -1, lastMidi: -1, lastStrength: 0, lastHitAt: -1e9, hitCount: 0, log: []
+};
+piano.whiteKeys = piano.keys.filter((k) => !k.isBlack);
+piano.blackKeys = piano.keys.filter((k) => k.isBlack);
 
 /* ---------- Audio-Engine ---------- */
 const audio = { ctx: null, master: null, analyser: null, inputBus: null, dryGain: null, wetGain: null, convolver: null, theremin: null, noiseBuffer: null, timeBytes: null };
@@ -798,6 +838,35 @@ function playHarpSound(freq, strength, pan, when) {
   const gn = ctx.createGain(); decayEnvelope(gn.gain, t, 0.045 * (0.3 + 0.7 * s), 0.002, 0.026); n.connect(hp); hp.connect(gn); gn.connect(out);
 }
 
+/* ---------- Synthese: Luft-Klavier (additive Partialtöne mit Hammeranschlag) ---------- */
+function playPianoSound(freq, strength, pan, when) {
+  if (!audio.ctx) return;
+  const ctx = audio.ctx, s = clamp(strength, 0.08, 1), t = Math.max(ctx.currentTime + 0.001, when ?? ctx.currentTime + 0.002), out = connectPanned(ctx, pan);
+  const pitchScale = clamp(Math.pow(261.6 / freq, 0.32), 0.55, 1.15), durBase = 0.85 + 1.35 * pitchScale;
+  const base = 0.07 + 0.105 * s, bright = 0.35 + 0.65 * s;
+  const partials = [[1, 1.0, 1.0, 'triangle'], [2, 0.44, 0.62, 'sine'], [3, 0.2, 0.42, 'sine'], [4, 0.11, 0.3, 'sine'], [5, 0.06, 0.22, 'sine'], [6, 0.035, 0.16, 'sine']];
+  for (const [mul, amp, durScale, type] of partials) {
+    const osc = ctx.createOscillator(); osc.type = type; osc.frequency.value = freq * mul;
+    const g = ctx.createGain(), peak = Math.max(0.0004, base * amp * (mul === 1 ? 1.15 : bright));
+    const attack = mul === 1 ? 0.006 : 0.004, end = t + attack + Math.max(0.12, durBase * durScale);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, end);
+    osc.connect(g); g.connect(out); osc.start(t); osc.stop(end + 0.05);
+  }
+  // Leicht verstimmte zweite Grundwelle für den Schimmer eines echten Klaviers.
+  const det = ctx.createOscillator(); det.type = 'sine'; det.frequency.value = freq; det.detune.value = 4.5;
+  const dg = ctx.createGain(), dp = Math.max(0.0003, base * 0.26), dend = t + 0.008 + durBase * 0.78;
+  dg.gain.setValueAtTime(0.0001, t); dg.gain.linearRampToValueAtTime(dp, t + 0.008); dg.gain.exponentialRampToValueAtTime(0.0001, dend);
+  det.connect(dg); dg.connect(out); det.start(t); det.stop(dend + 0.05);
+  // Sanfter Sub-Anteil für den Korpus tiefer Tasten.
+  const sub = ctx.createOscillator(); sub.type = 'sine'; sub.frequency.value = freq * 0.5;
+  const sg = ctx.createGain(), sp = Math.max(0.0003, base * 0.16), send = t + 0.012 + durBase * 0.5;
+  sg.gain.setValueAtTime(0.0001, t); sg.gain.linearRampToValueAtTime(sp, t + 0.012); sg.gain.exponentialRampToValueAtTime(0.0001, send);
+  sub.connect(sg); sg.connect(out); sub.start(t); sub.stop(send + 0.05);
+  // Kurzer Hammer-Anschlag aus gefiltertem Rauschen.
+  const n = noiseSource(ctx, t, 0.05), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = clamp(1500 + freq * 2.2, 1500, 5200); bp.Q.value = 0.8;
+  const gn = ctx.createGain(); decayEnvelope(gn.gain, t, 0.06 * (0.35 + 0.65 * s), 0.002, 0.022 + 0.018 * s); n.connect(bp); bp.connect(gn); gn.connect(out);
+}
+
 /* ---------- Partikel & Ringe ---------- */
 const particles = [];
 const rings = [];
@@ -859,7 +928,7 @@ function drawParticles() {
 }
 /* ---------- Hände: gemeinsamer Zustand für Kamera und Zeiger ---------- */
 function newHand(role) {
-  return { role, active: false, source: null, landmarks: null, tip: { x: 0, y: 0 }, palm: { x: 0, y: 0 }, tipVel: { x: 0, y: 0 }, lastSeen: -1e9, missCount: 0, drumArmed: new Array(DRUM_DEFS.length).fill(true), drumQuiet: new Array(DRUM_DEFS.length).fill(0), harpPrev: null, pointerId: null, pointerType: null };
+  return { role, active: false, source: null, landmarks: null, tip: { x: 0, y: 0 }, palm: { x: 0, y: 0 }, tipVel: { x: 0, y: 0 }, lastSeen: -1e9, missCount: 0, drumArmed: new Array(DRUM_DEFS.length).fill(true), drumQuiet: new Array(DRUM_DEFS.length).fill(0), harpPrev: null, pianoArmed: true, pianoQuiet: 0, pianoKey: -1, pianoCooldownUntil: 0, pointerId: null, pointerType: null };
 }
 const hands = { left: newHand('left'), right: newHand('right') };
 function handVisible(hand, now) { return !!(hand.active && hand.landmarks && (hand.source === 'pointer' || now - hand.lastSeen < 800)); }
@@ -869,6 +938,7 @@ function deactivateHand(hand) {
   hand.active = false; hand.source = null; hand.pointerId = null; hand.pointerType = null; hand.landmarks = null;
   hand.tip = { x: 0, y: 0 }; hand.palm = { x: 0, y: 0 }; hand.tipVel = { x: 0, y: 0 }; hand.lastSeen = -1e9; hand.missCount = 0; hand.harpPrev = null;
   hand.drumArmed.fill(true); hand.drumQuiet.fill(0);
+  hand.pianoArmed = true; hand.pianoQuiet = 0; hand.pianoKey = -1; hand.pianoCooldownUntil = 0;
 }
 function resetAllHands() { deactivateHand(hands.left); deactivateHand(hands.right); }
 
@@ -930,6 +1000,7 @@ function applyCameraHand(role, pts, now) {
     hand.source = 'camera'; hand.pointerId = null; hand.pointerType = null;
     hand.landmarks = pts.map((p) => ({ x: p.x, y: p.y })); hand.tip = hand.landmarks[8]; hand.palm = computePalm(hand.landmarks);
     hand.tipVel.x = 0; hand.tipVel.y = 0; hand.active = true; hand.lastSeen = now; hand.missCount = 0; hand.harpPrev = null; hand.drumArmed.fill(true); hand.drumQuiet.fill(0);
+    hand.pianoArmed = true; hand.pianoQuiet = 0; hand.pianoKey = -1; hand.pianoCooldownUntil = 0;
     return;
   }
   const dt = clamp((now - hand.lastSeen) / 1000, 0.012, 0.09), dtScale = dt * 30;
@@ -1100,6 +1171,7 @@ function initPointerLayer() {
     if (type !== 'mouse' && !pointerInField(pos)) return;
     const t = ensurePointerTarget(e);
     if (t && type !== 'mouse') { try { pointerLayer.setPointerCapture(e.pointerId); } catch (err) {} }
+    if (t && state.instrument === 'piano') tapPianoAt(pos.x, pos.y, type === 'mouse' ? 0.72 : 0.74, t.role, type === 'mouse' ? 'Klick' : 'Tap');
     e.preventDefault();
   });
   pointerLayer.addEventListener('pointermove', (e) => {
@@ -1147,10 +1219,11 @@ function updatePointerHands(now, dt) {
       hand.source = 'pointer'; hand.pointerId = t.id; hand.pointerType = t.type; hand.landmarks = pts.map((p) => ({ x: p.x, y: p.y }));
       hand.tip = hand.landmarks[8]; hand.palm = computePalm(hand.landmarks); hand.tipVel.x = 0; hand.tipVel.y = 0;
       hand.active = true; hand.missCount = 0; hand.lastSeen = now; hand.harpPrev = null; hand.drumArmed.fill(true); hand.drumQuiet.fill(0);
+      hand.pianoArmed = true; hand.pianoQuiet = 0; hand.pianoKey = -1;
       continue;
     }
     const oldX = hand.tip.x, oldY = hand.tip.y;
-    const tau = state.instrument === 'drums' ? 0.026 : 0.042, alpha = 1 - Math.exp(-dt / tau);
+    const tau = (state.instrument === 'drums' || state.instrument === 'piano') ? 0.026 : 0.042, alpha = 1 - Math.exp(-dt / tau);
     for (let i = 0; i < pts.length; i++) { const l = hand.landmarks[i]; l.x += (pts[i].x - l.x) * alpha; l.y += (pts[i].y - l.y) * alpha; }
     const tip = hand.landmarks[8], idt = Math.max(0.004, dt);
     const rvx = clamp((tip.x - oldX) / idt, -9000, 9000), rvy = clamp((tip.y - oldY) / idt, -9000, 9000);
@@ -1241,6 +1314,76 @@ function pluckString(i, strength, x, y, now, vx) {
   ui.lastHudAt = now;
 }
 
+/* ---------- Luft-Klavier ---------- */
+function pianoPan(i) { return mapRange(i, 0, piano.keys.length - 1, -0.42, 0.42); }
+function layoutPiano(field) {
+  const x = field.left, y = field.top + 8, w = field.w, h = Math.max(64, field.h - 34), whiteW = w / 14;
+  piano.board = { x, y, w, h, bottom: y + h }; piano.whiteW = whiteW; piano.unit = clamp(h * 0.32, 80, 170);
+  let whiteCount = 0;
+  for (const k of piano.keys) {
+    k.whiteIndex = whiteCount;
+    if (!k.isBlack) { k.x = x + whiteCount * whiteW; k.w = whiteW; k.y = y; k.h = h; whiteCount++; }
+    else { k.w = whiteW * 0.6; k.h = h * 0.63; k.x = x + whiteCount * whiteW - k.w / 2; k.y = y; }
+  }
+}
+function pianoKeyAtPoint(px, py) {
+  const b = piano.board; if (!b || px < b.x || px > b.x + b.w || py < b.y || py > b.bottom) return -1;
+  for (const k of piano.blackKeys) if (px >= k.x && px <= k.x + k.w && py >= k.y && py <= k.y + k.h) return k.idx;
+  const wi = Math.min(13, Math.max(0, Math.floor((px - b.x) / piano.whiteW)));
+  const k = piano.whiteKeys.find((q) => q.whiteIndex === wi);
+  return k ? k.idx : -1;
+}
+function strikePianoKey(i, strength, x, y, now, role, how) {
+  const k = piano.keys[i]; if (!k) return;
+  const T = THEMES.piano; strength = clamp(strength, 0.1, 1);
+  k.flash = Math.max(k.flash, 0.55 + 0.45 * strength); k.lastStrength = strength; k.lastHitAt = now;
+  piano.lastKey = i; piano.lastMidi = k.midi; piano.lastStrength = strength; piano.lastHitAt = now; piano.hitCount++;
+  piano.log.push({ key: i, name: k.name, midi: k.midi, role, how, at: Math.round(now), strength: +strength.toFixed(2) });
+  if (piano.log.length > 80) piano.log.shift();
+  if (audio.ctx && state.instrument === 'piano') playPianoSound(k.freq, strength, pianoPan(i), audio.ctx.currentTime + 0.002);
+  const bx = clamp(x, k.x + 4, k.x + k.w - 4), by = clamp(y, k.y + 8, k.y + k.h - 6);
+  spawnBurst(bx, by, { count: 11 + Math.round(12 * strength), colors: [k.color, T.accent, T.soft, '#ffffff'], speedMin: 80, speedMax: 260 + 240 * strength, lifeMin: 0.35, lifeMax: 0.85, sizeMin: 1.3, sizeMax: 3.6, gravity: 330, drag: 1.8, biasY: -60 });
+  spawnRing(k.x + k.w / 2, k.y + k.h * (k.isBlack ? 0.45 : 0.68), { r: Math.min(k.w, 60) * 0.25, vr: 180 + 160 * strength, life: 0.42, color: k.color, width: 2 });
+  setHud({ label: 'LUFT-KLAVIER', state: 'TON', value: k.name, sub: `${fmtHz(k.freq)} Hz · Stärke ${Math.round(strength * 100)} %`, meter: strength });
+  ui.lastHudAt = now;
+}
+function tapPianoAt(px, py, strength, role, how) {
+  const now = performance.now();
+  layoutPiano(computeField());
+  const i = pianoKeyAtPoint(px, py); if (i < 0) return false;
+  const h = hands[role]; if (h) h.pianoCooldownUntil = Math.max(h.pianoCooldownUntil || 0, now + 170);
+  strikePianoKey(i, strength, px, py, now, role, how);
+  return true;
+}
+function updatePiano(now, dt, field) {
+  layoutPiano(field);
+  for (const k of piano.keys) { k.flash *= Math.exp(-dt * 5.6); if (k.flash < 0.002) k.flash = 0; k.hover = false; }
+  const sens = state.settings.sensitivity / 100, threshold = 2.2 - 1.45 * sens, unit = piano.unit;
+  for (const role of ['left', 'right']) {
+    const hand = hands[role];
+    if (!handVisible(hand, now)) { hand.pianoArmed = true; hand.pianoQuiet = 0; hand.pianoKey = -1; continue; }
+    const tx = hand.tip.x, ty = hand.tip.y, i = pianoKeyAtPoint(tx, ty);
+    if (i < 0) { hand.pianoArmed = true; hand.pianoQuiet = 0; hand.pianoKey = -1; continue; }
+    const k = piano.keys[i]; k.hover = true;
+    const vDown = hand.tipVel.y / unit;
+    if (hand.pianoKey !== i) { hand.pianoKey = i; hand.pianoArmed = true; hand.pianoQuiet = 0; }
+    if (!hand.pianoArmed) {
+      // Erst nach kurzer Ruhe oder klarer Aufwärtsbewegung wieder scharf schalten.
+      if (vDown < threshold * 0.24) hand.pianoQuiet += dt; else hand.pianoQuiet = 0;
+      if (hand.pianoQuiet >= 0.07 || vDown < -threshold * 0.3) { hand.pianoArmed = true; hand.pianoQuiet = 0; }
+      continue;
+    }
+    hand.pianoQuiet = 0;
+    if (now < hand.pianoCooldownUntil) continue;
+    if (vDown > threshold) {
+      const raw = clamp((vDown - threshold) / (threshold * 1.7), 0, 1), strength = clamp(0.38 + 0.62 * Math.pow(raw, 0.8), 0.38, 1);
+      hand.pianoArmed = false; hand.pianoCooldownUntil = now + 130 + 60 * (1 - strength);
+      const how = hand.source === 'pointer' ? (hand.pointerType === 'touch' ? 'Touch' : 'Maus') : 'Luft';
+      strikePianoKey(i, strength, tx, ty, now, role, how);
+    }
+  }
+}
+
 /* ---------- Drums ---------- */
 function layoutDrums(field) {
   const gap = clamp(Math.min(field.w, field.h) * 0.025, 8, 18), pw = (field.w - gap * 2) / 3, ph = (field.h - gap) / 2;
@@ -1293,11 +1436,13 @@ function updateDrums(now, dt, field) {
   }
 }
 function resetInstrumentTransients() {
-  for (const role of ['left', 'right']) { const h = hands[role]; h.tipVel.x = 0; h.tipVel.y = 0; h.harpPrev = null; h.drumArmed.fill(true); h.drumQuiet.fill(0); }
+  for (const role of ['left', 'right']) { const h = hands[role]; h.tipVel.x = 0; h.tipVel.y = 0; h.harpPrev = null; h.drumArmed.fill(true); h.drumQuiet.fill(0); h.pianoArmed = true; h.pianoQuiet = 0; h.pianoKey = -1; h.pianoCooldownUntil = 0; }
   for (const p of drums.pads) { p.flash = 0; p.hover = false; p.cooldownUntil = 0; p.lastStrength = 0; }
   for (const s of harp.strings) { s.vib = 0; s.hover = false; s.lastPluck = -1e9; }
+  for (const k of piano.keys) { k.flash = 0; k.hover = false; k.lastStrength = 0; k.lastHitAt = -1e9; }
   drums.lastHitAt = -1e9; drums.lastStrength = 0; drums.lastPad = -1;
   harp.lastStrength = 0; harp.lastPluckAt = -1e9;
+  piano.lastStrength = 0; piano.lastHitAt = -1e9; piano.lastKey = -1; piano.lastMidi = -1;
   theremin.displayMidi = null; theremin.lastSparkAt = -1e9; theremin.rightOn = false; theremin.midi = null; theremin.freq = null; theremin.vol = 0;
   particles.length = 0; rings.length = 0; ui.lastHudAt = 0;
 }
@@ -1478,6 +1623,54 @@ function drawHarp(now, field) {
   FX.restore();
 }
 
+/* ---------- Luft-Klavier zeichnen ---------- */
+function drawPiano(now, field) {
+  drawFieldCorners(field);
+  const b = piano.board; if (!b) return;
+  const T = THEMES.piano, gap = clamp(piano.whiteW * 0.05, 1.2, 3), labelSize = clamp(piano.whiteW * 0.17, 8.5, 12);
+  FX.save(); FX.fillStyle = 'rgba(7,9,17,.7)'; FX.strokeStyle = rgba(T.accent, .26); FX.lineWidth = 1.2;
+  FX.shadowColor = 'rgba(0,0,0,.45)'; FX.shadowBlur = 22; rr(b.x - 5, b.y - 5, b.w + 10, b.h + 10, 18); FX.fill(); FX.shadowBlur = 0; rr(b.x - 4.5, b.y - 4.5, b.w + 9, b.h + 9, 18); FX.stroke(); FX.restore();
+  // Weiße Tasten
+  for (const k of piano.whiteKeys) {
+    const x = k.x + gap / 2, w = Math.max(4, k.w - gap), y = k.y, h = k.h, fl = clamp(k.flash, 0, 1), hov = k.hover;
+    FX.save();
+    if (fl > 0.02 || hov) { FX.shadowColor = rgba(k.color, 0.55 + fl * 0.35); FX.shadowBlur = (hov ? 12 : 0) + fl * 28; }
+    const g = FX.createLinearGradient(0, y, 0, y + h);
+    if (fl > 0.015) { g.addColorStop(0, rgba(k.color, 0.36 + fl * 0.42)); g.addColorStop(0.5, `rgba(14,18,30,${0.7 - fl * 0.22})`); g.addColorStop(1, rgba(k.color, 0.1 + fl * 0.24)); }
+    else if (hov) { g.addColorStop(0, 'rgba(238,244,252,.24)'); g.addColorStop(1, 'rgba(176,192,214,.1)'); }
+    else { g.addColorStop(0, 'rgba(232,238,250,.16)'); g.addColorStop(0.55, 'rgba(188,196,222,.085)'); g.addColorStop(1, 'rgba(140,148,184,.05)'); }
+    FX.fillStyle = g; rr(x, y, w, h, 7); FX.fill();
+    FX.shadowBlur = 0; FX.strokeStyle = fl > 0.015 ? rgba(k.color, 0.55 + fl * 0.4) : hov ? rgba(T.accent, 0.8) : 'rgba(255,255,255,.2)'; FX.lineWidth = fl > 0.015 ? 1.4 + fl * 1.6 : hov ? 1.6 : 1;
+    rr(x + 0.5, y + 0.5, w - 1, h - 1, 7); FX.stroke();
+    if (fl > 0.015) { FX.fillStyle = rgba(k.color, 0.55 + fl * 0.45); rr(x + 4, y + 1.5, w - 8, 3 + fl * 2.4, 3); FX.fill(); }
+    FX.font = `500 ${labelSize}px "JetBrains Mono", ui-monospace, monospace`; FX.textAlign = 'center'; FX.textBaseline = 'bottom';
+    FX.fillStyle = fl > 0.015 ? 'rgba(255,255,255,.96)' : hov ? rgba(T.soft, .95) : k.semi === 0 ? rgba(T.accent, .9) : 'rgba(255,255,255,.55)';
+    FX.fillText(k.name, x + w / 2, y + h - 11); FX.restore();
+  }
+  // Schwarze Tasten
+  for (const k of piano.blackKeys) {
+    const bx = k.x + 1, bw = Math.max(6, k.w - 2), by = k.y, bh = k.h, fl = clamp(k.flash, 0, 1), hov = k.hover;
+    FX.save();
+    if (fl > 0.02 || hov) { FX.shadowColor = rgba(k.color, 0.7); FX.shadowBlur = (hov ? 10 : 0) + fl * 26; }
+    const g = FX.createLinearGradient(0, by, 0, by + bh);
+    if (fl > 0.015) { g.addColorStop(0, rgba(k.color, 0.72 + fl * 0.24)); g.addColorStop(0.55, rgba(k.color, 0.38 + fl * 0.3)); g.addColorStop(1, rgba(k.color, 0.2 + fl * 0.22)); }
+    else { g.addColorStop(0, hov ? 'rgba(52,56,80,.98)' : 'rgba(27,27,44,.98)'); g.addColorStop(1, hov ? 'rgba(24,26,44,.98)' : 'rgba(10,10,20,.98)'); }
+    FX.fillStyle = g; rr(bx, by, bw, bh, 5); FX.fill();
+    FX.shadowBlur = 0; FX.strokeStyle = fl > 0.015 ? rgba(k.color, 0.72 + fl * 0.28) : hov ? rgba(T.accent, .9) : rgba(k.color, .38); FX.lineWidth = fl > 0.015 ? 1.3 + fl * 1.3 : hov ? 1.5 : 1;
+    rr(bx + 0.5, by + 0.5, bw - 1, bh - 1, 5); FX.stroke();
+    FX.fillStyle = `rgba(255,255,255,${fl > 0.015 ? 0.22 : 0.09})`; rr(bx + 2, by + 2, Math.max(1, bw - 4), 2.4, 2); FX.fill();
+    if (bw >= 8 && bh > 70) {
+      FX.save(); FX.translate(bx + bw / 2, by + bh - 10); FX.rotate(-Math.PI / 2);
+      FX.font = '500 8.5px "JetBrains Mono", ui-monospace, monospace'; FX.textAlign = 'left'; FX.textBaseline = 'middle';
+      FX.fillStyle = fl > 0.015 ? 'rgba(255,255,255,.96)' : hov ? rgba(T.soft, .95) : 'rgba(255,255,255,.44)';
+      FX.fillText(k.name, 0, 0.5); FX.restore();
+    }
+    FX.restore();
+  }
+  const eg = FX.createLinearGradient(b.x, 0, b.x + b.w, 0); eg.addColorStop(0, rgba(T.accent, 0)); eg.addColorStop(0.5, rgba(T.accent, 0.55)); eg.addColorStop(1, rgba(T.accent2, 0));
+  FX.fillStyle = eg; FX.fillRect(b.x + 10, b.y - 5, b.w - 20, 1.4);
+}
+
 /* ---------- Hände: leuchtende Punkte & Verbindungen ---------- */
 function drawHands(now) {
   for (const role of ['left', 'right']) {
@@ -1565,7 +1758,8 @@ function updateHudForInstrument() {
   ui.lastHudAt = 0;
   if (state.instrument === 'theremin') setHud({ label: 'THEREMIN', state: 'BEREIT', value: '—', sub: state.mode === 'pointer' ? 'Zeiger bewegen für Tonhöhe' : 'Rechte Hand zeigen', meter: 0 });
   else if (state.instrument === 'drums') setHud({ label: 'DRUMS', state: 'BEREIT', value: '6 Pads', sub: 'Schnell nach unten ziehen', meter: 0 });
-  else setHud({ label: 'LUFT-HARFE', state: '13 SAITEN', value: '—', sub: state.mode === 'pointer' ? 'Quer durch die Saiten ziehen' : 'Hand durch die Saiten streichen', meter: 0 });
+  else if (state.instrument === 'harp') setHud({ label: 'LUFT-HARFE', state: '13 SAITEN', value: '—', sub: state.mode === 'pointer' ? 'Quer durch die Saiten ziehen' : 'Hand durch die Saiten streichen', meter: 0 });
+  else setHud({ label: 'LUFT-KLAVIER', state: 'BEREIT', value: '24 Tasten', sub: state.mode === 'pointer' ? 'Taste anklicken oder nach unten ziehen' : 'Zeigefinger senken zum Anschlag', meter: 0 });
 }
 function updateHudLive(now) {
   if (state.instrument === 'theremin') {
@@ -1576,9 +1770,13 @@ function updateHudLive(now) {
     if (now - ui.lastHudAt < 70) return; ui.lastHudAt = now;
     const meter = drums.lastHitAt > 0 ? drums.lastStrength * Math.exp(-(now - drums.lastHitAt) / 450) : 0;
     setHud({ meter: meter < 0.008 ? 0 : meter });
-  } else {
+  } else if (state.instrument === 'harp') {
     if (now - ui.lastHudAt < 70) return; ui.lastHudAt = now;
     const meter = harp.lastPluckAt > 0 ? harp.lastStrength * Math.exp(-(now - harp.lastPluckAt) / 520) : 0;
+    setHud({ meter: meter < 0.008 ? 0 : meter });
+  } else {
+    if (now - ui.lastHudAt < 70) return; ui.lastHudAt = now;
+    const meter = piano.lastHitAt > 0 ? piano.lastStrength * Math.exp(-(now - piano.lastHitAt) / 520) : 0;
     setHud({ meter: meter < 0.008 ? 0 : meter });
   }
 }
@@ -1734,7 +1932,8 @@ function frame(now) {
   if (state.mode !== 'idle') {
     if (state.instrument === 'theremin') updateTheremin(now, dt, field);
     else if (state.instrument === 'drums') updateDrums(now, dt, field);
-    else updateHarp(now, dt, field);
+    else if (state.instrument === 'harp') updateHarp(now, dt, field);
+    else updatePiano(now, dt, field);
     updateHudLive(now);
   }
   updateParticles(dt); updateDust(dt, now);
@@ -1743,7 +1942,8 @@ function frame(now) {
   if (state.mode !== 'idle') {
     if (state.instrument === 'theremin') drawTheremin(now, field);
     else if (state.instrument === 'drums') drawDrums(now, field);
-    else drawHarp(now, field);
+    else if (state.instrument === 'harp') drawHarp(now, field);
+    else drawPiano(now, field);
     drawHands(now); drawParticles();
   }
   drawWave(now);
@@ -1764,7 +1964,7 @@ window.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;
   if (t && (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type !== 'range'))) return;
-  if (e.key === '1' || e.key === '2' || e.key === '3') { if (state.starting || e.repeat) return; selectInstrument(KEY_TO_INST[e.key]); }
+  if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') { if (state.starting || e.repeat) return; selectInstrument(KEY_TO_INST[e.key]); }
   else if ((e.key === 'p' || e.key === 'P') && !e.repeat) togglePenta();
   else if ((e.key === 'f' || e.key === 'F') && !e.repeat && state.mode !== 'idle' && !state.starting) setPerfEnabled(!state.perf);
 });
@@ -1809,6 +2009,7 @@ if (state.debug) {
         theremin: { rightOn: theremin.rightOn, midi: theremin.midi, freq: theremin.freq, vol: theremin.vol, displayMidi: theremin.displayMidi },
         drums: { hits: drums.hitCount, lastPad: drums.lastPad, lastStrength: drums.lastStrength, log: drums.log.slice(-30), pads: drums.pads.map((p) => ({ id: p.id, hover: p.hover, flash: p.flash, cooldownUntil: p.cooldownUntil, lastStrength: p.lastStrength, rect: { x: p.rect.x, y: p.rect.y, w: p.rect.w, h: p.rect.h, cx: p.rect.cx, cy: p.rect.cy } })) },
         harp: { plucks: harp.pluckCount, lastString: harp.lastString, lastStrength: harp.lastStrength, strings: harp.strings.map((s) => ({ name: s.name, vib: s.vib, hover: s.hover, x: s.x, lastPluck: s.lastPluck })) },
+        piano: { hits: piano.hitCount, lastKey: piano.lastKey, lastMidi: piano.lastMidi, lastStrength: piano.lastStrength, lastHitAt: piano.lastHitAt, board: piano.board ? { ...piano.board } : null, log: piano.log.slice(-30), keys: piano.keys.map((k) => ({ idx: k.idx, name: k.name, midi: k.midi, isBlack: k.isBlack, hover: k.hover, flash: k.flash, color: k.color, x: k.x, y: k.y, w: k.w, h: k.h })) },
         particles: particles.length, rings: rings.length, field: { ...activeField },
         pointer: { targets: Array.from(pointerState.targets.values()).map((t) => ({ ...t })), volume: pointerState.volume },
         guide: { kicker: guideKicker.textContent, text: guideText.textContent, sub: guideSub.textContent },
