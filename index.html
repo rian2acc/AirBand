@@ -250,6 +250,34 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .settings-foot { padding: 8px 14px calc(9px + env(safe-area-inset-bottom, 0px)); }
 }
 
+/* ---------- Tutorial ---------- */
+.tutorial-backdrop { position: fixed; inset: 0; z-index: 32; background: rgba(3,3,9,.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.tutorial-panel { position: fixed; top: 50%; left: 50%; z-index: 33; transform: translate(-50%, -50%); width: min(720px, calc(100vw - 24px)); max-height: min(88vh, 760px); display: flex; flex-direction: column; border-radius: 22px; background: linear-gradient(180deg, rgba(20,18,36,.975), rgba(10,9,20,.975)); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 30px 90px rgba(0,0,0,.6), 0 0 0 1px rgba(var(--accent-rgb), .14), inset 0 1px 0 rgba(255,255,255,.07); overflow: hidden; animation: settingsIn .28s cubic-bezier(.2,.7,.2,1) both; }
+.tutorial-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 18px 13px 20px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.tutorial-kicker { margin: 0 0 5px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .56rem; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+#tutorialTitle { margin: 0; font-family: "Unbounded", "Space Grotesk", sans-serif; font-weight: 700; font-size: clamp(1.15rem, 2.2vw, 1.4rem); letter-spacing: -.03em; line-height: 1.1; color: #fff; }
+.tutorial-close { appearance: none; width: 34px; height: 34px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: #ddd7ef; cursor: pointer; transition: background .2s ease, color .2s ease, transform .15s ease; }
+.tutorial-close:hover { background: rgba(255,255,255,.12); color: #fff; }
+.tutorial-close:active { transform: scale(.94); }
+.tutorial-close svg { width: 15px; height: 15px; }
+.tutorial-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 14px; }
+.tutorial-visual { display: grid; place-items: center; min-height: 120px; padding: 16px; border-radius: 16px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.08); color: var(--accent); }
+.tutorial-visual svg { width: 120px; height: 120px; max-width: 100%; }
+.tutorial-text { font-size: .86rem; line-height: 1.6; color: #e6e1f6; }
+.tutorial-text strong { color: #fff; }
+.tutorial-hint { font-size: .74rem; line-height: 1.5; color: #9892b0; font-family: "JetBrains Mono", ui-monospace, monospace; }
+.tutorial-dots { display: flex; gap: 6px; justify-content: center; padding: 4px 0; }
+.tutorial-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.18); transition: background .2s ease, transform .2s ease; }
+.tutorial-dot.is-active { background: var(--accent); transform: scale(1.25); box-shadow: 0 0 10px rgba(var(--accent-rgb), .7); }
+.tutorial-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(255,255,255,.08); background: rgba(8,7,16,.72); }
+.tutorial-foot .mini-btn { padding: 9px 16px; font-size: .76rem; }
+.tutorial-progress { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+@media (max-width: 600px) {
+  .tutorial-panel { max-height: calc(100dvh - 20px); width: calc(100vw - 16px); border-radius: 20px; }
+  .tutorial-body { padding: 13px 14px 15px; gap: 11px; }
+  .tutorial-visual svg { width: 96px; height: 96px; }
+}
+
 /* ---------- Responsiv ---------- */
 @media (max-width: 1020px) {
   .intro { background: radial-gradient(70% 55% at 85% 8%, rgba(255,79,163,.15), transparent 62%), radial-gradient(60% 50% at 20% 92%, rgba(72,230,255,.08), transparent 60%), linear-gradient(180deg, rgba(6,6,13,.95) 0%, rgba(7,6,15,.92) 55%, rgba(7,6,15,.89) 100%); }
@@ -435,6 +463,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
       </button>
     </nav>
     <div class="top-meta">
+      <button id="tutorialBtn" class="perf-toggle" type="button" aria-label="Tutorial öffnen" title="Tutorial (Taste H)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.2 1.8c0 1.7-2 2.2-2 3.7"/><circle cx="12" cy="17.5" r=".6" fill="currentColor" stroke="none"/></svg>
+        <span>Tutorial</span>
+      </button>
       <button id="settingsBtn" class="perf-toggle settings-toggle" type="button" aria-haspopup="dialog" aria-controls="settingsPanel" aria-expanded="false" aria-label="Einstellungen öffnen" title="Einstellungen (Taste E)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
         <span>Setup</span>
@@ -589,6 +621,32 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
     </footer>
   </section>
 
+  <div id="tutorialBackdrop" class="tutorial-backdrop" hidden></div>
+  <section id="tutorialPanel" class="tutorial-panel" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle" tabindex="-1" hidden>
+    <header class="tutorial-head">
+      <div>
+        <p class="tutorial-kicker">AIR BAND · TUTORIAL</p>
+        <h2 id="tutorialTitle">Willkommen</h2>
+      </div>
+      <button id="tutorialClose" class="tutorial-close" type="button" aria-label="Tutorial schließen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="tutorial-body">
+      <div id="tutorialVisual" class="tutorial-visual" aria-hidden="true"></div>
+      <p id="tutorialText" class="tutorial-text"></p>
+      <p id="tutorialHint" class="tutorial-hint"></p>
+      <div id="tutorialDots" class="tutorial-dots" aria-hidden="true"></div>
+    </div>
+    <footer class="tutorial-foot">
+      <span id="tutorialProgress" class="tutorial-progress">1 / 1</span>
+      <div style="display:flex; gap:8px;">
+        <button id="tutorialPrev" class="mini-btn" type="button">Zurück</button>
+        <button id="tutorialNext" class="mini-btn solid" type="button">Weiter</button>
+      </div>
+    </footer>
+  </section>
+
   <div id="toast" class="toast" role="status" hidden>
     <span class="toast-dot" aria-hidden="true"></span><p id="toastText"></p><button id="toastClose" type="button">OK</button>
   </div>
@@ -605,6 +663,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
           <div id="startActions" class="start-actions">
             <button id="startBtn" class="cta" type="button"><span id="startBtnLabel">Konsole starten</span><span class="cta-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
             <button id="noCamBtn" class="text-link" type="button">Ohne Kamera spielen <span aria-hidden="true">→</span></button>
+            <button id="introTutorialBtn" class="text-link" type="button">Tutorial <span aria-hidden="true">→</span></button>
             <button id="introSettingsBtn" class="text-link" type="button">Einstellungen <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
           </div>
           <div id="loadBox" class="load-box" hidden aria-live="polite">
@@ -896,6 +955,19 @@ const settingsPanel = $('settingsPanel');
 const settingsClose = $('settingsClose');
 const settingsDone = $('settingsDone');
 const settingsReset = $('settingsReset');
+const tutorialBtn = $('tutorialBtn');
+const introTutorialBtn = $('introTutorialBtn');
+const tutorialBackdrop = $('tutorialBackdrop');
+const tutorialPanel = $('tutorialPanel');
+const tutorialClose = $('tutorialClose');
+const tutorialPrev = $('tutorialPrev');
+const tutorialNext = $('tutorialNext');
+const tutorialTitle = $('tutorialTitle');
+const tutorialText = $('tutorialText');
+const tutorialHint = $('tutorialHint');
+const tutorialVisual = $('tutorialVisual');
+const tutorialDots = $('tutorialDots');
+const tutorialProgress = $('tutorialProgress');
 const setVolume = $('setVolume'), setVolumeOut = $('setVolumeOut');
 const setReverb = $('setReverb'), setReverbOut = $('setReverbOut');
 const setTone = $('setTone'), setToneOut = $('setToneOut');
@@ -2695,6 +2767,56 @@ function closeSettings() {
   if (back && document.contains(back) && !back.closest('[inert]') && typeof back.focus === 'function') { try { back.focus({ preventScroll: true }); } catch (err) {} }
   announce('Einstellungen geschlossen.');
 }
+/* ---------- Tutorial ---------- */
+const TUTORIAL_STEPS = [
+  { title: 'Willkommen', text: 'Du spielst sieben Instrumente ohne Berührung: Theremin, Drums, Luft-Harfe, Luft-Klavier, Akkord-Pad, Beat-Loop und Pinch-Synth. Mit Kamera erkennt AIR BAND deine Hände. Ohne Kamera nutzt du Maus und Touch. Alles bleibt lokal im Browser.', hint: 'Kamera-Modus braucht gute Beleuchtung und freie Sicht auf die Hände. Maus und Touch funktionieren immer.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="24" width="84" height="62" rx="10"/><circle cx="60" cy="55" r="16"/><path d="M60 39v-8M60 79v-8M44 55h-8M84 55h-8"/><path d="M34 98c4-6 10-9 16-9h20c6 0 12 3 16 9"/></svg>' },
+  { title: 'Grundbewegung', text: 'Der Zeigefinger ist deine Hauptsteuerung. Halte ihn über ein Element und ziehe ihn schnell nach unten – das ist der Anschlag. Langsame Bewegungen lösen nichts aus. Halte die Hand ruhig und sichtbar.', hint: 'Schnelles Nach-unten-Ziehen = Anschlag. Langsam = keine Auslösung. Das gilt für Drums, Klavier, Akkorde und Harfe.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M60 22v76" stroke-dasharray="4 6" opacity=".4"/><path d="M44 28l16 16 16-16"/><circle cx="60" cy="78" r="10"/><path d="M60 68v-20"/><path d="M52 96l8 8 8-8"/></svg>' },
+  { title: 'Theremin', text: 'Rechte Hand: links/rechts wählt die Tonhöhe. Linke Hand: oben/unten regelt die Lautstärke. Ohne linke Hand ist die Lautstärke mittel. Pentatonik rastet auf C-Moll ein (Taste P).', hint: 'Taste 1 wählt das Theremin. Maus: links/rechts Tonhöhe, Mausrad Lautstärke.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 60h80" stroke-dasharray="3 5" opacity=".4"/><path d="M60 20v80" stroke-dasharray="3 5" opacity=".4"/><circle cx="32" cy="60" r="9" fill="currentColor" opacity=".15"/><circle cx="88" cy="60" r="9"/><path d="M60 30l-6 6M60 30l6 6"/><path d="M60 90l-6-6M60 90l6-6"/><text x="60" y="112" text-anchor="middle" font-size="10" stroke="none" fill="currentColor" opacity=".6">Tonhöhe · Lautstärke</text></svg>' },
+  { title: 'Drums', text: 'Sechs Pads: Kick, Snare, Hi-Hat, Clap, Tom und Crash. Zeigefinger über ein Pad halten und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Anschlagstärke.', hint: 'Taste 2. Beide Hände können gleichzeitig trommeln.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="30" width="28" height="24" rx="6"/><rect x="46" y="30" width="28" height="24" rx="6"/><rect x="78" y="30" width="28" height="24" rx="6"/><rect x="14" y="66" width="28" height="24" rx="6"/><rect x="46" y="66" width="28" height="24" rx="6"/><rect x="78" y="66" width="28" height="24" rx="6"/><circle cx="28" cy="42" r="3" fill="currentColor"/><circle cx="92" cy="78" r="3" fill="currentColor"/></svg>' },
+  { title: 'Luft-Harfe', text: 'Dreizehn Saiten in C-Dur-Pentatonik. Mit dem Zeigefinger quer durch die Saiten streichen. Schnelle Bewegungen spielen lauter.', hint: 'Taste 3. Beide Hände können gleichzeitig über die Saiten fahren.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 104C18 30 52 12 102 12v92H18z"/><path d="M34 104V46M54 104V34M74 104V26M94 104V18"/><path d="M26 70c12-8 26-8 40 0"/></svg>' },
+  { title: 'Luft-Klavier', text: 'Zwei Oktaven, vierundzwanzig Tasten. Zeigefinger über eine Taste halten und kurz nach unten tippen. Die Geschwindigkeit bestimmt die Lautstärke.', hint: 'Taste 4. Beide Hände können gleichzeitig spielen.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="34" width="100" height="56" rx="6"/><path d="M30 34v56M50 34v56M70 34v56M90 34v56"/><path d="M22 34v30M42 34v30M62 34v30M82 34v30" stroke-width="4"/><circle cx="35" cy="76" r="3" fill="currentColor"/></svg>' },
+  { title: 'Akkord-Pad', text: 'Sechs Flächen: G, Dm, E, Am, F und C. Zeigefinger über eine Fläche halten und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Lautstärke.', hint: 'Taste 5. Beide Hände können gleichzeitig Akkorde spielen.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="20" width="30" height="34" rx="6"/><rect x="45" y="20" width="30" height="34" rx="6"/><rect x="80" y="20" width="30" height="34" rx="6"/><rect x="10" y="66" width="30" height="34" rx="6"/><rect x="45" y="66" width="30" height="34" rx="6"/><rect x="80" y="66" width="30" height="34" rx="6"/></svg>' },
+  { title: 'Beat-Loop', text: 'Vier Spuren (Kick, Snare, Hi-Hat, Bass) mit je acht Schritten bei 112 BPM. Zellen antippen, um Schritte ein- oder auszuschalten. Play und Pause über die Schaltfläche oder Leertaste.', hint: 'Taste 6. Der Lauf startet automatisch. Leertaste = Play/Pause.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="26" width="12" height="12" rx="3"/><rect x="30" y="26" width="12" height="12" rx="3" fill="currentColor"/><rect x="48" y="26" width="12" height="12" rx="3"/><rect x="66" y="26" width="12" height="12" rx="3"/><rect x="12" y="46" width="12" height="12" rx="3"/><rect x="30" y="46" width="12" height="12" rx="3"/><rect x="48" y="46" width="12" height="12" rx="3" fill="currentColor"/><rect x="66" y="46" width="12" height="12" rx="3"/><rect x="12" y="66" width="12" height="12" rx="3"/><rect x="30" y="66" width="12" height="12" rx="3"/><rect x="48" y="66" width="12" height="12" rx="3"/><rect x="66" y="66" width="12" height="12" rx="3" fill="currentColor"/><rect x="12" y="86" width="12" height="12" rx="3" fill="currentColor"/><rect x="30" y="86" width="12" height="12" rx="3"/><rect x="48" y="86" width="12" height="12" rx="3"/><rect x="66" y="86" width="12" height="12" rx="3"/><polygon points="92,44 112,54 92,64" fill="currentColor" stroke="none"/></svg>' },
+  { title: 'Pinch-Synth', text: 'Daumen und Zeigefinger zusammendrücken für einen Ton. Links/rechts wählt die Tonhöhe (elf Stufen in C-Moll-Pentatonik, C3–C5), oben/unten den Filter. Zwei Hände = zwei Stimmen.', hint: 'Taste 7. Kamera: an bei Abstand unter 0,42, aus bei über 0,62. Maus: gedrückt halten.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="46" cy="52" r="16"/><circle cx="74" cy="52" r="16"/><path d="M46 68c0 10 6 16 14 16s14-6 14-16"/><path d="M20 95c8 0 8-14 16-14s8 14 16 14 8-14 16-14 8 14 16 14 8-14 16-14 8 14 16 14"/></svg>' },
+  { title: 'Steuerung', text: 'Tasten 1–7 wechseln das Instrument. E öffnet die Einstellungen, P schaltet die Pentatonik, F das Performance-HUD. Leertaste startet oder stoppt den Beat-Loop. Setup-Button oben rechts.', hint: 'Topbar-Tabs und Intro-Liste wählen ebenfalls das Instrument. Klick auf ein Instrument startet direkt.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="34" width="24" height="24" rx="6"/><rect x="48" y="34" width="24" height="24" rx="6"/><rect x="82" y="34" width="24" height="24" rx="6"/><text x="26" y="50" text-anchor="middle" font-size="12" stroke="none" fill="currentColor">1</text><text x="60" y="50" text-anchor="middle" font-size="12" stroke="none" fill="currentColor">2</text><text x="94" y="50" text-anchor="middle" font-size="12" stroke="none" fill="currentColor">7</text><rect x="30" y="74" width="60" height="16" rx="6"/><text x="60" y="86" text-anchor="middle" font-size="9" stroke="none" fill="currentColor">Leertaste</text></svg>' }
+];
+let tutorialStep = 0;
+let tutorialOpenState = false;
+function renderTutorial() {
+  const step = TUTORIAL_STEPS[tutorialStep];
+  tutorialTitle.textContent = step.title;
+  tutorialText.textContent = step.text;
+  tutorialHint.textContent = step.hint;
+  tutorialVisual.innerHTML = step.svg;
+  tutorialProgress.textContent = `${tutorialStep + 1} / ${TUTORIAL_STEPS.length}`;
+  tutorialPrev.disabled = tutorialStep === 0;
+  tutorialNext.textContent = tutorialStep === TUTORIAL_STEPS.length - 1 ? 'Fertig' : 'Weiter';
+  tutorialDots.innerHTML = '';
+  for (let i = 0; i < TUTORIAL_STEPS.length; i++) {
+    const d = document.createElement('span'); d.className = 'tutorial-dot' + (i === tutorialStep ? ' is-active' : ''); tutorialDots.appendChild(d);
+  }
+}
+function openTutorial(startAt = 0) {
+  if (!tutorialPanel.hidden) return;
+  tutorialStep = clamp(startAt, 0, TUTORIAL_STEPS.length - 1);
+  renderTutorial();
+  tutorialBackdrop.hidden = false; tutorialPanel.hidden = false;
+  tutorialOpenState = true;
+  requestAnimationFrame(() => { try { tutorialClose.focus({ preventScroll: true }); } catch (err) {} });
+  announce('Tutorial geöffnet.');
+}
+function closeTutorial() {
+  if (tutorialPanel.hidden) return;
+  tutorialPanel.hidden = true; tutorialBackdrop.hidden = true;
+  tutorialOpenState = false;
+  announce('Tutorial geschlossen.');
+}
+function nextTutorialStep() {
+  if (tutorialStep < TUTORIAL_STEPS.length - 1) { tutorialStep++; renderTutorial(); }
+  else closeTutorial();
+}
+function prevTutorialStep() { if (tutorialStep > 0) { tutorialStep--; renderTutorial(); } }
+
 function trapSettingsFocus(e) {
   const items = Array.from(settingsPanel.querySelectorAll('button, input, select, [href], [tabindex]:not([tabindex="-1"])')).filter((el) => !el.disabled && !el.hidden && el.offsetParent !== null);
   if (!items.length) return;
@@ -2838,6 +2960,12 @@ toastClose.addEventListener('click', hideToast);
 perfToggle.addEventListener('click', () => setPerfEnabled(!state.perf));
 
 window.addEventListener('keydown', (e) => {
+  if (!tutorialPanel.hidden) {
+    if (e.key === 'Escape') { e.preventDefault(); closeTutorial(); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); nextTutorialStep(); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevTutorialStep(); return; }
+    return;
+  }
   if (!settingsPanel.hidden) {
     if (e.key === 'Escape') { e.preventDefault(); closeSettings(); return; }
     if (e.key === 'Tab') { trapSettingsFocus(e); return; }
@@ -2851,6 +2979,7 @@ window.addEventListener('keydown', (e) => {
   else if ((e.key === 'p' || e.key === 'P') && !e.repeat) togglePenta();
   else if ((e.key === 'f' || e.key === 'F') && !e.repeat && state.mode !== 'idle' && !state.starting) setPerfEnabled(!state.perf);
   else if ((e.key === 'e' || e.key === 'E') && !e.repeat && !state.starting) { e.preventDefault(); openSettings(); }
+  else if ((e.key === 'h' || e.key === 'H') && !e.repeat && !state.starting) { e.preventDefault(); openTutorial(0); }
 });
 function bindSlider(input, output, format, onInput) {
   input.addEventListener('input', () => { const v = Number(input.value); paintRange(input, output, v, format(v)); onInput(v); });
@@ -2881,6 +3010,12 @@ settingsClose.addEventListener('click', closeSettings);
 settingsDone.addEventListener('click', closeSettings);
 settingsBackdrop.addEventListener('click', closeSettings);
 settingsReset.addEventListener('click', resetSettings);
+tutorialBtn.addEventListener('click', () => openTutorial(0));
+introTutorialBtn.addEventListener('click', () => openTutorial(0));
+tutorialClose.addEventListener('click', closeTutorial);
+tutorialBackdrop.addEventListener('click', closeTutorial);
+tutorialPrev.addEventListener('click', prevTutorialStep);
+tutorialNext.addEventListener('click', nextTutorialStep);
 syncSettingsUI();
 
 document.addEventListener('visibilitychange', () => {
