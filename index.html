@@ -992,7 +992,7 @@ const state = {
   instrument: 'theremin', instrumentReady: false, starting: false, mode: 'idle', penta: initialSettings.penta,
   settings: initialSettings,
   cameraStream: null, handLandmarker: null, trackerLoadPromise: null, startAttempt: 0,
-  lastDetectAt: -1e9, lastVideoTime: -1, lastFrame: 0,
+  lastDetectAt: -1e9, lastVideoTime: -1, lastFrame: 0, trackingPaused: false,
   debug: queryParams.has('debug'), perf: queryParams.has('perf') || queryParams.has('debug')
 };
 const motionReduced = () => systemReduceMotion || state.settings.reduceMotion;
@@ -1379,23 +1379,44 @@ function drawParticles() {
   c.restore();
 }
 /* ---------- Hände: gemeinsamer Zustand für Kamera und Zeiger ---------- */
+const TRACK = {
+  // Median über 5 Rohbilder entfernt Ausreißer-Serien bis 2 Bilder; bei klar gerichteter Bewegung (rampThr) folgen die Rohwerte direkt.
+  // One-Euro-Filter (Grenzfrequenz in Hz; beta auf min(view.w, view.h) normiert): ruhig bei Stillstand, schnell bei Bewegung.
+  // velAlphaMin/Max regeln die Glättung der Tippgeschwindigkeit, ab velDead*S schnell (Totzone).
+  minCutoff: 1.2, beta: 18, dCutoff: 2, rampThr: 0.013, velAlphaMin: 0.22, velAlphaMax: 0.9, velDead: 0.42, velSpan: 0.4,
+  graceMs: 240, confirmFrames: 2, labelMinScore: 0.8, fixMs: 320, inferMaxW: 640
+};
+const tracking = { frames: 0, detected: 0, matched: 0, missed: 0, rejected: 0, pending: 0, swaps: 0, promotes: 0, roleFixSince: 0 };
 function newHand(role) {
-  return { role, active: false, source: null, landmarks: null, tip: { x: 0, y: 0 }, palm: { x: 0, y: 0 }, tipVel: { x: 0, y: 0 }, lastSeen: -1e9, missCount: 0, drumArmed: new Array(DRUM_DEFS.length).fill(true), drumQuiet: new Array(DRUM_DEFS.length).fill(0), harpPrev: null, pianoArmed: true, pianoQuiet: 0, pianoKey: -1, pianoCooldownUntil: 0, chordArmed: new Array(CHORD_DEFS.length).fill(true), chordQuiet: new Array(CHORD_DEFS.length).fill(0), tapKey: '', tapArmed: true, tapQuiet: 0, tapCooldownUntil: 0, synthOn: false, pinchRatio: 1, down: false, pointerId: null, pointerType: null };
+  return {
+    role, active: false, source: null, landmarks: null, tip: { x: 0, y: 0 }, palm: { x: 0, y: 0 }, tipVel: { x: 0, y: 0 }, palmVel: { x: 0, y: 0 },
+    lastSeen: -1e9, missCount: 0, size: 0, label: '', labelScore: 0, labelStable: '', labelLeft: 0.5, pinchSm: 1,
+    filter: Array.from({ length: 21 }, () => ({ px: 0, py: 0, rx: [0, 0, 0, 0, 0], ry: [0, 0, 0, 0, 0], ri: 0, r1x: 0, r2x: 0, r3x: 0, r1y: 0, r2y: 0, r3y: 0, dx: 0, dy: 0, init: false })),
+    pendingCount: 0, pendingAt: -1e9, pendingPalm: null,
+    drumArmed: new Array(DRUM_DEFS.length).fill(true), drumQuiet: new Array(DRUM_DEFS.length).fill(0), harpPrev: null, pianoArmed: true, pianoQuiet: 0, pianoKey: -1, pianoCooldownUntil: 0, chordArmed: new Array(CHORD_DEFS.length).fill(true), chordQuiet: new Array(CHORD_DEFS.length).fill(0), tapKey: '', tapArmed: true, tapQuiet: 0, tapCooldownUntil: 0, synthOn: false, pinchRatio: 1, down: false, pointerId: null, pointerType: null
+  };
 }
 const hands = { left: newHand('left'), right: newHand('right') };
 function handVisible(hand, now) { return !!(hand.active && hand.landmarks && (hand.source === 'pointer' || now - hand.lastSeen < 800)); }
 function computePalm(lm) { const ids = [0, 5, 9, 13, 17]; let x = 0, y = 0; for (const i of ids) { x += lm[i].x; y += lm[i].y; } return { x: x / ids.length, y: y / ids.length }; }
-function averageConvertedPoints(pts, ids) { let x = 0, y = 0; for (const i of ids) { x += pts[i].x; y += pts[i].y; } return { x: x / ids.length, y: y / ids.length }; }
-function deactivateHand(hand) {
-  hand.active = false; hand.source = null; hand.pointerId = null; hand.pointerType = null; hand.landmarks = null;
-  hand.tip = { x: 0, y: 0 }; hand.palm = { x: 0, y: 0 }; hand.tipVel = { x: 0, y: 0 }; hand.lastSeen = -1e9; hand.missCount = 0; hand.harpPrev = null;
+function resetHandTransients(hand) {
+  hand.tipVel.x = 0; hand.tipVel.y = 0; hand.palmVel.x = 0; hand.palmVel.y = 0; hand.harpPrev = null;
   hand.drumArmed.fill(true); hand.drumQuiet.fill(0);
   hand.pianoArmed = true; hand.pianoQuiet = 0; hand.pianoKey = -1; hand.pianoCooldownUntil = 0;
   hand.chordArmed.fill(true); hand.chordQuiet.fill(0);
   hand.tapKey = ''; hand.tapArmed = true; hand.tapQuiet = 0; hand.tapCooldownUntil = 0;
-  hand.synthOn = false; hand.pinchRatio = 1; hand.down = false;
+  hand.synthOn = false; hand.pinchRatio = 1; hand.pinchSm = 1;
 }
-function resetAllHands() { deactivateHand(hands.left); deactivateHand(hands.right); }
+function deactivateHand(hand) {
+  hand.active = false; hand.source = null; hand.pointerId = null; hand.pointerType = null; hand.landmarks = null;
+  hand.tip = { x: 0, y: 0 }; hand.palm = { x: 0, y: 0 };
+  hand.lastSeen = -1e9; hand.missCount = 0; hand.size = 0; hand.label = ''; hand.labelScore = 0; hand.labelStable = ''; hand.labelLeft = 0.5; hand.pinchSm = 1;
+  for (const st of hand.filter) { st.init = false; st.dx = 0; st.dy = 0; }
+  hand.pendingCount = 0; hand.pendingAt = -1e9; hand.pendingPalm = null;
+  resetHandTransients(hand);
+  hand.down = false;
+}
+function resetAllHands() { deactivateHand(hands.left); deactivateHand(hands.right); tracking.roleFixSince = 0; }
 
 /* ---------- Kamera & MediaPipe HandLandmarker (Version fest verdrahtet) ---------- */
 const VHAND_TEMPLATE = [
@@ -1418,60 +1439,191 @@ function rawToDisplay(p, cover) {
   // Das Video wird nur für die Anzeige gespiegelt; die Rohkoordinaten kommen ungespiegelt von MediaPipe.
   return { x: view.w - (cover.ox + p.x * cover.dw), y: cover.oy + p.y * cover.dh };
 }
+function trackScale() { return Math.max(160, Math.min(view.w, view.h)); }
+// Median aus 5 Werten (Sortiernetzwerk, ohne Zuweisung): entfernt Ausreißer, die 1–2 Bilder lang sind.
+function median5(r) {
+  let a = r[0], b = r[1], c = r[2], d = r[3], e = r[4], t;
+  if (a > b) { t = a; a = b; b = t; }
+  if (d > e) { t = d; d = e; e = t; }
+  if (c > e) { t = c; c = e; e = t; }
+  if (c > d) { t = c; c = d; d = t; }
+  if (a > d) { t = a; a = d; d = t; }
+  if (a > c) { t = a; a = c; c = t; }
+  if (b > e) { t = b; b = e; e = t; }
+  if (b > d) { t = b; b = d; d = t; }
+  if (b > c) { t = b; b = c; c = t; }
+  return c;
+}
+function handSpan(pts) { return Math.hypot(pts[9].x - pts[0].x, pts[9].y - pts[0].y); }
+function validHandPoints(pts) {
+  if (!Array.isArray(pts) || pts.length < 21) return false;
+  for (let i = 0; i < 21; i++) { const p = pts[i]; if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return false; }
+  return handSpan(pts) > 2;
+}
 function applyTrackingResults(res, now) {
-  const landmarks = Array.isArray(res && res.landmarks) ? res.landmarks : [];
+  const raw = Array.isArray(res && res.landmarks) ? res.landmarks.slice(0, 2) : [];
   const handed = (res && (res.handedness || res.handednesses)) || [];
-  if (!landmarks.length) { missCameraHand(hands.left, now); missCameraHand(hands.right, now); return; }
-  const cover = getCoverTransform();
-  const entries = landmarks.slice(0, 2).map((raw, i) => {
-    const label = String((handed[i] && handed[i][0] && handed[i][0].categoryName) || '').toLowerCase();
-    const pts = raw.map((p) => rawToDisplay(p, cover));
-    return { pts, palm: averageConvertedPoints(pts, [0, 5, 9, 13, 17]), label };
-  });
-  const assign = { left: null, right: null };
-  if (entries.length === 1) {
-    // Eine einzelne Hand spielt immer die rechte/obere Rolle (Tonhöhe bzw. Zeigefinger).
-    assign.right = entries[0];
-  } else {
-    const a = entries[0], b = entries[1];
-    const aRole = a.label === 'left' ? 'left' : a.label === 'right' ? 'right' : null;
-    const bRole = b.label === 'left' ? 'left' : b.label === 'right' ? 'right' : null;
-    if (aRole && bRole && aRole !== bRole) { assign[aRole] = a; assign[bRole] = b; }
-    else { const sorted = entries.slice().sort((m, n) => m.palm.x - n.palm.x); assign.left = sorted[0]; assign.right = sorted[1]; }
+  const cover = getCoverTransform(), dets = [];
+  for (let i = 0; i < raw.length; i++) {
+    if (!Array.isArray(raw[i])) continue;
+    const pts = raw[i].map((p) => rawToDisplay(p, cover));
+    if (!validHandPoints(pts)) { tracking.rejected++; continue; }
+    const cat = handed[i] && handed[i][0];
+    const name = String((cat && (cat.categoryName || cat.displayName)) || '').toLowerCase();
+    dets.push({ pts, palm: computePalm(pts), size: handSpan(pts), label: name === 'left' || name === 'right' ? name : '', score: Number(cat && cat.score) || 0 });
   }
-  for (const role of ['left', 'right']) {
-    if (assign[role]) applyCameraHand(role, assign[role].pts, now); else missCameraHand(hands[role], now);
+  trackHands(dets, now);
+  tracking.frames++; tracking.detected += dets.length;
+}
+function predictPalm(hand, now) {
+  const dt = clamp((now - hand.lastSeen) / 1000, 0, 0.09);
+  return { x: hand.palm.x + hand.palmVel.x * dt, y: hand.palm.y + hand.palmVel.y * dt };
+}
+function pairCost(role, det, now) {
+  // Fortsetzungskosten: Abstand zur vorhergesagten Palme. Ausreißer fallen durch das Tor.
+  const hand = hands[role], S = trackScale();
+  const dtc = Math.min(clamp((now - hand.lastSeen) / 1000, 0.016, 0.5), 0.16);
+  const pred = predictPalm(hand, now);
+  const dist = Math.hypot(det.palm.x - pred.x, det.palm.y - pred.y);
+  const gate = S * (0.1 + 2.2 * dtc) + 0.3 * hand.size;
+  if (dist > gate) return null;
+  const ratio = det.size / Math.max(1, hand.size);
+  let cost = dist;
+  if (ratio < 0.4 || ratio > 2.5) cost += S * 0.05;
+  if (hand.labelStable && det.label && det.score >= TRACK.labelMinScore && det.label !== hand.labelStable) cost += S * 0.06;
+  return cost;
+}
+function assignByCost(roles, dets, now) {
+  const res = {}; for (const r of roles) res[r] = -1;
+  if (!roles.length || !dets.length) return res;
+  const cost = {}; for (const r of roles) cost[r] = dets.map((d) => pairCost(r, d, now));
+  if (roles.length === 2 && dets.length === 2) {
+    const [r0, r1] = roles;
+    const straight = cost[r0][0] !== null && cost[r1][1] !== null ? cost[r0][0] + cost[r1][1] : Infinity;
+    const crossed = cost[r0][1] !== null && cost[r1][0] !== null ? cost[r0][1] + cost[r1][0] : Infinity;
+    if (straight < Infinity || crossed < Infinity) {
+      if (straight <= crossed) { res[r0] = 0; res[r1] = 1; } else { res[r0] = 1; res[r1] = 0; }
+      return res;
+    }
   }
+  const pairs = [];
+  for (const r of roles) for (let i = 0; i < dets.length; i++) if (cost[r][i] !== null) pairs.push({ c: cost[r][i], r, i });
+  pairs.sort((a, b) => a.c - b.c);
+  const used = new Set();
+  for (const p of pairs) if (res[p.r] === -1 && !used.has(p.i)) { res[p.r] = p.i; used.add(p.i); }
+  return res;
+}
+function isCameraHand(hand) { return !!(hand.active && hand.source === 'camera' && hand.landmarks); }
+function updateHandLabel(hand, det) {
+  // Seiten-Label pro Hand träge mitteln: kurze Fehlklassifikationen ändern die Identität nicht.
+  if (!det.label || det.score < TRACK.labelMinScore) return;
+  if (!hand.labelStable) { hand.labelStable = det.label; hand.labelLeft = det.label === 'left' ? 1 : 0; return; }
+  hand.labelLeft += ((det.label === 'left' ? 1 : 0) - hand.labelLeft) * 0.12;
+  if (hand.labelLeft > 0.72) hand.labelStable = 'left';
+  else if (hand.labelLeft < 0.28) hand.labelStable = 'right';
+}
+function initCameraHand(hand, det, now) {
+  hand.source = 'camera'; hand.pointerId = null; hand.pointerType = null;
+  hand.landmarks = det.pts.map((p) => ({ x: p.x, y: p.y }));
+  for (let i = 0; i < 21; i++) { const st = hand.filter[i], p = det.pts[i]; st.px = p.x; st.py = p.y; st.rx.fill(p.x); st.ry.fill(p.y); st.ri = 0; st.r1x = st.r2x = st.r3x = p.x; st.r1y = st.r2y = st.r3y = p.y; st.dx = 0; st.dy = 0; st.init = true; }
+  hand.tip = hand.landmarks[8]; hand.palm = computePalm(hand.landmarks); hand.size = det.size;
+  hand.active = true; hand.lastSeen = now; hand.missCount = 0; hand.label = det.label; hand.labelScore = det.score;
+  hand.labelStable = ''; hand.labelLeft = 0.5; updateHandLabel(hand, det);
+  hand.pendingCount = 0; hand.pendingAt = -1e9; hand.pendingPalm = null;
+  resetHandTransients(hand);
+}
+function applyCameraHand(role, det, now) {
+  const hand = hands[role], pts = det.pts;
+  if (!isCameraHand(hand)) { initCameraHand(hand, det, now); return; }
+  const dt = clamp((now - hand.lastSeen) / 1000, 0.01, 0.12);
+  const oldTipX = hand.tip.x, oldTipY = hand.tip.y, oldPalmX = hand.palm.x, oldPalmY = hand.palm.y;
+  const S = trackScale(), ad = 1 - Math.exp(-dt * TAU * TRACK.dCutoff), omega = TAU * dt;
+  for (let i = 0; i < 21; i++) {
+    const st = hand.filter[i], p = pts[i], lm = hand.landmarks[i];
+    // Median aus fünf Rohwerten entfernt Ausreißer (auch zwei aufeinanderfolgende).
+    st.rx[st.ri] = p.x; st.ry[st.ri] = p.y; st.ri = (st.ri + 1) % 5;
+    // Drei gleichgerichtete, starke Schritte nacheinander = echte Bewegung: dann rohen Wert nehmen (kein Nachlaufen).
+    const rT = S * TRACK.rampThr;
+    const ax = p.x - st.r1x, bx = st.r1x - st.r2x, cx = st.r2x - st.r3x;
+    const ay = p.y - st.r1y, by = st.r1y - st.r2y, cy2 = st.r2y - st.r3y;
+    const xRamp = Math.abs(ax) > rT && Math.abs(bx) > rT && Math.abs(cx) > rT && ((ax > 0) === (bx > 0)) && ((ax > 0) === (cx > 0));
+    const yRamp = Math.abs(ay) > rT && Math.abs(by) > rT && Math.abs(cy2) > rT && ((ay > 0) === (by > 0)) && ((ay > 0) === (cy2 > 0));
+    st.r3x = st.r2x; st.r2x = st.r1x; st.r1x = p.x; st.r3y = st.r2y; st.r2y = st.r1y; st.r1y = p.y;
+    const tx = xRamp ? p.x : median5(st.rx), ty = yRamp ? p.y : median5(st.ry);
+    const dx = (tx - st.px) / dt, dy = (ty - st.py) / dt;
+    st.px = tx; st.py = ty;
+    st.dx += (dx - st.dx) * ad; st.dy += (dy - st.dy) * ad;
+    const cutoff = TRACK.minCutoff + TRACK.beta * Math.hypot(st.dx, st.dy) / S;
+    const alpha = 1 / (1 + 1 / (omega * cutoff));
+    lm.x += (tx - lm.x) * alpha; lm.y += (ty - lm.y) * alpha;
+  }
+  hand.tip = hand.landmarks[8]; hand.palm = computePalm(hand.landmarks);
+  const rvx = clamp((hand.tip.x - oldTipX) / dt, -9000, 9000), rvy = clamp((hand.tip.y - oldTipY) / dt, -9000, 9000);
+  // Geschwindigkeit: in der Ruhe stark glätten, oberhalb der Totzone (schnelle Bewegung) schnell folgen.
+  const vk = (v) => 1 - Math.pow(1 - (TRACK.velAlphaMin + (TRACK.velAlphaMax - TRACK.velAlphaMin) * clamp((Math.abs(v) - S * TRACK.velDead) / (S * TRACK.velSpan), 0, 1)), dt * 30);
+  hand.tipVel.x += (rvx - hand.tipVel.x) * vk(rvx); hand.tipVel.y += (rvy - hand.tipVel.y) * vk(rvy);
+  const pvx = clamp((hand.palm.x - oldPalmX) / dt, -9000, 9000), pvy = clamp((hand.palm.y - oldPalmY) / dt, -9000, 9000);
+  hand.palmVel.x += (pvx - hand.palmVel.x) * 0.5; hand.palmVel.y += (pvy - hand.palmVel.y) * 0.5;
+  hand.size += (det.size - hand.size) * 0.25;
+  hand.lastSeen = now; hand.missCount = 0; hand.label = det.label; hand.labelScore = det.score; updateHandLabel(hand, det);
 }
 function missCameraHand(hand, now) {
-  if (!hand.active || hand.source !== 'camera') return;
-  hand.missCount = (hand.missCount || 0) + 1;
-  hand.tipVel.x *= 0.35; hand.tipVel.y *= 0.35;
-  if (hand.missCount >= 2) deactivateHand(hand);
+  if (!isCameraHand(hand)) return;
+  hand.missCount++; tracking.missed++;
+  hand.tipVel.x *= 0.3; hand.tipVel.y *= 0.3; hand.palmVel.x *= 0.35; hand.palmVel.y *= 0.35;
+  // Kurze Aussetzer: Die Hand bleibt an ihrer letzten Position stehen und spielt weiter.
+  if (now - hand.lastSeen > TRACK.graceMs) deactivateHand(hand);
 }
-function applyCameraHand(role, pts, now) {
-  const hand = hands[role];
-  if (!hand.active || hand.source !== 'camera' || !hand.landmarks) {
-    hand.source = 'camera'; hand.pointerId = null; hand.pointerType = null;
-    hand.landmarks = pts.map((p) => ({ x: p.x, y: p.y })); hand.tip = hand.landmarks[8]; hand.palm = computePalm(hand.landmarks);
-    hand.tipVel.x = 0; hand.tipVel.y = 0; hand.active = true; hand.lastSeen = now; hand.missCount = 0; hand.harpPrev = null; hand.drumArmed.fill(true); hand.drumQuiet.fill(0);
-    hand.pianoArmed = true; hand.pianoQuiet = 0; hand.pianoKey = -1; hand.pianoCooldownUntil = 0;
-    hand.chordArmed.fill(true); hand.chordQuiet.fill(0); hand.tapKey = ''; hand.tapArmed = true; hand.tapQuiet = 0; hand.tapCooldownUntil = 0; hand.synthOn = false; hand.pinchRatio = 1; hand.down = false;
-    return;
+function offerCandidate(role, det, now) {
+  // Neue Hände erst nach mehreren konsistenten Bildern übernehmen (keine Geisterhand).
+  const hand = hands[role], S = trackScale();
+  const near = hand.pendingPalm && Math.hypot(det.palm.x - hand.pendingPalm.x, det.palm.y - hand.pendingPalm.y) <= S * 0.14 + 0.35 * det.size;
+  if (hand.pendingCount > 0 && now - hand.pendingAt <= 200 && near) hand.pendingCount++;
+  else { hand.pendingCount = 1; hand.pendingPalm = { x: det.palm.x, y: det.palm.y }; }
+  hand.pendingAt = now;
+  if (hand.pendingCount >= TRACK.confirmFrames) { hand.pendingCount = 0; hand.pendingAt = -1e9; hand.pendingPalm = null; initCameraHand(hand, det, now); }
+  else tracking.pending++;
+}
+function swapRoleStates() {
+  // Ganze Hand-Zustände tauschen: Die gefilterten Punkte wandern ohne Sprung mit.
+  const l = hands.left, r = hands.right;
+  hands.left = r; hands.right = l; l.role = 'right'; r.role = 'left';
+  resetHandTransients(hands.left); resetHandTransients(hands.right);
+}
+function trackHands(dets, now) {
+  const roles = ['left', 'right'];
+  const active = {}; for (const r of roles) active[r] = isCameraHand(hands[r]);
+  const activeRoles = roles.filter((r) => active[r]);
+  const matched = assignByCost(activeRoles, dets, now);
+  for (const r of activeRoles) {
+    if (matched[r] >= 0) { applyCameraHand(r, dets[matched[r]], now); tracking.matched++; }
+    else missCameraHand(hands[r], now);
   }
-  const dt = clamp((now - hand.lastSeen) / 1000, 0.012, 0.09), dtScale = dt * 30;
-  const oldX = hand.landmarks[8].x, oldY = hand.landmarks[8].y;
-  for (let i = 0; i < 21; i++) {
-    const cur = hand.landmarks[i], target = pts[i] || pts[pts.length - 1];
-    const speed = Math.hypot(target.x - cur.x, target.y - cur.y) / dt;
-    const base = clamp(0.42 + speed * 0.00036, 0.42, 0.9);
-    const alpha = 1 - Math.pow(1 - base, dtScale);
-    cur.x += (target.x - cur.x) * alpha; cur.y += (target.y - cur.y) * alpha;
+  const used = new Set(activeRoles.map((r) => matched[r]).filter((i) => i >= 0));
+  const free = dets.filter((_, i) => !used.has(i));
+  const freeRoles = roles.filter((r) => !isCameraHand(hands[r]));
+  if (free.length && freeRoles.length) {
+    if (freeRoles.length === 2) {
+      if (free.length === 1) offerCandidate('right', free[0], now); // Eine Hand spielt die rechte Rolle.
+      else {
+        const a = free[0], b = free[1];
+        const conf = a.label && b.label && a.label !== b.label && a.score >= TRACK.labelMinScore && b.score >= TRACK.labelMinScore;
+        let leftDet = null, rightDet = null;
+        if (conf) { leftDet = a.label === 'left' ? a : b; rightDet = leftDet === a ? b : a; }
+        else if (a.palm.x <= b.palm.x) { leftDet = a; rightDet = b; } else { leftDet = b; rightDet = a; }
+        offerCandidate('left', leftDet, now); offerCandidate('right', rightDet, now);
+      }
+    } else offerCandidate(freeRoles[0], free[0], now);
   }
-  const tip = hand.landmarks[8];
-  const rvx = clamp((tip.x - oldX) / dt, -9000, 9000), rvy = clamp((tip.y - oldY) / dt, -9000, 9000);
-  hand.tipVel.x += (rvx - hand.tipVel.x) * 0.58; hand.tipVel.y += (rvy - hand.tipVel.y) * 0.58;
-  hand.tip = tip; hand.palm = computePalm(hand.landmarks); hand.lastSeen = now; hand.missCount = 0;
+  // Seitenkorrektur: Nur wenn beide Hände sicher und dauerhaft vertauscht erkannt sind.
+  const l = hands.left, r = hands.right;
+  const conflict = isCameraHand(l) && isCameraHand(r) && matched.left >= 0 && matched.right >= 0 && l.labelStable === 'right' && r.labelStable === 'left';
+  if (conflict) {
+    if (!tracking.roleFixSince) tracking.roleFixSince = now;
+    if (now - tracking.roleFixSince >= TRACK.fixMs) { swapRoleStates(); tracking.swaps++; tracking.roleFixSince = 0; }
+  } else tracking.roleFixSince = 0;
+  // Bleibt nur die linke Rolle übrig, wird sie zur rechten Rolle (Einzelhand-Regel).
+  if (isCameraHand(hands.left) && matched.left >= 0 && !isCameraHand(hands.right)) { swapRoleStates(); tracking.promotes++; tracking.roleFixSince = 0; }
 }
 function recordInference(ms) {
   perf.inferMs = perf.inferMs === null ? ms : perf.inferMs + (ms - perf.inferMs) * 0.2;
@@ -1483,15 +1635,26 @@ function recordInference(ms) {
   if (elapsed >= 500) { perf.camFps = perf.camFrames / (elapsed / 1000); perf.camWindowStart = t; perf.camFrames = 0; }
 }
 function resetPerfCamera() { perf.camFps = null; perf.inferMs = null; perf.camFrames = 0; perf.camWindowStart = 0; }
+const inferCanvas = document.createElement('canvas');
+const inferCtx = inferCanvas.getContext('2d', { alpha: false });
+function prepareInferenceFrame() {
+  // Kleinere Eingabe fürs Modell: stabilere Inferenzzeit, unabhängig von der Kameraauflösung.
+  const vw = video.videoWidth, vh = video.videoHeight, scale = Math.min(1, TRACK.inferMaxW / vw);
+  const w = Math.max(2, Math.round(vw * scale)), h = Math.max(2, Math.round(vh * scale));
+  if (inferCanvas.width !== w || inferCanvas.height !== h) { inferCanvas.width = w; inferCanvas.height = h; }
+  inferCtx.imageSmoothingEnabled = true; inferCtx.imageSmoothingQuality = 'high';
+  inferCtx.drawImage(video, 0, 0, w, h);
+  return inferCanvas;
+}
 function detectHands(now) {
-  if (state.mode !== 'camera' || !state.handLandmarker) return;
+  if (state.mode !== 'camera' || !state.handLandmarker || state.trackingPaused) return;
   if (video.readyState < 2 || !video.videoWidth) return;
   const vt = video.currentTime;
   if (vt === state.lastVideoTime || now - state.lastDetectAt < 26) return;
   state.lastVideoTime = vt; state.lastDetectAt = now;
   let res;
   const t0 = performance.now();
-  try { res = state.handLandmarker.detectForVideo(video, now); }
+  try { res = state.handLandmarker.detectForVideo(prepareInferenceFrame(), now); }
   catch (err) { console.warn('AIR BAND: Handtracking-Fehler', err); fallbackToPointer('Das Handtracking wurde unterbrochen. Du spielst jetzt mit Maus und Touch.'); return; }
   recordInference(performance.now() - t0);
   applyTrackingResults(res, now);
@@ -1507,7 +1670,7 @@ function mapCameraError(err) {
 async function requestCameraStream() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw makeError('camera', 'Kamera nicht verfügbar', 'Dieser Browser oder diese Verbindung erlaubt keinen Kamerazugriff. Öffne die Seite per HTTPS oder spiele mit Maus und Touch.');
   const q = CAM_QUALITIES[state.settings.camQuality] || CAM_QUALITIES['720p'];
-  try { return await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: q.w }, height: { ideal: q.h } } }); }
+  try { return await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: q.w }, height: { ideal: q.h }, frameRate: { ideal: 30 } } }); }
   catch (err) { throw mapCameraError(err); }
 }
 function stopCameraStream() {
@@ -1557,7 +1720,7 @@ async function createTracker() {
     mod = await withTimeout(import(MP_BUNDLE), 25000, libError);
     vision = await withTimeout(mod.FilesetResolver.forVisionTasks(MP_WASM), 25000, libError);
   } catch (err) { throw (err && err.kind) ? err : libError(); }
-  const base = { runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.55, minHandPresenceConfidence: 0.55, minTrackingConfidence: 0.55 };
+  const base = { runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.45, minHandPresenceConfidence: 0.45, minTrackingConfidence: 0.45 };
   const modelError = () => makeError('model', 'Handmodell nicht geladen', 'Das Handmodell konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut. Alternativ spielst du mit Maus und Touch.');
   const timeoutError = () => makeError('model', 'Handmodell lädt zu langsam', 'Das Laden des Handmodells dauert zu lange. Prüfe deine Internetverbindung und versuche es erneut. Alternativ spielst du mit Maus und Touch.', 'timeout');
   const forceCpu = new URLSearchParams(location.search).get('delegate') === 'cpu' || isSoftwareRenderer();
@@ -2109,7 +2272,9 @@ function updateSynth(now, dt, field) {
     if (vis) {
       if (hand.source === 'camera') {
         const lm = hand.landmarks, d = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y), palm = Math.max(8, Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y));
-        ratio = d / palm;
+        const rawRatio = d / palm, k = 1 - Math.pow(rawRatio < hand.pinchSm ? 0.35 : 0.55, dt * 30);
+        hand.pinchSm += (rawRatio - hand.pinchSm) * k;
+        ratio = hand.pinchSm;
         on = hand.synthOn ? ratio < 0.62 : ratio < 0.42;
       } else { on = !!hand.down; ratio = on ? 0.25 : 1; }
     }
@@ -2147,7 +2312,7 @@ function updateSynth(now, dt, field) {
 }
 
 function resetInstrumentTransients() {
-  for (const role of ['left', 'right']) { const h = hands[role]; h.tipVel.x = 0; h.tipVel.y = 0; h.harpPrev = null; h.drumArmed.fill(true); h.drumQuiet.fill(0); h.pianoArmed = true; h.pianoQuiet = 0; h.pianoKey = -1; h.pianoCooldownUntil = 0; h.chordArmed.fill(true); h.chordQuiet.fill(0); h.tapKey = ''; h.tapArmed = true; h.tapQuiet = 0; h.tapCooldownUntil = 0; h.synthOn = false; h.pinchRatio = 1; }
+  for (const role of ['left', 'right']) { const h = hands[role]; h.tipVel.x = 0; h.tipVel.y = 0; h.harpPrev = null; h.drumArmed.fill(true); h.drumQuiet.fill(0); h.pianoArmed = true; h.pianoQuiet = 0; h.pianoKey = -1; h.pianoCooldownUntil = 0; h.chordArmed.fill(true); h.chordQuiet.fill(0); h.tapKey = ''; h.tapArmed = true; h.tapQuiet = 0; h.tapCooldownUntil = 0; h.synthOn = false; h.pinchRatio = 1; h.pinchSm = 1; }
   for (const p of drums.pads) { p.flash = 0; p.hover = false; p.cooldownUntil = 0; p.lastStrength = 0; }
   for (const s of harp.strings) { s.vib = 0; s.hover = false; s.lastPluck = -1e9; }
   for (const k of piano.keys) { k.flash = 0; k.hover = false; k.lastStrength = 0; k.lastHitAt = -1e9; }
@@ -3043,7 +3208,7 @@ function getRms() {
   return Math.sqrt(sum / Math.ceil(audio.timeBytes.length / step));
 }
 function handSnapshot(h, now) {
-  return { active: !!h.active, visible: handVisible(h, now), source: h.source, down: !!h.down, pinch: +Number(h.pinchRatio ?? 1).toFixed(3), tip: { x: h.tip.x, y: h.tip.y }, palm: { x: h.palm.x, y: h.palm.y }, tipVel: { x: h.tipVel.x, y: h.tipVel.y }, landmarks: h.landmarks ? h.landmarks.length : 0 };
+  return { active: !!h.active, visible: handVisible(h, now), source: h.source, down: !!h.down, pinch: +Number(h.pinchRatio ?? 1).toFixed(3), tip: { x: h.tip.x, y: h.tip.y }, palm: { x: h.palm.x, y: h.palm.y }, tipVel: { x: h.tipVel.x, y: h.tipVel.y }, landmarks: h.landmarks ? h.landmarks.length : 0, missCount: h.missCount, label: h.label, labelScore: h.labelScore, pendingCount: h.pendingCount, size: +Number(h.size || 0).toFixed(1), labelStable: h.labelStable };
 }
 if (state.debug) {
   window.__AIRBAND__ = {
@@ -3053,6 +3218,7 @@ if (state.debug) {
         mode: state.mode, instrument: state.instrument, starting: state.starting, penta: state.penta, settings: { ...state.settings }, settingsOpen: !settingsPanel.hidden,
         audio: { exists: !!audio.ctx, state: audio.ctx ? audio.ctx.state : 'none', master: audio.master ? audio.master.gain.value : null, wet: audio.wetGain ? audio.wetGain.gain.value : null, tone: audio.tone ? audio.tone.gain.value : null, vibrato: audio.theremin ? audio.theremin.lfoGain.gain.value : null, thereminGain: audio.theremin ? audio.theremin.out.gain.value : null, freq: audio.theremin ? audio.theremin.oscA.frequency.value : null, synth: audio.synth ? { left: { on: audio.synth.voices.left.on, gain: audio.synth.voices.left.out.gain.value, freq: audio.synth.voices.left.oscA.frequency.value, cutoff: audio.synth.voices.left.filter.frequency.value }, right: { on: audio.synth.voices.right.on, gain: audio.synth.voices.right.out.gain.value, freq: audio.synth.voices.right.oscA.frequency.value, cutoff: audio.synth.voices.right.filter.frequency.value } } : null, rms: getRms(), sampleRate: audio.ctx ? audio.ctx.sampleRate : null },
         hands: { left: handSnapshot(hands.left, now), right: handSnapshot(hands.right, now) },
+        tracking: { ...tracking, paused: !!state.trackingPaused },
         theremin: { rightOn: theremin.rightOn, midi: theremin.midi, freq: theremin.freq, vol: theremin.vol, displayMidi: theremin.displayMidi },
         drums: { hits: drums.hitCount, lastPad: drums.lastPad, lastStrength: drums.lastStrength, log: drums.log.slice(-30), pads: drums.pads.map((p) => ({ id: p.id, hover: p.hover, flash: p.flash, cooldownUntil: p.cooldownUntil, lastStrength: p.lastStrength, rect: { x: p.rect.x, y: p.rect.y, w: p.rect.w, h: p.rect.h, cx: p.rect.cx, cy: p.rect.cy } })) },
         harp: { plucks: harp.pluckCount, lastString: harp.lastString, lastStrength: harp.lastStrength, strings: harp.strings.map((s) => ({ name: s.name, vib: s.vib, hover: s.hover, x: s.x, lastPluck: s.lastPluck })) },
@@ -3068,7 +3234,10 @@ if (state.debug) {
         introHidden: intro.classList.contains('is-hidden'), errorHidden: startError.hidden, errorText: errText.textContent, loadHidden: loadBox.hidden,
         modeText: modeText.textContent
       };
-    }
+    },
+    injectTracking(results, timestamp) { applyTrackingResults(results, Number.isFinite(timestamp) ? timestamp : performance.now()); return { ...tracking }; },
+    setTrackingPaused(on) { state.trackingPaused = !!on; return state.trackingPaused; },
+    resetTracking() { resetAllHands(); return { ...tracking }; }
   };
 }
 
