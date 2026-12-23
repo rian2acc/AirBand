@@ -1000,7 +1000,7 @@ const view = { w: 1, h: 1, dpr: 1 };
 let activeField = { left: 0, right: 1, top: 0, bottom: 1, w: 1, h: 1 };
 let dust = [];
 const ui = { hud: { label: '', state: '', value: '', sub: '', meter: -1 }, lastHudAt: 0, perf: { cam: '', infer: '', audio: '', mode: '', lastPaint: 0 } };
-const perf = { camFps: null, inferMs: null, audioMs: null, audioBase: null, audioOutput: null, detectCount: 0, camFrames: 0, camWindowStart: 0 };
+const perf = { camFps: null, inferMs: null, inferGap: 0, audioMs: null, audioBase: null, audioOutput: null, detectCount: 0, camFrames: 0, camWindowStart: 0 };
 
 /* ---------- Instrument-Laufzeit ---------- */
 const theremin = { displayMidi: null, lastSparkAt: -1e9, rightOn: false, midi: null, freq: null, vol: 0 };
@@ -1384,7 +1384,7 @@ const TRACK = {
   // One-Euro-Filter (Grenzfrequenz in Hz; beta auf min(view.w, view.h) normiert): ruhig bei Stillstand, schnell bei Bewegung.
   // velAlphaMin/Max regeln die Glättung der Tippgeschwindigkeit, ab velDead*S schnell (Totzone).
   minCutoff: 1.2, beta: 18, dCutoff: 2, rampThr: 0.013, velAlphaMin: 0.22, velAlphaMax: 0.9, velDead: 0.42, velSpan: 0.4,
-  graceMs: 240, confirmFrames: 2, labelMinScore: 0.8, fixMs: 320, inferMaxW: 640
+  graceMs: 240, confirmFrames: 2, labelMinScore: 0.8, fixMs: 320
 };
 const tracking = { frames: 0, detected: 0, matched: 0, missed: 0, rejected: 0, pending: 0, swaps: 0, promotes: 0, roleFixSince: 0 };
 function newHand(role) {
@@ -1627,6 +1627,7 @@ function trackHands(dets, now) {
 }
 function recordInference(ms) {
   perf.inferMs = perf.inferMs === null ? ms : perf.inferMs + (ms - perf.inferMs) * 0.2;
+  perf.inferGap = inferWorker.worker ? (perf.inferMs > 25 ? Math.min(160, perf.inferMs * 2) : 26) : (perf.inferMs > 8 ? Math.min(90, perf.inferMs * 2.2) : 26);
   perf.detectCount++;
   const t = performance.now();
   if (!perf.camWindowStart || t - perf.camWindowStart > 2000) { perf.camWindowStart = t; perf.camFrames = 0; perf.camFps = null; }
@@ -1634,27 +1635,39 @@ function recordInference(ms) {
   const elapsed = t - perf.camWindowStart;
   if (elapsed >= 500) { perf.camFps = perf.camFrames / (elapsed / 1000); perf.camWindowStart = t; perf.camFrames = 0; }
 }
-function resetPerfCamera() { perf.camFps = null; perf.inferMs = null; perf.camFrames = 0; perf.camWindowStart = 0; }
-const inferCanvas = document.createElement('canvas');
-const inferCtx = inferCanvas.getContext('2d', { alpha: false });
-function prepareInferenceFrame() {
-  // Kleinere Eingabe fürs Modell: stabilere Inferenzzeit, unabhängig von der Kameraauflösung.
-  const vw = video.videoWidth, vh = video.videoHeight, scale = Math.min(1, TRACK.inferMaxW / vw);
-  const w = Math.max(2, Math.round(vw * scale)), h = Math.max(2, Math.round(vh * scale));
-  if (inferCanvas.width !== w || inferCanvas.height !== h) { inferCanvas.width = w; inferCanvas.height = h; }
-  inferCtx.imageSmoothingEnabled = true; inferCtx.imageSmoothingQuality = 'high';
-  inferCtx.drawImage(video, 0, 0, w, h);
-  return inferCanvas;
+function resetPerfCamera() { perf.camFps = null; perf.inferMs = null; perf.inferGap = 0; perf.camFrames = 0; perf.camWindowStart = 0; }
+const inferWorker = { worker: null, url: '', busy: false, seq: 0 };
+// Bild für den Worker: ImageBitmap ist ein schneller Schnappschuss; das Video bleibt im Hauptthread.
+function sendFrameToWorker(now) {
+  if (typeof createImageBitmap !== 'function') { disableInferWorker('createImageBitmap nicht verfügbar'); return; }
+  let p;
+  try { p = createImageBitmap(video); } catch (err) { return; }
+  inferWorker.busy = true;
+  const seq = ++inferWorker.seq;
+  p.then((bmp) => {
+    if (!inferWorker.worker || state.mode !== 'camera' || seq !== inferWorker.seq) { try { bmp.close(); } catch (err) {} if (seq === inferWorker.seq) inferWorker.busy = false; return; }
+    try { inferWorker.worker.postMessage({ type: 'frame', id: seq, ts: now, bitmap: bmp }, [bmp]); }
+    catch (err) { try { bmp.close(); } catch (e) {} inferWorker.busy = false; disableInferWorker('Bildübergabe an den Worker fehlgeschlagen'); }
+  }).catch(() => { if (seq === inferWorker.seq) inferWorker.busy = false; });
 }
 function detectHands(now) {
-  if (state.mode !== 'camera' || !state.handLandmarker || state.trackingPaused) return;
+  if (state.mode !== 'camera' || state.trackingPaused) return;
+  if (!inferWorker.worker && !state.handLandmarker) return;
   if (video.readyState < 2 || !video.videoWidth) return;
   const vt = video.currentTime;
-  if (vt === state.lastVideoTime || now - state.lastDetectAt < 26) return;
+  // Langsame Inferenz (z. B. CPU-Ersatz) wird gedrosselt, damit sie den Rechner nicht auslastet:
+  // im Hauptthread höchstens rund 45 % der Zeit, im Worker höchstens rund 50 %.
+  if (vt === state.lastVideoTime || now - state.lastDetectAt < (perf.inferGap || 26)) return;
+  if (inferWorker.worker) {
+    if (inferWorker.busy) return; // Worker rechnet noch: Bild auslassen, die Oberfläche bleibt flüssig.
+    state.lastVideoTime = vt; state.lastDetectAt = now;
+    sendFrameToWorker(now);
+    return;
+  }
   state.lastVideoTime = vt; state.lastDetectAt = now;
   let res;
   const t0 = performance.now();
-  try { res = state.handLandmarker.detectForVideo(prepareInferenceFrame(), now); }
+  try { res = state.handLandmarker.detectForVideo(video, now); }
   catch (err) { console.warn('AIR BAND: Handtracking-Fehler', err); fallbackToPointer('Das Handtracking wurde unterbrochen. Du spielst jetzt mit Maus und Touch.'); return; }
   recordInference(performance.now() - t0);
   applyTrackingResults(res, now);
@@ -1738,10 +1751,129 @@ async function createTracker() {
   }
   throw (lastErr && lastErr.kind) ? lastErr : modelError();
 }
+// Handtracking im Worker: Die Inferenz blockiert nicht mehr den Hauptthread, Zeichnen und Eingabe laufen weiter.
+function buildInferWorkerSource() {
+  return [
+    "// Module-Worker kennen kein importScripts; das WASM-Glue von MediaPipe braucht es aber synchron.",
+    "self.importScripts = function (url) {",
+    "  const xhr = new XMLHttpRequest();",
+    "  xhr.open('GET', String(url), false);",
+    "  xhr.send(null);",
+    "  if (!((xhr.status >= 200 && xhr.status < 300) || xhr.status === 0)) throw new Error('importScripts ' + xhr.status + ': ' + url);",
+    "  (0, eval)(xhr.responseText);",
+    "};",
+    "let landmarker = null;",
+    "self.onmessage = async (ev) => {",
+    "  const m = ev.data || {};",
+    "  if (m.type === 'init') {",
+    "    try {",
+    "      const mod = await import(m.bundle);",
+    "      const files = await mod.FilesetResolver.forVisionTasks(m.wasm);",
+    "      let lastErr = null;",
+    "      for (const delegate of m.delegates) {",
+    "        try {",
+    "          landmarker = await mod.HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: m.model, delegate: delegate }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.45, minHandPresenceConfidence: 0.45, minTrackingConfidence: 0.45 });",
+    "          self.postMessage({ type: 'ready', delegate: delegate });",
+    "          return;",
+    "        } catch (err) { lastErr = err; }",
+    "      }",
+    "      self.postMessage({ type: 'error', message: String((lastErr && lastErr.message) || lastErr) });",
+    "    } catch (err) { self.postMessage({ type: 'error', message: String((err && err.message) || err) }); }",
+    "    return;",
+    "  }",
+    "  if (m.type === 'frame') {",
+    "    const t0 = performance.now();",
+    "    let out;",
+    "    try {",
+    "      const r = landmarker.detectForVideo(m.bitmap, m.ts);",
+    "      out = { type: 'result', id: m.id, ts: m.ts, inferenceMs: performance.now() - t0,",
+    "        landmarks: (r.landmarks || []).map((h) => h.map((p) => [p.x, p.y])),",
+    "        handedness: (r.handedness || r.handednesses || []).map((h) => (h && h[0] ? [h[0].categoryName || h[0].displayName || '', h[0].score || 0] : null)) };",
+    "    } catch (err) { out = { type: 'error', message: String((err && err.message) || err) }; }",
+    "    try { m.bitmap.close(); } catch (err) {}",
+    "    self.postMessage(out);",
+    "  }",
+    "};"
+  ].join('\n');
+}
+function workerGpuPossible() {
+  try {
+    if (typeof OffscreenCanvas !== 'function') return false;
+    const c = new OffscreenCanvas(4, 4), gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (!gl) return false;
+    try { const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); } catch (err) {}
+    return true;
+  } catch (err) { return false; }
+}
+function createWorkerTracker() {
+  return new Promise((resolve, reject) => {
+    let w = null, url = '', done = false;
+    const cleanup = () => { clearTimeout(timer); try { if (w) w.terminate(); } catch (err) {} if (url) { try { URL.revokeObjectURL(url); } catch (err) {} } };
+    const fail = (err) => { if (done) return; done = true; cleanup(); reject(err instanceof Error ? err : new Error(String(err))); };
+    const timer = setTimeout(() => fail(new Error('Worker-Start dauert zu lange')), 30000);
+    try {
+      if (typeof Worker !== 'function' || typeof Blob !== 'function' || !window.URL || !URL.createObjectURL) throw new Error('Worker nicht verfügbar');
+      url = URL.createObjectURL(new Blob([buildInferWorkerSource()], { type: 'text/javascript' }));
+      w = new Worker(url, { type: 'module' });
+    } catch (err) { fail(err); return; }
+    const forceCpu = new URLSearchParams(location.search).get('delegate') === 'cpu' || isSoftwareRenderer();
+    // Ohne WebGL im Worker wäre die GPU dort nicht nutzbar; dann bleibt die GPU im Hauptthread die bessere Wahl.
+    if (!forceCpu && !workerGpuPossible()) { fail(new Error('WebGL im Worker nicht verfügbar')); return; }
+    w.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); fail(new Error((e && e.message) || 'Worker-Fehler')); };
+    w.onmessage = (e) => {
+      const m = e.data || {};
+      if (m.type === 'ready') { if (done) return; done = true; clearTimeout(timer); if (m.delegate === 'CPU' && !forceCpu) console.warn('AIR BAND: GPU-Handtracking nicht verfügbar, nutze CPU.'); resolve({ worker: w, url }); }
+      else if (m.type === 'error') fail(new Error(m.message || 'Handmodell im Worker fehlgeschlagen'));
+    };
+    w.postMessage({ type: 'init', bundle: MP_BUNDLE, wasm: MP_WASM, model: MP_MODEL, delegates: forceCpu ? ['CPU'] : ['GPU', 'CPU'] });
+  });
+}
+function attachInferWorker(w, url) {
+  inferWorker.worker = w; inferWorker.url = url; inferWorker.busy = false;
+  w.onmessage = (e) => {
+    const m = e.data || {};
+    if (m.type === 'result') {
+      inferWorker.busy = false;
+      if (m.id !== inferWorker.seq || state.mode !== 'camera' || state.trackingPaused || !inferWorker.worker) return;
+      recordInference(m.inferenceMs);
+      const res = { landmarks: m.landmarks.map((h) => h.map((p) => ({ x: p[0], y: p[1] }))), handedness: m.handedness.map((h) => (h ? [{ categoryName: h[0], score: h[1] }] : [])) };
+      applyTrackingResults(res, m.ts);
+    } else if (m.type === 'error') {
+      inferWorker.busy = false;
+      disableInferWorker(m.message || 'Fehler im Worker');
+    }
+  };
+  w.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); disableInferWorker((e && e.message) || 'Worker-Fehler'); };
+}
+function disableInferWorker(reason) {
+  // Worker abschalten und im Hauptthread weiterrechnen (bisheriges Verhalten, mit Drosselung).
+  const w = inferWorker.worker; if (!w) return;
+  console.warn('AIR BAND: Worker-Tracking beendet, Hauptthread übernimmt.', reason);
+  inferWorker.worker = null; inferWorker.busy = false; inferWorker.seq++;
+  try { w.onmessage = null; w.onerror = null; w.terminate(); } catch (err) {}
+  if (inferWorker.url) { try { URL.revokeObjectURL(inferWorker.url); } catch (err) {} inferWorker.url = ''; }
+  state.lastDetectAt = -1e9; state.lastVideoTime = -1; resetPerfCamera();
+  if (state.handLandmarker) return;
+  state.trackerLoadPromise = createTracker().then((lm) => { state.handLandmarker = lm; state.trackerLoadPromise = null; return lm; }).catch((err) => {
+    state.trackerLoadPromise = null;
+    if (state.mode === 'camera') fallbackToPointer('Das Handtracking wurde unterbrochen. Du spielst jetzt mit Maus und Touch.');
+    throw err;
+  });
+  state.trackerLoadPromise.catch(() => {});
+}
 function loadTracker() {
-  if (state.handLandmarker) return Promise.resolve(state.handLandmarker);
+  if (state.handLandmarker || inferWorker.worker) return Promise.resolve(state.handLandmarker || inferWorker.worker);
   if (!state.trackerLoadPromise) {
-    state.trackerLoadPromise = createTracker().then((lm) => { state.handLandmarker = lm; return lm; }).catch((err) => { state.trackerLoadPromise = null; throw err; });
+    const workerBasics = typeof Worker === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof createImageBitmap === 'function';
+    if (!workerBasics) { state.trackerLoadPromise = null; return createTracker().then((lm) => { state.handLandmarker = lm; return lm; }).catch((err) => { state.trackerLoadPromise = null; throw err; }); }
+    state.trackerLoadPromise = createWorkerTracker()
+      .then((res) => { attachInferWorker(res.worker, res.url); return res.worker; })
+      .catch((err) => {
+        console.warn('AIR BAND: Worker-Tracking nicht verfügbar, nutze Hauptthread.', err && err.message);
+        return createTracker().then((lm) => { state.handLandmarker = lm; return lm; });
+      })
+      .then((t) => { state.trackerLoadPromise = null; return t; })
+      .catch((err) => { state.trackerLoadPromise = null; throw err; });
   }
   return state.trackerLoadPromise;
 }
@@ -2738,13 +2870,16 @@ function drawWave(now) {
   const fill = wc.createLinearGradient(0, 0, 0, h); fill.addColorStop(0, rgba(T.accent, 0.18)); fill.addColorStop(1, rgba(T.accent, 0)); wc.shadowBlur = 0; wc.fillStyle = fill; wc.fill(); wc.restore();
 }
 /* ---------- Layout, HUD & Instrumentwechsel ---------- */
+let fieldCache = null;
 function computeField() {
+  if (fieldCache) return fieldCache;
   const cw = view.w, ch = view.h, tb = topbar.getBoundingClientRect(), si = stageInfo.getBoundingClientRect(), dk = deck.getBoundingClientRect();
   const top = Math.min(Math.max(si.bottom + 12, tb.bottom + 10), Math.max(40, ch - 160));
   const bottom = Math.max(top + 120, dk.top - 14);
   const minMargin = Math.max(14, cw * 0.055), maxW = 1320;
   const left = Math.max(minMargin, (cw - maxW) / 2), right = Math.min(cw - minMargin, (cw + maxW) / 2);
-  return { left, right, top, bottom, w: Math.max(160, right - left), h: Math.max(100, bottom - top) };
+  fieldCache = { left, right, top, bottom, w: Math.max(160, right - left), h: Math.max(100, bottom - top) };
+  return fieldCache;
 }
 const chromeVars = { top: -1, stage: -1, deck: -1, infoBottom: -1 };
 function resizeWave() {
@@ -2755,6 +2890,7 @@ function resizeWave() {
   WAVE = { ctx: wc, w, h };
 }
 function syncChromeVars() {
+  fieldCache = null; // Layout hat sich geändert: Spielfeld beim nächsten Zugriff neu messen.
   const th = Math.ceil(topbar.getBoundingClientRect().height), dh = Math.ceil(deck.getBoundingClientRect().height), st = th + 10;
   if (th !== chromeVars.top || st !== chromeVars.stage) { app.style.setProperty('--topbar-h', th + 'px'); app.style.setProperty('--stage-top', st + 'px'); chromeVars.top = th; chromeVars.stage = st; }
   if (dh !== chromeVars.deck) { app.style.setProperty('--deck-h', dh + 'px'); chromeVars.deck = dh; resizeWave(); }
@@ -2762,7 +2898,8 @@ function syncChromeVars() {
   if (ib !== chromeVars.infoBottom) { app.style.setProperty('--info-bottom', ib + 'px'); chromeVars.infoBottom = ib; }
 }
 function resizeAll() {
-  view.w = Math.max(1, window.innerWidth); view.h = Math.max(1, window.innerHeight); view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // 1,5 statt 2: auf hochauflösenden Displays spart das rund 44 % Pixelarbeit bei fast gleicher Optik.
+  view.w = Math.max(1, window.innerWidth); view.h = Math.max(1, window.innerHeight); view.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   fxCanvas.width = Math.max(1, Math.round(view.w * view.dpr)); fxCanvas.height = Math.max(1, Math.round(view.h * view.dpr));
   FX.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); FX.lineJoin = 'round'; FX.lineCap = 'round';
   initDust(); syncChromeVars(); resizeWave();
@@ -3189,8 +3326,10 @@ tutorialNext.addEventListener('click', nextTutorialStep);
 syncSettingsUI();
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { gateThereminOff(0.03); releaseSynthVoices(0.03); clearPointerTargets(); resetAllHands(); resetPerfCamera(); looper.nextTime = 0; looper.nextStep = 0; looper.queue.length = 0; looper.visualStep = -1; }
-  else state.lastFrame = performance.now();
+  // Kamera im Hintergrund schlafen legen (spart Energie) und beim Zurückkehren wieder aktivieren.
+  if (state.cameraStream) { try { state.cameraStream.getVideoTracks().forEach((t) => { t.enabled = !document.hidden; }); } catch (err) {} }
+  if (document.hidden) { gateThereminOff(0.03); releaseSynthVoices(0.03); clearPointerTargets(); resetAllHands(); resetPerfCamera(); looper.nextTime = 0; looper.nextStep = 0; looper.queue.length = 0; looper.visualStep = -1; inferWorker.seq++; inferWorker.busy = false; }
+  else { state.lastFrame = performance.now(); state.lastVideoTime = -1; state.lastDetectAt = -1e9; }
 });
 window.addEventListener('resize', resizeAll);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { syncChromeVars(); resizeWave(); });
@@ -3230,7 +3369,7 @@ if (state.debug) {
         pointer: { targets: Array.from(pointerState.targets.values()).map((t) => ({ ...t })), volume: pointerState.volume },
         guide: { kicker: guideKicker.textContent, text: guideText.textContent, sub: guideSub.textContent },
         hud: { ...ui.hud, valueText: hudValue.textContent, subText: hudSub.textContent, stateText: hudState.textContent },
-        perf: { enabled: state.perf, cameraFps: perf.camFps, inferenceMs: perf.inferMs, detections: perf.detectCount, audioLatencyMs: perf.audioMs, baseLatencyMs: perf.audioBase, outputLatencyMs: perf.audioOutput, hudHidden: perfHud.hidden, togglePressed: perfToggle.getAttribute('aria-pressed'), hudText: { mode: perfMode.textContent, cam: perfCam.textContent, infer: perfInfer.textContent, audio: perfAudio.textContent } },
+        perf: { enabled: state.perf, cameraFps: perf.camFps, inferenceMs: perf.inferMs, detections: perf.detectCount, tracker: inferWorker.worker ? 'worker' : state.handLandmarker ? 'main' : 'none', inferenceGapMs: perf.inferGap || 26, audioLatencyMs: perf.audioMs, baseLatencyMs: perf.audioBase, outputLatencyMs: perf.audioOutput, hudHidden: perfHud.hidden, togglePressed: perfToggle.getAttribute('aria-pressed'), hudText: { mode: perfMode.textContent, cam: perfCam.textContent, infer: perfInfer.textContent, audio: perfAudio.textContent } },
         introHidden: intro.classList.contains('is-hidden'), errorHidden: startError.hidden, errorText: errText.textContent, loadHidden: loadBox.hidden,
         modeText: modeText.textContent
       };
