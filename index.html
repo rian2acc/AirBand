@@ -69,6 +69,13 @@ kbd { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .perf-toggle:active { transform: scale(.97); }
 .perf-toggle[aria-pressed="true"] { color: #fff; border-color: rgba(var(--accent-rgb), .5); background: rgba(var(--accent-rgb), .13); }
 .perf-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: rgba(11,10,22,.55); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); flex-shrink: 0; pointer-events: auto; }
+.lang-switch button { appearance: none; border: 0; margin: 0; padding: 4px 8px; border-radius: 999px; background: transparent; color: #9791b0; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .58rem; font-weight: 600; letter-spacing: .1em; line-height: 1; cursor: pointer; transition: color .2s ease, background .2s ease; }
+.lang-switch button:hover { color: #fff; }
+.lang-switch button[aria-pressed="true"] { color: #100a18; background: #f6f1ff; }
+.lang-switch button:focus-visible { outline: 2px solid var(--accent, #ff5aa8); outline-offset: 2px; }
+.lang-switch-hero button { padding: 5px 10px; font-size: .64rem; }
+.hero-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }
 .perf-hud { position: fixed; top: calc(var(--info-bottom, 150px) + 12px); right: clamp(14px, 3vw, 32px); z-index: 8; width: 188px; padding: 8px 11px 9px; border-radius: 13px; background: rgba(9,8,18,.86); border: 1px solid rgba(255,255,255,.09); box-shadow: 0 10px 28px rgba(0,0,0,.26); font-family: "JetBrains Mono", ui-monospace, monospace; color: #b9b3ce; pointer-events: none; opacity: .93; }
 .perf-hud[hidden] { display: none; }
 #app[data-mode="idle"] .perf-hud { display: none; }
@@ -164,7 +171,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 #loadBarFill { display: block; width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff5da8, #ffb45e, #4fe8ff); transition: width .45s cubic-bezier(.2,.7,.2,1); }
 .load-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .6rem; letter-spacing: .04em; color: rgba(255,255,255,.36); }
 .load-steps li { display: inline-flex; gap: 6px; align-items: center; transition: color .25s ease; }
-.load-steps li span { opacity: .55; }
+.load-steps li .step-no { opacity: .55; }
 .load-steps li.active { color: #fff; }
 .load-steps li.done { color: #62f2a5; }
 .start-error { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px 12px; align-items: start; max-width: 560px; padding: 14px 16px 14px 14px; border-radius: 18px; background: rgba(255,77,109,.09); border: 1px solid rgba(255,125,146,.36); box-shadow: 0 14px 40px rgba(0,0,0,.22); }
@@ -437,46 +444,50 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
       </svg>
       <span class="brand-name">AIR BAND</span>
     </div>
-    <nav class="tabs" aria-label="Instrument wählen">
-      <button class="tab is-active" type="button" data-inst="theremin" aria-pressed="true" title="Theremin (Taste 1)">
+    <nav class="tabs" aria-label="Instrument wählen" data-i18n-aria="Instrument wählen">
+      <button class="tab is-active" type="button" data-inst="theremin" aria-pressed="true" title="Theremin (Taste 1)" data-i18n-title="Theremin (Taste 1)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M9 21h6"/><path d="M8.5 6.5a5 5 0 0 1 0 4M15.5 6.5a5 5 0 0 0 0 4"/><path d="M5.5 4.5a8.5 8.5 0 0 1 0 8M18.5 4.5a8.5 8.5 0 0 0 0 8"/><circle cx="12" cy="7" r="1.6" fill="currentColor" stroke="none"/></svg>
         <span>Theremin</span><kbd>1</kbd>
       </button>
-      <button class="tab" type="button" data-inst="drums" aria-pressed="false" title="Drums (Taste 2)">
+      <button class="tab" type="button" data-inst="drums" aria-pressed="false" title="Drums (Taste 2)" data-i18n-title="Drums (Taste 2)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="9" rx="7.5" ry="3"/><path d="M4.5 9v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V9"/><path d="M6 21l3-5M18 21l-3-5M8 5.5l3 2M16 5.5l-3 2"/></svg>
         <span>Drums</span><kbd>2</kbd>
       </button>
-      <button class="tab" type="button" data-inst="harp" aria-pressed="false" title="Luft-Harfe (Taste 3)">
+      <button class="tab" type="button" data-inst="harp" aria-pressed="false" title="Luft-Harfe (Taste 3)" data-i18n-title="Luft-Harfe (Taste 3)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20C5 10 10 4 19 4v16H5z"/><path d="M9 20V8M13 20V6M17 20V5"/></svg>
-        <span>Harfe</span><kbd>3</kbd>
+        <span data-i18n="Harfe">Harfe</span><kbd>3</kbd>
       </button>
-      <button class="tab" type="button" data-inst="piano" aria-pressed="false" title="Luft-Klavier (Taste 4)">
+      <button class="tab" type="button" data-inst="piano" aria-pressed="false" title="Luft-Klavier (Taste 4)" data-i18n-title="Luft-Klavier (Taste 4)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14M12 5v14M16.5 5v14"/><path d="M7.5 5v6M12 5v6M16.5 5v6" stroke-width="2.4"/></svg>
-        <span>Klavier</span><kbd>4</kbd>
+        <span data-i18n="Klavier">Klavier</span><kbd>4</kbd>
       </button>
-      <button class="tab" type="button" data-inst="chords" aria-pressed="false" title="Akkord-Pad (Taste 5)">
+      <button class="tab" type="button" data-inst="chords" aria-pressed="false" title="Akkord-Pad (Taste 5)" data-i18n-title="Akkord-Pad (Taste 5)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="7" rx="1.5"/><rect x="9.5" y="4" width="5" height="7" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/><rect x="3" y="13" width="5" height="7" rx="1.5"/><rect x="9.5" y="13" width="5" height="7" rx="1.5"/><rect x="16" y="13" width="5" height="7" rx="1.5"/></svg>
-        <span>Akkorde</span><kbd>5</kbd>
+        <span data-i18n="Akkorde">Akkorde</span><kbd>5</kbd>
       </button>
-      <button class="tab" type="button" data-inst="looper" aria-pressed="false" title="Beat-Loop (Taste 6)">
+      <button class="tab" type="button" data-inst="looper" aria-pressed="false" title="Beat-Loop (Taste 6)" data-i18n-title="Beat-Loop (Taste 6)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="4" height="4.5" rx="1"/><rect x="8.2" y="4.5" width="4" height="4.5" rx="1" fill="currentColor"/><rect x="13.4" y="4.5" width="4" height="4.5" rx="1"/><rect x="18.6" y="4.5" width="2.4" height="4.5" rx="1"/><rect x="3" y="15" width="4" height="4.5" rx="1"/><rect x="8.2" y="15" width="4" height="4.5" rx="1"/><rect x="13.4" y="15" width="4" height="4.5" rx="1" fill="currentColor"/><rect x="18.6" y="15" width="2.4" height="4.5" rx="1"/></svg>
         <span>Looper</span><kbd>6</kbd>
       </button>
-      <button class="tab" type="button" data-inst="synth" aria-pressed="false" title="Pinch-Synth (Taste 7)">
+      <button class="tab" type="button" data-inst="synth" aria-pressed="false" title="Pinch-Synth (Taste 7)" data-i18n-title="Pinch-Synth (Taste 7)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3.4"/><circle cx="16" cy="7" r="3.4"/><path d="M8 10.4c0 2.3 1.6 3.3 4 3.3s4-1 4-3.3"/><path d="M3 19.5c1.6 0 1.6-2.4 3.2-2.4s1.6 2.4 3.2 2.4 1.6-2.4 3.2-2.4 1.6 2.4 3.2 2.4 1.6-2.4 3.2-2.4 1.2 1.8 2 2.3"/></svg>
         <span>Synth</span><kbd>7</kbd>
       </button>
     </nav>
     <div class="top-meta">
-      <button id="tutorialBtn" class="perf-toggle" type="button" aria-label="Tutorial öffnen" title="Tutorial (Taste H)">
+      <div class="lang-switch" role="group" aria-label="Sprache wählen" data-i18n-aria="Sprache wählen">
+        <button type="button" data-lang="de" aria-pressed="true" title="Deutsch">DE</button>
+        <button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+      </div>
+      <button id="tutorialBtn" class="perf-toggle" type="button" aria-label="Tutorial öffnen" data-i18n-aria="Tutorial öffnen" title="Tutorial (Taste H)" data-i18n-title="Tutorial (Taste H)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.2 1.8c0 1.7-2 2.2-2 3.7"/><circle cx="12" cy="17.5" r=".6" fill="currentColor" stroke="none"/></svg>
         <span>Tutorial</span>
       </button>
-      <button id="settingsBtn" class="perf-toggle settings-toggle" type="button" aria-haspopup="dialog" aria-controls="settingsPanel" aria-expanded="false" aria-label="Einstellungen öffnen" title="Einstellungen (Taste E)">
+      <button id="settingsBtn" class="perf-toggle settings-toggle" type="button" aria-haspopup="dialog" aria-controls="settingsPanel" aria-expanded="false" aria-label="Einstellungen öffnen" data-i18n-aria="Einstellungen öffnen" title="Einstellungen (Taste E)" data-i18n-title="Einstellungen (Taste E)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
         <span>Setup</span>
       </button>
-      <button id="perfToggle" class="perf-toggle" type="button" aria-pressed="false" aria-controls="perfHud" aria-label="Performance-HUD ein- oder ausblenden" title="Performance-HUD ein-/ausblenden (Taste F)">
+      <button id="perfToggle" class="perf-toggle" type="button" aria-pressed="false" aria-controls="perfHud" aria-label="Performance-HUD ein- oder ausblenden" data-i18n-aria="Performance-HUD ein- oder ausblenden" title="Performance-HUD ein-/ausblenden (Taste F)" data-i18n-title="Performance-HUD ein-/ausblenden (Taste F)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-7 4.5 14 2.5-7H21"/></svg>
         <span>Perf</span>
       </button>
@@ -484,8 +495,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
     </div>
   </header>
 
-  <main id="stage" tabindex="-1" aria-label="Spielfeld">
-    <section id="stageInfo" aria-label="Status und Anleitung">
+  <main id="stage" tabindex="-1" aria-label="Spielfeld" data-i18n-aria="Spielfeld">
+    <section id="stageInfo" aria-label="Status und Anleitung" data-i18n-aria="Status und Anleitung">
       <div id="hud" class="glass" aria-live="off">
         <div class="hud-head"><span id="hudLabel">THEREMIN</span><span id="hudState">BEREIT</span></div>
         <div class="hud-body"><strong id="hudValue">—</strong><span id="hudSub">Rechte Hand zeigen</span></div>
@@ -497,37 +508,37 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
           <p id="guideText">Rechte Hand nach links/rechts für die Tonhöhe. Linke Hand nach oben/unten für die Lautstärke.</p>
           <p class="guide-sub" id="guideSub">Einrasten auf C-Moll-Pentatonik per Schalter oder Taste P.</p>
         </div>
-        <button id="pentaToggle" class="penta-toggle" type="button" aria-pressed="true" title="Auf C-Moll-Pentatonik einrasten (Taste P)">
+        <button id="pentaToggle" class="penta-toggle" type="button" aria-pressed="true" title="Auf C-Moll-Pentatonik einrasten (Taste P)" data-i18n-title="Auf C-Moll-Pentatonik einrasten (Taste P)">
           <span class="switch-dot" aria-hidden="true"></span><span id="pentaLabel">Pentatonik an</span>
         </button>
       </div>
     </section>
   </main>
 
-  <section id="deck" aria-label="Klangregler">
+  <section id="deck" aria-label="Klangregler" data-i18n-aria="Klangregler">
     <div class="deck-inner">
       <div class="controls">
         <div class="control">
-          <div class="control-head"><label for="volume">Lautstärke</label><output id="volumeOut" for="volume">72 %</output></div>
-          <input type="range" id="volume" min="0" max="100" step="1" value="72" aria-label="Lautstärke">
+          <div class="control-head"><label for="volume" data-i18n="Lautstärke">Lautstärke</label><output id="volumeOut" for="volume">72 %</output></div>
+          <input type="range" id="volume" min="0" max="100" step="1" value="72" aria-label="Lautstärke" data-i18n-aria="Lautstärke">
         </div>
         <div class="control">
-          <div class="control-head"><label for="reverb">Hall</label><output id="reverbOut" for="reverb">35 %</output></div>
-          <input type="range" id="reverb" min="0" max="100" step="1" value="35" aria-label="Hall">
+          <div class="control-head"><label for="reverb" data-i18n="Hall">Hall</label><output id="reverbOut" for="reverb">35 %</output></div>
+          <input type="range" id="reverb" min="0" max="100" step="1" value="35" aria-label="Hall" data-i18n-aria="Hall">
         </div>
         <div class="control">
-          <div class="control-head"><label for="sensitivity">Empfindlichkeit</label><output id="sensitivityOut" for="sensitivity">55 %</output></div>
-          <input type="range" id="sensitivity" min="0" max="100" step="1" value="55" aria-label="Empfindlichkeit">
+          <div class="control-head"><label for="sensitivity" data-i18n="Empfindlichkeit">Empfindlichkeit</label><output id="sensitivityOut" for="sensitivity">55 %</output></div>
+          <input type="range" id="sensitivity" min="0" max="100" step="1" value="55" aria-label="Empfindlichkeit" data-i18n-aria="Empfindlichkeit">
         </div>
       </div>
       <canvas id="wave" aria-hidden="true"></canvas>
     </div>
   </section>
 
-  <aside id="perfHud" class="perf-hud" aria-label="Performance-Werte" data-mode="idle" title="Kamera: verarbeitete Kamerabilder pro Sekunde (Tracking). Inferenz: mittlere Dauer der Handerkennung. Audio: geschätzte Ausgabe-Latenz (baseLatency + outputLatency)." hidden>
+  <aside id="perfHud" class="perf-hud" aria-label="Performance-Werte" data-i18n-aria="Performance-Werte" data-mode="idle" title="Kamera: verarbeitete Kamerabilder pro Sekunde (Tracking). Inferenz: mittlere Dauer der Handerkennung. Audio: geschätzte Ausgabe-Latenz (baseLatency + outputLatency)." data-i18n-title="Kamera: verarbeitete Kamerabilder pro Sekunde (Tracking). Inferenz: mittlere Dauer der Handerkennung. Audio: geschätzte Ausgabe-Latenz (baseLatency + outputLatency)." hidden>
     <div class="perf-head"><span>Perf</span><span class="perf-mode"><i aria-hidden="true"></i><span id="perfMode">Bereit</span></span></div>
-    <div class="perf-row"><span>Kamera</span><b id="perfCam">–</b></div>
-    <div class="perf-row"><span>Inferenz</span><b id="perfInfer">–</b></div>
+    <div class="perf-row"><span data-i18n="Kamera">Kamera</span><b id="perfCam">–</b></div>
+    <div class="perf-row"><span data-i18n="Inferenz">Inferenz</span><b id="perfInfer">–</b></div>
     <div class="perf-row"><span>Audio</span><b id="perfAudio">–</b></div>
   </aside>
 
@@ -535,36 +546,36 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   <section id="settingsPanel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1" hidden>
     <header class="settings-head">
       <div>
-        <p class="settings-kicker">AIR BAND · KONFIGURATION</p>
-        <h2 id="settingsTitle">Einstellungen</h2>
+        <p class="settings-kicker" data-i18n="AIR BAND · KONFIGURATION">AIR BAND · KONFIGURATION</p>
+        <h2 id="settingsTitle" data-i18n="Einstellungen">Einstellungen</h2>
       </div>
-      <button id="settingsClose" class="settings-close" type="button" aria-label="Einstellungen schließen">
+      <button id="settingsClose" class="settings-close" type="button" aria-label="Einstellungen schließen" data-i18n-aria="Einstellungen schließen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </header>
     <div class="settings-body">
       <section class="settings-group" aria-labelledby="settingsSoundTitle">
-        <div class="settings-group-head"><h3 id="settingsSoundTitle">Klang</h3><span>Audio-Engine</span></div>
+        <div class="settings-group-head"><h3 id="settingsSoundTitle" data-i18n="Klang">Klang</h3><span data-i18n="Audio-Engine">Audio-Engine</span></div>
         <div class="settings-grid">
           <div class="control">
-            <div class="control-head"><label for="setVolume">Lautstärke</label><output id="setVolumeOut" for="setVolume">72 %</output></div>
-            <input type="range" id="setVolume" min="0" max="100" step="1" value="72" aria-label="Lautstärke">
+            <div class="control-head"><label for="setVolume" data-i18n="Lautstärke">Lautstärke</label><output id="setVolumeOut" for="setVolume">72 %</output></div>
+            <input type="range" id="setVolume" min="0" max="100" step="1" value="72" aria-label="Lautstärke" data-i18n-aria="Lautstärke">
           </div>
           <div class="control">
-            <div class="control-head"><label for="setReverb">Hall</label><output id="setReverbOut" for="setReverb">35 %</output></div>
-            <input type="range" id="setReverb" min="0" max="100" step="1" value="35" aria-label="Hall">
+            <div class="control-head"><label for="setReverb" data-i18n="Hall">Hall</label><output id="setReverbOut" for="setReverb">35 %</output></div>
+            <input type="range" id="setReverb" min="0" max="100" step="1" value="35" aria-label="Hall" data-i18n-aria="Hall">
           </div>
           <div class="control">
-            <div class="control-head"><label for="setTone">Höhen</label><output id="setToneOut" for="setTone">0 dB</output></div>
-            <input type="range" id="setTone" min="-12" max="12" step="1" value="0" aria-label="Höhen in Dezibel">
+            <div class="control-head"><label for="setTone" data-i18n="Höhen">Höhen</label><output id="setToneOut" for="setTone">0 dB</output></div>
+            <input type="range" id="setTone" min="-12" max="12" step="1" value="0" aria-label="Höhen in Dezibel" data-i18n-aria="Höhen in Dezibel">
           </div>
           <div class="control">
-            <div class="control-head"><label for="setVibrato">Theremin-Vibrato</label><output id="setVibratoOut" for="setVibrato">50 %</output></div>
-            <input type="range" id="setVibrato" min="0" max="100" step="1" value="50" aria-label="Theremin-Vibrato">
+            <div class="control-head"><label for="setVibrato" data-i18n="Theremin-Vibrato">Theremin-Vibrato</label><output id="setVibratoOut" for="setVibrato">50 %</output></div>
+            <input type="range" id="setVibrato" min="0" max="100" step="1" value="50" aria-label="Theremin-Vibrato" data-i18n-aria="Theremin-Vibrato">
           </div>
         </div>
         <div class="settings-row">
-          <div class="settings-row-copy"><span class="settings-row-title" id="setOctaveTitle">Theremin-Oktavlage</span><span class="settings-row-desc">Tonhöhenbereich des Theremins. Die Pentatonik folgt der Lage.</span></div>
+          <div class="settings-row-copy"><span class="settings-row-title" id="setOctaveTitle" data-i18n="Theremin-Oktavlage">Theremin-Oktavlage</span><span class="settings-row-desc" data-i18n="Tonhöhenbereich des Theremins. Die Pentatonik folgt der Lage.">Tonhöhenbereich des Theremins. Die Pentatonik folgt der Lage.</span></div>
           <div class="seg" id="setOctave" role="group" aria-labelledby="setOctaveTitle">
             <button type="button" data-value="low" aria-pressed="false">C2–C5</button>
             <button type="button" data-value="mid" aria-pressed="true">C3–C6</button>
@@ -573,17 +584,17 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
         </div>
       </section>
       <section class="settings-group" aria-labelledby="settingsControlTitle">
-        <div class="settings-group-head"><h3 id="settingsControlTitle">Steuerung &amp; Kamera</h3><span>Eingabe</span></div>
+        <div class="settings-group-head"><h3 id="settingsControlTitle" data-i18n="Steuerung &amp; Kamera">Steuerung &amp; Kamera</h3><span data-i18n="Eingabe">Eingabe</span></div>
         <div class="control">
-          <div class="control-head"><label for="setSensitivity">Empfindlichkeit</label><output id="setSensitivityOut" for="setSensitivity">55 %</output></div>
-          <input type="range" id="setSensitivity" min="0" max="100" step="1" value="55" aria-label="Empfindlichkeit">
+          <div class="control-head"><label for="setSensitivity" data-i18n="Empfindlichkeit">Empfindlichkeit</label><output id="setSensitivityOut" for="setSensitivity">55 %</output></div>
+          <input type="range" id="setSensitivity" min="0" max="100" step="1" value="55" aria-label="Empfindlichkeit" data-i18n-aria="Empfindlichkeit">
         </div>
         <div class="settings-row">
-          <div class="settings-row-copy"><span class="settings-row-title">Pentatonik</span><span class="settings-row-desc">Rastet das Theremin auf C-Moll-Pentatonik ein (Taste P).</span></div>
+          <div class="settings-row-copy"><span class="settings-row-title" data-i18n="Pentatonik">Pentatonik</span><span class="settings-row-desc" data-i18n="Rastet das Theremin auf C-Moll-Pentatonik ein (Taste P).">Rastet das Theremin auf C-Moll-Pentatonik ein (Taste P).</span></div>
           <button id="setPenta" class="penta-toggle settings-switch" type="button" aria-pressed="true"><span class="switch-dot" aria-hidden="true"></span><span id="setPentaLabel">An</span></button>
         </div>
         <div class="settings-row">
-          <div class="settings-row-copy"><span class="settings-row-title" id="setQualityTitle">Kameraauflösung</span><span class="settings-row-desc">Wunschgröße beim Kamera-Start. Höher braucht mehr Leistung.</span></div>
+          <div class="settings-row-copy"><span class="settings-row-title" id="setQualityTitle" data-i18n="Kameraauflösung">Kameraauflösung</span><span class="settings-row-desc" data-i18n="Wunschgröße beim Kamera-Start. Höher braucht mehr Leistung.">Wunschgröße beim Kamera-Start. Höher braucht mehr Leistung.</span></div>
           <div class="seg" id="setQuality" role="group" aria-labelledby="setQualityTitle">
             <button type="button" data-value="360p" aria-pressed="false">640 × 360</button>
             <button type="button" data-value="720p" aria-pressed="true">1280 × 720</button>
@@ -591,38 +602,38 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
           </div>
         </div>
         <div class="settings-row">
-          <div class="settings-row-copy"><span class="settings-row-title">Performance-HUD</span><span class="settings-row-desc">Kamera-FPS, Inferenzzeit und Audio-Latenz einblenden (Taste F).</span></div>
+          <div class="settings-row-copy"><span class="settings-row-title" data-i18n="Performance-HUD">Performance-HUD</span><span class="settings-row-desc" data-i18n="Kamera-FPS, Inferenzzeit und Audio-Latenz einblenden (Taste F).">Kamera-FPS, Inferenzzeit und Audio-Latenz einblenden (Taste F).</span></div>
           <button id="setPerf" class="penta-toggle settings-switch" type="button" aria-pressed="false"><span class="switch-dot" aria-hidden="true"></span><span id="setPerfLabel">Aus</span></button>
         </div>
       </section>
       <section class="settings-group" aria-labelledby="settingsLookTitle">
-        <div class="settings-group-head"><h3 id="settingsLookTitle">Darstellung</h3><span>Bild &amp; Effekte</span></div>
+        <div class="settings-group-head"><h3 id="settingsLookTitle" data-i18n="Darstellung">Darstellung</h3><span data-i18n="Bild &amp; Effekte">Bild &amp; Effekte</span></div>
         <div class="settings-row">
-          <div class="settings-row-copy"><span class="settings-row-title" id="setParticlesTitle">Partikel</span><span class="settings-row-desc">Menge der Funken bei Treffern.</span></div>
+          <div class="settings-row-copy"><span class="settings-row-title" id="setParticlesTitle" data-i18n="Partikel">Partikel</span><span class="settings-row-desc" data-i18n="Menge der Funken bei Treffern.">Menge der Funken bei Treffern.</span></div>
           <div class="seg" id="setParticles" role="group" aria-labelledby="setParticlesTitle">
-            <button type="button" data-value="off" aria-pressed="false">Aus</button>
-            <button type="button" data-value="low" aria-pressed="false">Wenig</button>
+            <button type="button" data-value="off" aria-pressed="false" data-i18n="Aus">Aus</button>
+            <button type="button" data-value="low" aria-pressed="false" data-i18n="Wenig">Wenig</button>
             <button type="button" data-value="normal" aria-pressed="true">Normal</button>
-            <button type="button" data-value="high" aria-pressed="false">Viel</button>
+            <button type="button" data-value="high" aria-pressed="false" data-i18n="Viel">Viel</button>
           </div>
         </div>
         <div class="control">
-          <div class="control-head"><label for="setCamOpacity">Kamera-Deckkraft</label><output id="setCamOpacityOut" for="setCamOpacity">64 %</output></div>
-          <input type="range" id="setCamOpacity" min="0" max="100" step="1" value="64" aria-label="Deckkraft des Kamerabildes">
+          <div class="control-head"><label for="setCamOpacity" data-i18n="Kamera-Deckkraft">Kamera-Deckkraft</label><output id="setCamOpacityOut" for="setCamOpacity">64 %</output></div>
+          <input type="range" id="setCamOpacity" min="0" max="100" step="1" value="64" aria-label="Deckkraft des Kamerabildes" data-i18n-aria="Deckkraft des Kamerabildes">
         </div>
         <div class="settings-row">
-          <div class="settings-row-copy"><span class="settings-row-title">Hintergrund-Effekte</span><span class="settings-row-desc">Leuchtflächen, Staub und Wellen im Hintergrund.</span></div>
+          <div class="settings-row-copy"><span class="settings-row-title" data-i18n="Hintergrund-Effekte">Hintergrund-Effekte</span><span class="settings-row-desc" data-i18n="Leuchtflächen, Staub und Wellen im Hintergrund.">Leuchtflächen, Staub und Wellen im Hintergrund.</span></div>
           <button id="setAmbient" class="penta-toggle settings-switch" type="button" aria-pressed="true"><span class="switch-dot" aria-hidden="true"></span><span id="setAmbientLabel">An</span></button>
         </div>
         <div class="settings-row">
-          <div class="settings-row-copy"><span class="settings-row-title">Animationen reduzieren</span><span class="settings-row-desc">Weniger Partikel, keine Funken, ruhigerer Hintergrund.</span></div>
+          <div class="settings-row-copy"><span class="settings-row-title" data-i18n="Animationen reduzieren">Animationen reduzieren</span><span class="settings-row-desc" data-i18n="Weniger Partikel, keine Funken, ruhigerer Hintergrund.">Weniger Partikel, keine Funken, ruhigerer Hintergrund.</span></div>
           <button id="setMotion" class="penta-toggle settings-switch" type="button" aria-pressed="false"><span class="switch-dot" aria-hidden="true"></span><span id="setMotionLabel">Aus</span></button>
         </div>
       </section>
     </div>
     <footer class="settings-foot">
-      <button id="settingsReset" class="mini-btn" type="button">Zurücksetzen</button>
-      <button id="settingsDone" class="mini-btn solid" type="button">Fertig</button>
+      <button id="settingsReset" class="mini-btn" type="button" data-i18n="Zurücksetzen">Zurücksetzen</button>
+      <button id="settingsDone" class="mini-btn solid" type="button" data-i18n="Fertig">Fertig</button>
     </footer>
   </section>
 
@@ -633,7 +644,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
         <p class="tutorial-kicker">AIR BAND · TUTORIAL</p>
         <h2 id="tutorialTitle">Willkommen</h2>
       </div>
-      <button id="tutorialClose" class="tutorial-close" type="button" aria-label="Tutorial schließen">
+      <button id="tutorialClose" class="tutorial-close" type="button" aria-label="Tutorial schließen" data-i18n-aria="Tutorial schließen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </header>
@@ -646,7 +657,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
     <footer class="tutorial-foot">
       <span id="tutorialProgress" class="tutorial-progress">1 / 1</span>
       <div style="display:flex; gap:8px;">
-        <button id="tutorialPrev" class="mini-btn" type="button">Zurück</button>
+        <button id="tutorialPrev" class="mini-btn" type="button" data-i18n="Zurück">Zurück</button>
         <button id="tutorialNext" class="mini-btn solid" type="button">Weiter</button>
       </div>
     </footer>
@@ -660,85 +671,91 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   <section id="intro" class="intro" aria-labelledby="introTitle">
     <div class="intro-grid">
       <div class="hero">
-        <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Webcam-Instrument <span class="eyebrow-sep">/</span> Kein Tracking vor dem Start</p>
+        <div class="hero-top">
+          <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> <span data-i18n="Webcam-Instrument">Webcam-Instrument</span> <span class="eyebrow-sep">/</span> <span data-i18n="Kein Tracking vor dem Start">Kein Tracking vor dem Start</span></p>
+          <div class="lang-switch lang-switch-hero" role="group" aria-label="Sprache wählen" data-i18n-aria="Sprache wählen">
+            <button type="button" data-lang="de" aria-pressed="true" title="Deutsch">DE</button>
+            <button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+          </div>
+        </div>
         <h1 id="introTitle" class="hero-title"><span>AIR</span><span class="grad">BAND</span></h1>
-        <p class="hero-lead">Sieben Instrumente. Zwei Hände. <em>Kein Berühren.</em></p>
-        <p class="hero-copy">Werde selbst zum Instrument: Steuere Theremin, Drums, Luft-Harfe, Luft-Klavier, Akkord-Pad, Beat-Loop und Pinch-Synth mit deinen Händen vor der Kamera oder mit Maus und Touch. Alles klingt und leuchtet direkt in deinem Browser.</p>
+        <p class="hero-lead"><span data-i18n="Sieben Instrumente. Zwei Hände.">Sieben Instrumente. Zwei Hände.</span> <em data-i18n="Kein Berühren.">Kein Berühren.</em></p>
+        <p class="hero-copy" data-i18n="Werde selbst zum Instrument: Steuere Theremin, Drums, Luft-Harfe, Luft-Klavier, Akkord-Pad, Beat-Loop und Pinch-Synth mit deinen Händen vor der Kamera oder mit Maus und Touch. Alles klingt und leuchtet direkt in deinem Browser.">Werde selbst zum Instrument: Steuere Theremin, Drums, Luft-Harfe, Luft-Klavier, Akkord-Pad, Beat-Loop und Pinch-Synth mit deinen Händen vor der Kamera oder mit Maus und Touch. Alles klingt und leuchtet direkt in deinem Browser.</p>
         <div class="start-area">
           <div id="startActions" class="start-actions">
-            <button id="startBtn" class="cta" type="button"><span id="startBtnLabel">Konsole starten</span><span class="cta-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-            <button id="noCamBtn" class="text-link" type="button">Ohne Kamera spielen <span aria-hidden="true">→</span></button>
-            <button id="introTutorialBtn" class="text-link" type="button">Tutorial <span aria-hidden="true">→</span></button>
-            <button id="introSettingsBtn" class="text-link" type="button">Einstellungen <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
+            <button id="startBtn" class="cta" type="button"><span id="startBtnLabel" data-i18n="Konsole starten">Konsole starten</span><span class="cta-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+            <button id="noCamBtn" class="text-link" type="button"><span data-i18n="Ohne Kamera spielen">Ohne Kamera spielen</span> <span aria-hidden="true">→</span></button>
+            <button id="introTutorialBtn" class="text-link" type="button"><span data-i18n="Tutorial">Tutorial</span> <span aria-hidden="true">→</span></button>
+            <button id="introSettingsBtn" class="text-link" type="button"><span data-i18n="Einstellungen">Einstellungen</span> <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
           </div>
           <div id="loadBox" class="load-box" hidden aria-live="polite">
             <div class="load-head"><span class="spinner" aria-hidden="true"></span><strong id="loadTitle">Konsole wird vorbereitet</strong><span id="loadPct">0 %</span></div>
             <div class="load-bar" aria-hidden="true"><i id="loadBarFill"></i></div>
             <ol class="load-steps">
-              <li data-step="0"><span>01</span> Kamera öffnen</li>
-              <li data-step="1"><span>02</span> Handmodell laden</li>
-              <li data-step="2"><span>03</span> Tracking starten</li>
+              <li data-step="0"><span class="step-no">01</span> <span data-i18n="Kamera öffnen">Kamera öffnen</span></li>
+              <li data-step="1"><span class="step-no">02</span> <span data-i18n="Handmodell laden">Handmodell laden</span></li>
+              <li data-step="2"><span class="step-no">03</span> <span data-i18n="Tracking starten">Tracking starten</span></li>
             </ol>
           </div>
           <div id="startError" class="start-error" role="alert" hidden>
             <div class="error-icon" aria-hidden="true">!</div>
             <div><strong id="errTitle">Start fehlgeschlagen</strong><p id="errText"></p></div>
-            <div class="error-actions"><button id="retryBtn" class="mini-btn solid" type="button">Erneut versuchen</button><button id="fallbackBtn" class="mini-btn" type="button">Mit Maus &amp; Touch spielen</button></div>
+            <div class="error-actions"><button id="retryBtn" class="mini-btn solid" type="button" data-i18n="Erneut versuchen">Erneut versuchen</button><button id="fallbackBtn" class="mini-btn" type="button" data-i18n="Mit Maus &amp; Touch spielen">Mit Maus &amp; Touch spielen</button></div>
           </div>
-          <p class="privacy"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Kamera und Klang bleiben lokal. Kein Upload, kein Konto.</span></p>
+          <p class="privacy"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span data-i18n="Kamera und Klang bleiben lokal. Kein Upload, kein Konto.">Kamera und Klang bleiben lokal. Kein Upload, kein Konto.</span></p>
         </div>
       </div>
 
-      <aside class="lineup" aria-label="Instrumente">
-        <div class="lineup-head"><span>Das Programm</span><span class="lineup-rule" aria-hidden="true"></span><span>01—07</span></div>
-        <div class="acts" role="group" aria-label="Start-Instrument wählen">
+      <aside class="lineup" aria-label="Instrumente" data-i18n-aria="Instrumente">
+        <div class="lineup-head"><span data-i18n="Das Programm">Das Programm</span><span class="lineup-rule" aria-hidden="true"></span><span>01—07</span></div>
+        <div class="acts" role="group" aria-label="Start-Instrument wählen" data-i18n-aria="Start-Instrument wählen">
           <button class="act is-active" type="button" data-inst="theremin" aria-pressed="true" style="--act-color:#ff5aa8">
             <span class="act-no">01</span>
             <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M9 21h6"/><path d="M8.5 6.5a5 5 0 0 1 0 4M15.5 6.5a5 5 0 0 0 0 4"/><path d="M5.5 4.5a8.5 8.5 0 0 1 0 8M18.5 4.5a8.5 8.5 0 0 0 0 8"/><circle cx="12" cy="7" r="1.6" fill="currentColor" stroke="none"/></svg></span>
-            <span class="act-body"><span class="act-name">Theremin</span><span class="act-desc">Rechte Hand: Tonhöhe. Linke Hand: Lautstärke.</span></span>
+            <span class="act-body"><span class="act-name">Theremin</span><span class="act-desc" data-i18n="Rechte Hand: Tonhöhe. Linke Hand: Lautstärke.">Rechte Hand: Tonhöhe. Linke Hand: Lautstärke.</span></span>
             <span class="act-key"><kbd>1</kbd></span>
           </button>
           <button class="act" type="button" data-inst="drums" aria-pressed="false" style="--act-color:#ffb045">
             <span class="act-no">02</span>
             <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="9" rx="7.5" ry="3"/><path d="M4.5 9v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V9"/><path d="M6 21l3-5M18 21l-3-5M8 5.5l3 2M16 5.5l-3 2"/></svg></span>
-            <span class="act-body"><span class="act-name">Drums</span><span class="act-desc">Zeigefinger schnell nach unten ziehen – sechs Pads.</span></span>
+            <span class="act-body"><span class="act-name">Drums</span><span class="act-desc" data-i18n="Zeigefinger schnell nach unten ziehen – sechs Pads.">Zeigefinger schnell nach unten ziehen – sechs Pads.</span></span>
             <span class="act-key"><kbd>2</kbd></span>
           </button>
           <button class="act" type="button" data-inst="harp" aria-pressed="false" style="--act-color:#48e6ff">
             <span class="act-no">03</span>
             <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20C5 10 10 4 19 4v16H5z"/><path d="M9 20V8M13 20V6M17 20V5"/></svg></span>
-            <span class="act-body"><span class="act-name">Luft-Harfe</span><span class="act-desc">Hand durch die Saiten streichen – 13 Töne.</span></span>
+            <span class="act-body"><span class="act-name" data-i18n="Luft-Harfe">Luft-Harfe</span><span class="act-desc" data-i18n="Hand durch die Saiten streichen – 13 Töne.">Hand durch die Saiten streichen – 13 Töne.</span></span>
             <span class="act-key"><kbd>3</kbd></span>
           </button>
           <button class="act" type="button" data-inst="piano" aria-pressed="false" style="--act-color:#7cf5b0">
             <span class="act-no">04</span>
             <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14M12 5v14M16.5 5v14"/><path d="M7.5 5v6M12 5v6M16.5 5v6" stroke-width="2.4"/></svg></span>
-            <span class="act-body"><span class="act-name">Luft-Klavier</span><span class="act-desc">Zeigefinger senken oder Taste antippen – zwei Oktaven.</span></span>
+            <span class="act-body"><span class="act-name" data-i18n="Luft-Klavier">Luft-Klavier</span><span class="act-desc" data-i18n="Zeigefinger senken oder Taste antippen – zwei Oktaven.">Zeigefinger senken oder Taste antippen – zwei Oktaven.</span></span>
             <span class="act-key"><kbd>4</kbd></span>
           </button>
           <button class="act" type="button" data-inst="chords" aria-pressed="false" style="--act-color:#c08bff">
             <span class="act-no">05</span>
             <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="7" rx="1.5"/><rect x="9.5" y="4" width="5" height="7" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/><rect x="3" y="13" width="5" height="7" rx="1.5"/><rect x="9.5" y="13" width="5" height="7" rx="1.5"/><rect x="16" y="13" width="5" height="7" rx="1.5"/></svg></span>
-            <span class="act-body"><span class="act-name">Akkord-Pad</span><span class="act-desc">Sechs Flächen antippen – weiche Akkorde, auch mit beiden Händen.</span></span>
+            <span class="act-body"><span class="act-name" data-i18n="Akkord-Pad">Akkord-Pad</span><span class="act-desc" data-i18n="Sechs Flächen antippen – weiche Akkorde, auch mit beiden Händen.">Sechs Flächen antippen – weiche Akkorde, auch mit beiden Händen.</span></span>
             <span class="act-key"><kbd>5</kbd></span>
           </button>
           <button class="act" type="button" data-inst="looper" aria-pressed="false" style="--act-color:#c8ff4d">
             <span class="act-no">06</span>
             <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="4" height="4.5" rx="1"/><rect x="8.2" y="4.5" width="4" height="4.5" rx="1" fill="currentColor"/><rect x="13.4" y="4.5" width="4" height="4.5" rx="1"/><rect x="18.6" y="4.5" width="2.4" height="4.5" rx="1"/><rect x="3" y="15" width="4" height="4.5" rx="1"/><rect x="8.2" y="15" width="4" height="4.5" rx="1"/><rect x="13.4" y="15" width="4" height="4.5" rx="1" fill="currentColor"/><rect x="18.6" y="15" width="2.4" height="4.5" rx="1"/></svg></span>
-            <span class="act-body"><span class="act-name">Beat-Loop</span><span class="act-desc">Schritte im Raster setzen – vier Spuren, acht Schritte, ein Groove.</span></span>
+            <span class="act-body"><span class="act-name" data-i18n="Beat-Loop">Beat-Loop</span><span class="act-desc" data-i18n="Schritte im Raster setzen – vier Spuren, acht Schritte, ein Groove.">Schritte im Raster setzen – vier Spuren, acht Schritte, ein Groove.</span></span>
             <span class="act-key"><kbd>6</kbd></span>
           </button>
           <button class="act" type="button" data-inst="synth" aria-pressed="false" style="--act-color:#ff6b57">
             <span class="act-no">07</span>
             <span class="act-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3.4"/><circle cx="16" cy="7" r="3.4"/><path d="M8 10.4c0 2.3 1.6 3.3 4 3.3s4-1 4-3.3"/><path d="M3 19.5c1.6 0 1.6-2.4 3.2-2.4s1.6 2.4 3.2 2.4 1.6-2.4 3.2-2.4 1.6 2.4 3.2 2.4 1.6-2.4 3.2-2.4 1.2 1.8 2 2.3"/></svg></span>
-            <span class="act-body"><span class="act-name">Pinch-Synth</span><span class="act-desc">Daumen und Zeigefinger zusammendrücken – Tonhöhe und Filter mit der Hand.</span></span>
+            <span class="act-body"><span class="act-name" data-i18n="Pinch-Synth">Pinch-Synth</span><span class="act-desc" data-i18n="Daumen und Zeigefinger zusammendrücken – Tonhöhe und Filter mit der Hand.">Daumen und Zeigefinger zusammendrücken – Tonhöhe und Filter mit der Hand.</span></span>
             <span class="act-key"><kbd>7</kbd></span>
           </button>
         </div>
-        <div class="lineup-foot"><span>Kopfhörer klingen besser.</span><span aria-hidden="true">···</span></div>
+        <div class="lineup-foot"><span data-i18n="Kopfhörer klingen besser.">Kopfhörer klingen besser.</span><span aria-hidden="true">···</span></div>
       </aside>
     </div>
-    <footer class="intro-foot"><span>MediaPipe Hand Landmarker 0.10.21 · Web Audio API</span><span>Perf-HUD: Taste F oder ?perf=1</span><span>Läuft lokal in deinem Browser</span></footer>
+    <footer class="intro-foot"><span>MediaPipe Hand Landmarker 0.10.21 · Web Audio API</span><span data-i18n="Perf-HUD: Taste F oder ?perf=1">Perf-HUD: Taste F oder ?perf=1</span><span data-i18n="Läuft lokal in deinem Browser">Läuft lokal in deinem Browser</span></footer>
   </section>
 </div>
 <script type="module">
@@ -751,14 +768,287 @@ const MP_BUNDLE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER
 const MP_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`;
 const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 
+/* ---------- Sprache: Deutsch (Standard) und Englisch ---------- */
+const LANG_KEY = 'airband.lang.v1';
+function loadLang() { try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'de'; } catch (err) { return 'de'; } }
+let LANG = loadLang();
+const META_DESC_DE = 'AIR BAND – Theremin, Drums, Luft-Harfe, Luft-Klavier, Akkord-Pad, Beat-Loop und Pinch-Synth, gespielt mit deinen Händen vor der Webcam. Läuft lokal im Browser.';
+const META_DESC_EN = 'AIR BAND – theremin, drums, air harp, air piano, chord pad, beat loop and pinch synth, played with your hands in front of the webcam. Runs locally in your browser.';
+const EN = {
+  'AIR BAND — Spiel deine Hände': 'AIR BAND — Play with your hands',
+  'Sprache wählen': 'Choose language',
+  'Sprache auf Englisch umgestellt.': 'Language switched to English.',
+  'Sprache auf Deutsch umgestellt.': 'Language switched to German.',
+  'Instrument wählen': 'Choose instrument',
+  'Theremin (Taste 1)': 'Theremin (key 1)',
+  'Drums (Taste 2)': 'Drums (key 2)',
+  'Luft-Harfe (Taste 3)': 'Air Harp (key 3)',
+  'Luft-Klavier (Taste 4)': 'Air Piano (key 4)',
+  'Akkord-Pad (Taste 5)': 'Chord Pad (key 5)',
+  'Beat-Loop (Taste 6)': 'Beat Loop (key 6)',
+  'Pinch-Synth (Taste 7)': 'Pinch Synth (key 7)',
+  'Harfe': 'Harp',
+  'Klavier': 'Piano',
+  'Akkorde': 'Chords',
+  'Luft-Harfe': 'Air Harp',
+  'Luft-Klavier': 'Air Piano',
+  'Akkord-Pad': 'Chord Pad',
+  'Beat-Loop': 'Beat Loop',
+  'Pinch-Synth': 'Pinch Synth',
+  'Tutorial öffnen': 'Open tutorial',
+  'Tutorial schließen': 'Close tutorial',
+  'Tutorial (Taste H)': 'Tutorial (key H)',
+  'Tutorial': 'Tutorial',
+  'Einstellungen öffnen': 'Open settings',
+  'Einstellungen schließen': 'Close settings',
+  'Einstellungen (Taste E)': 'Settings (key E)',
+  'Einstellungen': 'Settings',
+  'Performance-HUD ein- oder ausblenden': 'Show or hide the performance HUD',
+  'Performance-HUD ein-/ausblenden (Taste F)': 'Show/hide performance HUD (key F)',
+  'Performance-HUD': 'Performance HUD',
+  'Spielfeld': 'Play field',
+  'Status und Anleitung': 'Status and guide',
+  'Auf C-Moll-Pentatonik einrasten (Taste P)': 'Snap to C minor pentatonic (key P)',
+  'Klangregler': 'Sound controls',
+  'Lautstärke': 'Volume',
+  'Hall': 'Reverb',
+  'Empfindlichkeit': 'Sensitivity',
+  'Performance-Werte': 'Performance values',
+  'Kamera: verarbeitete Kamerabilder pro Sekunde (Tracking). Inferenz: mittlere Dauer der Handerkennung. Audio: geschätzte Ausgabe-Latenz (baseLatency + outputLatency).': 'Camera: processed camera frames per second (tracking). Inference: average hand detection time. Audio: estimated output latency (baseLatency + outputLatency).',
+  'Kamera': 'Camera',
+  'Inferenz': 'Inference',
+  'AIR BAND · KONFIGURATION': 'AIR BAND · CONFIGURATION',
+  'Klang': 'Sound',
+  'Audio-Engine': 'Audio engine',
+  'Höhen': 'Treble',
+  'Höhen in Dezibel': 'Treble in decibels',
+  'Theremin-Vibrato': 'Theremin vibrato',
+  'Theremin-Oktavlage': 'Theremin octave range',
+  'Tonhöhenbereich des Theremins. Die Pentatonik folgt der Lage.': 'Pitch range of the theremin. The pentatonic scale follows this range.',
+  'Steuerung & Kamera': 'Controls & camera',
+  'Eingabe': 'Input',
+  'Pentatonik': 'Pentatonic',
+  'Rastet das Theremin auf C-Moll-Pentatonik ein (Taste P).': 'Snaps the theremin to C minor pentatonic (key P).',
+  'Kameraauflösung': 'Camera resolution',
+  'Wunschgröße beim Kamera-Start. Höher braucht mehr Leistung.': 'Requested size when the camera starts. A higher size needs more power.',
+  'Kamera-FPS, Inferenzzeit und Audio-Latenz einblenden (Taste F).': 'Show camera FPS, inference time and audio latency (key F).',
+  'Darstellung': 'Display',
+  'Bild & Effekte': 'Image & effects',
+  'Partikel': 'Particles',
+  'Menge der Funken bei Treffern.': 'Amount of sparks on hits.',
+  'Aus': 'Off',
+  'An': 'On',
+  'Wenig': 'Low',
+  'Viel': 'High',
+  'Kamera-Deckkraft': 'Camera opacity',
+  'Deckkraft des Kamerabildes': 'Opacity of the camera image',
+  'Hintergrund-Effekte': 'Background effects',
+  'Leuchtflächen, Staub und Wellen im Hintergrund.': 'Glow areas, dust and waves in the background.',
+  'Animationen reduzieren': 'Reduce animations',
+  'Weniger Partikel, keine Funken, ruhigerer Hintergrund.': 'Fewer particles, no sparks, a calmer background.',
+  'Zurücksetzen': 'Reset',
+  'Fertig': 'Done',
+  'Weiter': 'Next',
+  'Zurück': 'Back',
+  'Webcam-Instrument': 'Webcam instrument',
+  'Kein Tracking vor dem Start': 'No tracking before you start',
+  'Sieben Instrumente. Zwei Hände.': 'Seven instruments. Two hands.',
+  'Kein Berühren.': 'No touching.',
+  'Werde selbst zum Instrument: Steuere Theremin, Drums, Luft-Harfe, Luft-Klavier, Akkord-Pad, Beat-Loop und Pinch-Synth mit deinen Händen vor der Kamera oder mit Maus und Touch. Alles klingt und leuchtet direkt in deinem Browser.': 'Become the instrument: control theremin, drums, air harp, air piano, chord pad, beat loop and pinch synth with your hands in front of the camera or with mouse and touch. Everything sounds and lights up right in your browser.',
+  'Ohne Kamera spielen': 'Play without camera',
+  'Konsole starten': 'Start console',
+  'Kamera öffnen': 'Open camera',
+  'Handmodell laden': 'Load hand model',
+  'Tracking starten': 'Start tracking',
+  'Erneut versuchen': 'Try again',
+  'Mit Maus & Touch spielen': 'Play with mouse & touch',
+  'Kamera und Klang bleiben lokal. Kein Upload, kein Konto.': 'Camera and sound stay local. No upload, no account.',
+  'Instrumente': 'Instruments',
+  'Das Programm': 'The line-up',
+  'Start-Instrument wählen': 'Choose start instrument',
+  'Rechte Hand: Tonhöhe. Linke Hand: Lautstärke.': 'Right hand: pitch. Left hand: volume.',
+  'Zeigefinger schnell nach unten ziehen – sechs Pads.': 'Pull your index finger down fast – six pads.',
+  'Hand durch die Saiten streichen – 13 Töne.': 'Sweep your hand through the strings – 13 notes.',
+  'Zeigefinger senken oder Taste antippen – zwei Oktaven.': 'Lower your index finger or tap a key – two octaves.',
+  'Sechs Flächen antippen – weiche Akkorde, auch mit beiden Händen.': 'Tap six pads – soft chords, also with both hands.',
+  'Schritte im Raster setzen – vier Spuren, acht Schritte, ein Groove.': 'Set steps in the grid – four tracks, eight steps, one groove.',
+  'Daumen und Zeigefinger zusammendrücken – Tonhöhe und Filter mit der Hand.': 'Pinch thumb and index finger – pitch and filter with your hand.',
+  'Kopfhörer klingen besser.': 'Headphones sound better.',
+  'Perf-HUD: Taste F oder ?perf=1': 'Perf HUD: key F or ?perf=1',
+  'Läuft lokal in deinem Browser': 'Runs locally in your browser',
+  'THEREMIN · SO GEHT’S': 'THEREMIN · HOW TO',
+  'DRUMS · SO GEHT’S': 'DRUMS · HOW TO',
+  'LUFT-HARFE · SO GEHT’S': 'AIR HARP · HOW TO',
+  'LUFT-KLAVIER · SO GEHT’S': 'AIR PIANO · HOW TO',
+  'AKKORD-PAD · SO GEHT’S': 'CHORD PAD · HOW TO',
+  'BEAT-LOOP · SO GEHT’S': 'BEAT LOOP · HOW TO',
+  'PINCH-SYNTH · SO GEHT’S': 'PINCH SYNTH · HOW TO',
+  'Rechte Hand nach links/rechts für die Tonhöhe. Linke Hand nach oben/unten für die Lautstärke.': 'Right hand left/right for the pitch. Left hand up/down for the volume.',
+  'Ohne linke Hand ist die Lautstärke mittel. Pentatonik rastet auf C-Moll ein (Taste P).': 'Without the left hand the volume is medium. Pentatonic snaps to C minor (key P).',
+  'Maus oder Finger nach links/rechts für die Tonhöhe. Mausrad oder zweiter Finger (Touch) regelt die Lautstärke.': 'Mouse or finger left/right for the pitch. Mouse wheel or a second finger (touch) sets the volume.',
+  'Pentatonik per Schalter oder Taste P umschalten. Tasten 1–7 wechseln das Instrument.': 'Switch pentatonic with the toggle or key P. Keys 1–7 change the instrument.',
+  'Zeigefinger über ein Pad halten und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Anschlagstärke.': 'Hold your index finger over a pad and pull it down fast. The speed sets the hit strength.',
+  '6 Pads: Kick, Snare, Hi-Hat, Clap, Tom und Crash. Eine kurze Sperrzeit verhindert Doppeltreffer.': '6 pads: kick, snare, hi-hat, clap, tom and crash. A short lock time prevents double hits.',
+  'Maus oder Finger über ein Pad bewegen und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Anschlagstärke.': 'Move the mouse or finger over a pad and pull it down fast. The speed sets the hit strength.',
+  '6 Pads: Kick, Snare, Hi-Hat, Clap, Tom und Crash. Tasten 1–7 wechseln das Instrument.': '6 pads: kick, snare, hi-hat, clap, tom and crash. Keys 1–7 change the instrument.',
+  'Mit dem Zeigefinger quer durch die Saiten streichen. Schnelle Bewegungen spielen lauter.': 'Sweep your index finger across the strings. Fast movements play louder.',
+  '13 Saiten in C-Dur-Pentatonik. Beide Hände können gleichzeitig über die Saiten fahren.': '13 strings in C major pentatonic. Both hands can sweep the strings at the same time.',
+  'Maus oder Finger quer durch die Saiten ziehen. Schnelle Bewegungen spielen lauter.': 'Drag the mouse or finger across the strings. Fast movements play louder.',
+  '13 Saiten in C-Dur-Pentatonik. Tasten 1–7 wechseln das Instrument.': '13 strings in C major pentatonic. Keys 1–7 change the instrument.',
+  'Zeigefinger über eine Taste halten und kurz nach unten tippen. Die Geschwindigkeit bestimmt die Lautstärke.': 'Hold your index finger over a key and tap down briefly. The speed sets the volume.',
+  'Zwei Oktaven, 24 Tasten. Beide Hände können gleichzeitig spielen – oder seitlich über die Tasten gleiten.': 'Two octaves, 24 keys. Both hands can play at the same time – or slide sideways over the keys.',
+  'Taste anklicken oder antippen – oder mit Maus oder Finger schnell nach unten ziehen.': 'Click or tap a key – or pull down fast with the mouse or finger.',
+  'Zwei Oktaven, 24 Tasten. Tasten 1–7 wechseln das Instrument.': 'Two octaves, 24 keys. Keys 1–7 change the instrument.',
+  'Zeigefinger über eine Fläche halten und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Lautstärke.': 'Hold your index finger over a pad and pull it down fast. The speed sets the volume.',
+  'Sechs Akkorde: G, Dm, E, Am, F und C. Beide Hände können gleichzeitig Akkorde spielen.': 'Six chords: G, Dm, E, Am, F and C. Both hands can play chords at the same time.',
+  'Akkord-Fläche anklicken oder antippen – oder mit Maus oder Finger schnell nach unten ziehen.': 'Click or tap a chord pad – or pull down fast with the mouse or finger.',
+  'Sechs Akkorde: G, Dm, E, Am, F und C. Tasten 1–7 wechseln das Instrument.': 'Six chords: G, Dm, E, Am, F and C. Keys 1–7 change the instrument.',
+  'Zelle mit dem Zeigefinger antippen (kurz nach unten ziehen), um Schritte ein- oder auszuschalten.': 'Tap a cell with your index finger (short pull down) to switch steps on or off.',
+  'Vier Spuren, acht Schritte, 112 BPM. Play/Pause antippen oder Leertaste drücken.': 'Four tracks, eight steps, 112 BPM. Tap play/pause or press the space bar.',
+  'Zellen anklicken, um Schritte ein- oder auszuschalten. Play/Pause antippen oder Leertaste drücken.': 'Click cells to switch steps on or off. Tap play/pause or press the space bar.',
+  'Vier Spuren, acht Schritte, 112 BPM. Tasten 1–7 wechseln das Instrument.': 'Four tracks, eight steps, 112 BPM. Keys 1–7 change the instrument.',
+  'Daumen und Zeigefinger zusammendrücken für einen Ton. Links/rechts wählt die Tonhöhe, oben/unten den Filter.': 'Pinch thumb and index finger to play a note. Left/right selects the pitch, up/down the filter.',
+  '11 Stufen in C-Moll-Pentatonik (C3–C5). Beide Hände spielen je eine Stimme.': '11 steps in C minor pentatonic (C3–C5). Each hand plays one voice.',
+  'Maus gedrückt halten oder Finger auflegen. Links/rechts wählt die Tonhöhe, oben/unten den Filter.': 'Hold the mouse button or put a finger down. Left/right selects the pitch, up/down the filter.',
+  '11 Stufen in C-Moll-Pentatonik (C3–C5). Tasten 1–7 wechseln das Instrument.': '11 steps in C minor pentatonic (C3–C5). Keys 1–7 change the instrument.',
+  'G-Dur': 'G major',
+  'D-Moll': 'D minor',
+  'E-Dur': 'E major',
+  'A-Moll': 'A minor',
+  'F-Dur': 'F major',
+  'C-Dur': 'C major',
+  'Audio nicht verfügbar': 'Audio not available',
+  'Dein Browser unterstützt die Web Audio API nicht. Öffne die Seite in einem aktuellen Browser.': 'Your browser does not support the Web Audio API. Open the page in a current browser.',
+  'Das Handtracking wurde unterbrochen. Du spielst jetzt mit Maus und Touch.': 'Hand tracking was interrupted. You now play with mouse and touch.',
+  'Kamerazugriff abgelehnt': 'Camera access denied',
+  'Erlaube den Kamerazugriff in den Browser-Einstellungen (Schloss-Symbol in der Adressleiste) und versuche es erneut. Alternativ spielst du mit Maus und Touch.': 'Allow camera access in your browser settings (lock icon in the address bar) and try again. Or play with mouse and touch.',
+  'Keine Kamera gefunden': 'No camera found',
+  'Verbinde eine Webcam und versuche es erneut. Oder spiele direkt mit Maus und Touch weiter.': 'Connect a webcam and try again. Or play with mouse and touch.',
+  'Kamera ist belegt': 'Camera is in use',
+  'Ein anderes Programm nutzt gerade die Kamera. Schließe es und versuche es erneut. Oder spiele mit Maus und Touch.': 'Another program is using the camera. Close it and try again. Or play with mouse and touch.',
+  'Kamera nicht verfügbar': 'Camera not available',
+  'Die Kamera konnte nicht geöffnet werden. Prüfe die Berechtigung und versuche es erneut. Alternativ spielst du mit Maus und Touch.': 'The camera could not be opened. Check the permission and try again. Or play with mouse and touch.',
+  'Dieser Browser oder diese Verbindung erlaubt keinen Kamerazugriff. Öffne die Seite per HTTPS oder spiele mit Maus und Touch.': 'This browser or connection does not allow camera access. Open the page via HTTPS or play with mouse and touch.',
+  'Die Kamera wurde getrennt. Du spielst jetzt mit Maus und Touch.': 'The camera was disconnected. You now play with mouse and touch.',
+  'Kamera reagiert nicht': 'Camera does not respond',
+  'Das Kamerabild konnte nicht gestartet werden. Schließe andere Programme, die die Kamera nutzen, und versuche es erneut.': 'The camera image could not be started. Close other programs that use the camera and try again.',
+  'Kamerabild fehlgeschlagen': 'Camera image failed',
+  'Das Kamerabild konnte nicht gelesen werden. Versuche es erneut oder spiele mit Maus und Touch.': 'The camera image could not be read. Try again or play with mouse and touch.',
+  'Kamera startet nicht': 'Camera does not start',
+  'Der Browser konnte das Kamerabild nicht abspielen. Versuche es erneut oder spiele mit Maus und Touch.': 'The browser could not play the camera image. Try again or play with mouse and touch.',
+  'Handmodell nicht geladen': 'Hand model not loaded',
+  'Die Tracking-Bibliothek konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut. Alternativ spielst du mit Maus und Touch.': 'The tracking library could not be loaded. Check your internet connection and try again. Or play with mouse and touch.',
+  'Das Handmodell konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut. Alternativ spielst du mit Maus und Touch.': 'The hand model could not be loaded. Check your internet connection and try again. Or play with mouse and touch.',
+  'Handmodell lädt zu langsam': 'Hand model loads too slowly',
+  'Das Laden des Handmodells dauert zu lange. Prüfe deine Internetverbindung und versuche es erneut. Alternativ spielst du mit Maus und Touch.': 'Loading the hand model takes too long. Check your internet connection and try again. Or play with mouse and touch.',
+  'Start fehlgeschlagen': 'Start failed',
+  'Die Konsole konnte nicht gestartet werden. Versuche es erneut oder spiele mit Maus und Touch.': 'The console could not be started. Try again or play with mouse and touch.',
+  'Etwas ist schiefgelaufen. Versuche es erneut oder spiele mit Maus und Touch.': 'Something went wrong. Try again or play with mouse and touch.',
+  'Konsole wird vorbereitet': 'Preparing console',
+  'Kamera wird geöffnet': 'Opening camera',
+  'Handmodell wird geladen': 'Loading hand model',
+  'Tracking wird gestartet': 'Starting tracking',
+  'Bereit': 'Ready',
+  'Maus- und Touch-Modus gestartet.': 'Mouse and touch mode started.',
+  'Kamera-Modus gestartet. Zeige deine Hände.': 'Camera mode started. Show your hands.',
+  'Die Kamera ist nicht mehr verfügbar. Du spielst jetzt mit Maus und Touch.': 'The camera is no longer available. You now play with mouse and touch.',
+  'Maus- und Touch-Modus aktiv.': 'Mouse and touch mode active.',
+  'LUFT-HARFE': 'AIR HARP',
+  'LUFT-KLAVIER': 'AIR PIANO',
+  'AKKORD-PAD': 'CHORD PAD',
+  'BEAT-LOOP': 'BEAT LOOP',
+  'PINCH-SYNTH': 'PINCH SYNTH',
+  'SAITE': 'STRING',
+  'TON': 'NOTE',
+  'TREFFER': 'HIT',
+  'AKKORD': 'CHORD',
+  'Stärke': 'Strength',
+  'SCHRITT AN': 'STEP ON',
+  'SCHRITT AUS': 'STEP OFF',
+  'Loop läuft': 'Loop running',
+  'pausiert': 'paused',
+  'LÄUFT': 'RUNNING',
+  'Schritt': 'Step',
+  '4 Spuren': '4 tracks',
+  'Schritt 1/8 · 4 Spuren': 'Step 1/8 · 4 tracks',
+  'Leertaste oder Play drücken': 'Press space or Play',
+  'Beat-Loop läuft.': 'Beat loop running.',
+  'Beat-Loop pausiert.': 'Beat loop paused.',
+  'Zeiger bewegen für Tonhöhe': 'Move pointer for pitch',
+  'Rechte Hand zeigen': 'Show your right hand',
+  'Schnell nach unten ziehen': 'Pull down fast',
+  '13 SAITEN': '13 STRINGS',
+  'Quer durch die Saiten ziehen': 'Drag across the strings',
+  'Hand durch die Saiten streichen': 'Sweep your hand through the strings',
+  '24 Tasten': '24 keys',
+  'Taste anklicken oder nach unten ziehen': 'Click a key or pull down',
+  'Zeigefinger senken zum Anschlag': 'Lower your index finger to hit',
+  '6 Akkorde': '6 chords',
+  'Fläche anklicken oder nach unten ziehen': 'Click a pad or pull down',
+  'Zeigefinger über eine Fläche, dann nach unten': 'Index finger over a pad, then down',
+  'Zellen anklicken · 4 × 8': 'Click cells · 4 × 8',
+  'Zelle antippen · 4 × 8': 'Tap a cell · 4 × 8',
+  'Maus oder Finger gedrückt halten': 'Hold the mouse or finger down',
+  'Daumen und Zeigefinger zusammendrücken': 'Pinch thumb and index finger',
+  'PENTATONIK': 'PENTATONIC',
+  'FREI': 'FREE',
+  'KLINGT': 'PLAYING',
+  'Pentatonik an': 'Pentatonic on',
+  'Pentatonik aus': 'Pentatonic off',
+  'Kamera live': 'Camera live',
+  'Maus-Modus': 'Mouse mode',
+  'Maus': 'Mouse',
+  'MAUS': 'MOUSE',
+  'Performance-HUD eingeblendet.': 'Performance HUD shown.',
+  'Performance-HUD ausgeblendet.': 'Performance HUD hidden.',
+  'Pentatonik eingeschaltet': 'Pentatonic on',
+  'Pentatonik ausgeschaltet': 'Pentatonic off',
+  'Einstellungen geöffnet.': 'Settings opened.',
+  'Einstellungen geschlossen.': 'Settings closed.',
+  'Einstellungen zurückgesetzt.': 'Settings reset.',
+  'Tutorial geöffnet.': 'Tutorial opened.',
+  'Tutorial geschlossen.': 'Tutorial closed.',
+  '4 SPUREN · 8 SCHRITTE · LEERTASTE = PLAY/PAUSE': '4 TRACKS · 8 STEPS · SPACE = PLAY/PAUSE',
+  'MAUS ODER FINGER GEDRÜCKT HALTEN': 'HOLD MOUSE OR FINGER DOWN',
+  'DAUMEN + ZEIGEFINGER ZUSAMMENDRÜCKEN': 'PINCH THUMB + INDEX FINGER',
+  'Tonhöhe · Lautstärke': 'Pitch · Volume',
+  'Leertaste': 'Space',
+  'Willkommen': 'Welcome',
+  'Du spielst sieben Instrumente ohne Berührung: Theremin, Drums, Luft-Harfe, Luft-Klavier, Akkord-Pad, Beat-Loop und Pinch-Synth. Mit Kamera erkennt AIR BAND deine Hände. Ohne Kamera nutzt du Maus und Touch. Alles bleibt lokal im Browser.': 'You play seven instruments without touching anything: theremin, drums, air harp, air piano, chord pad, beat loop and pinch synth. With a camera, AIR BAND detects your hands. Without a camera, you use mouse and touch. Everything stays local in the browser.',
+  'Kamera-Modus braucht gute Beleuchtung und freie Sicht auf die Hände. Maus und Touch funktionieren immer.': 'Camera mode needs good light and a clear view of your hands. Mouse and touch always work.',
+  'Grundbewegung': 'Basic motion',
+  'Der Zeigefinger ist deine Hauptsteuerung. Halte ihn über ein Element und ziehe ihn schnell nach unten – das ist der Anschlag. Langsame Bewegungen lösen nichts aus. Halte die Hand ruhig und sichtbar.': 'Your index finger is your main control. Hold it over an element and pull it down fast – that is the hit. Slow movements do not trigger anything. Keep your hand still and visible.',
+  'Schnelles Nach-unten-Ziehen = Anschlag. Langsam = keine Auslösung. Das gilt für Drums, Klavier, Akkorde und Harfe.': 'Fast pull down = hit. Slow = no trigger. This applies to drums, piano, chords and harp.',
+  'Rechte Hand: links/rechts wählt die Tonhöhe. Linke Hand: oben/unten regelt die Lautstärke. Ohne linke Hand ist die Lautstärke mittel. Pentatonik rastet auf C-Moll ein (Taste P).': 'Right hand: left/right selects the pitch. Left hand: up/down sets the volume. Without the left hand, the volume is medium. Pentatonic snaps to C minor (key P).',
+  'Taste 1 wählt das Theremin. Maus: links/rechts Tonhöhe, Mausrad Lautstärke.': 'Key 1 selects the theremin. Mouse: left/right for pitch, wheel for volume.',
+  'Sechs Pads: Kick, Snare, Hi-Hat, Clap, Tom und Crash. Zeigefinger über ein Pad halten und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Anschlagstärke.': 'Six pads: kick, snare, hi-hat, clap, tom and crash. Hold your index finger over a pad and pull it down fast. The speed sets the hit strength.',
+  'Taste 2. Beide Hände können gleichzeitig trommeln.': 'Key 2. Both hands can drum at the same time.',
+  'Dreizehn Saiten in C-Dur-Pentatonik. Mit dem Zeigefinger quer durch die Saiten streichen. Schnelle Bewegungen spielen lauter.': 'Thirteen strings in C major pentatonic. Sweep your index finger across the strings. Fast movements play louder.',
+  'Taste 3. Beide Hände können gleichzeitig über die Saiten fahren.': 'Key 3. Both hands can sweep the strings at the same time.',
+  'Zwei Oktaven, vierundzwanzig Tasten. Zeigefinger über eine Taste halten und kurz nach unten tippen. Die Geschwindigkeit bestimmt die Lautstärke.': 'Two octaves, twenty-four keys. Hold your index finger over a key and tap down briefly. The speed sets the volume.',
+  'Taste 4. Beide Hände können gleichzeitig spielen.': 'Key 4. Both hands can play at the same time.',
+  'Sechs Flächen: G, Dm, E, Am, F und C. Zeigefinger über eine Fläche halten und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Lautstärke.': 'Six pads: G, Dm, E, Am, F and C. Hold your index finger over a pad and pull it down fast. The speed sets the volume.',
+  'Taste 5. Beide Hände können gleichzeitig Akkorde spielen.': 'Key 5. Both hands can play chords at the same time.',
+  'Vier Spuren (Kick, Snare, Hi-Hat, Bass) mit je acht Schritten bei 112 BPM. Zellen antippen, um Schritte ein- oder auszuschalten. Play und Pause über die Schaltfläche oder Leertaste.': 'Four tracks (kick, snare, hi-hat, bass) with eight steps each at 112 BPM. Tap cells to switch steps on or off. Play and pause via the button or the space bar.',
+  'Taste 6. Der Lauf startet automatisch. Leertaste = Play/Pause.': 'Key 6. The loop starts automatically. Space = play/pause.',
+  'Daumen und Zeigefinger zusammendrücken für einen Ton. Links/rechts wählt die Tonhöhe (elf Stufen in C-Moll-Pentatonik, C3–C5), oben/unten den Filter. Zwei Hände = zwei Stimmen.': 'Pinch thumb and index finger to play a note. Left/right selects the pitch (eleven steps in C minor pentatonic, C3–C5), up/down the filter. Two hands = two voices.',
+  'Taste 7. Kamera: an bei Abstand unter 0,42, aus bei über 0,62. Maus: gedrückt halten.': 'Key 7. Camera: on when the distance is under 0.42, off above 0.62. Mouse: hold the button down.',
+  'Steuerung': 'Controls',
+  'Tasten 1–7 wechseln das Instrument. E öffnet die Einstellungen, P schaltet die Pentatonik, F das Performance-HUD. Leertaste startet oder stoppt den Beat-Loop. Setup-Button oben rechts.': 'Keys 1–7 switch the instrument. E opens the settings, P toggles pentatonic, F the performance HUD. The space bar starts or stops the beat loop. Setup button at the top right.',
+  'Topbar-Tabs und Intro-Liste wählen ebenfalls das Instrument. Klick auf ein Instrument startet direkt.': 'Top bar tabs and the intro list also select the instrument. A click on an instrument starts it right away.'
+};
+function tr(de) { return LANG === 'en' && Object.prototype.hasOwnProperty.call(EN, de) ? EN[de] : de; }
+function fmtDec(s) { s = String(s); return LANG === 'en' ? s : s.replace('.', ','); }
+function instLabel(id) { const T = THEMES[id]; return T ? (LANG === 'en' && T.labelEn ? T.labelEn : T.label) : id; }
+
 const THEMES = {
   theremin: { label: 'Theremin', accent: '#ff5aa8', rgb: '255, 90, 168', accent2: '#9a7bff', rgb2: '154, 123, 255', soft: '#ffc2df' },
   drums: { label: 'Drums', accent: '#ffb045', rgb: '255, 176, 69', accent2: '#ff5c7a', rgb2: '255, 92, 122', soft: '#ffe0ad' },
-  harp: { label: 'Luft-Harfe', accent: '#48e6ff', rgb: '72, 230, 255', accent2: '#8f8bff', rgb2: '143, 139, 255', soft: '#c4f6ff' },
-  piano: { label: 'Luft-Klavier', accent: '#7cf5b0', rgb: '124, 245, 176', accent2: '#4cc9ff', rgb2: '76, 201, 255', soft: '#d4ffe4' },
-  chords: { label: 'Akkord-Pad', accent: '#c08bff', rgb: '192, 139, 255', accent2: '#ff7ac8', rgb2: '255, 122, 200', soft: '#ecd9ff' },
-  looper: { label: 'Beat-Loop', accent: '#c8ff4d', rgb: '200, 255, 77', accent2: '#3ee6b0', rgb2: '62, 230, 176', soft: '#eaffc4' },
-  synth: { label: 'Pinch-Synth', accent: '#ff6b57', rgb: '255, 107, 87', accent2: '#ffd166', rgb2: '255, 209, 102', soft: '#ffe0d6' }
+  harp: { label: 'Luft-Harfe', labelEn: 'Air Harp', accent: '#48e6ff', rgb: '72, 230, 255', accent2: '#8f8bff', rgb2: '143, 139, 255', soft: '#c4f6ff' },
+  piano: { label: 'Luft-Klavier', labelEn: 'Air Piano', accent: '#7cf5b0', rgb: '124, 245, 176', accent2: '#4cc9ff', rgb2: '76, 201, 255', soft: '#d4ffe4' },
+  chords: { label: 'Akkord-Pad', labelEn: 'Chord Pad', accent: '#c08bff', rgb: '192, 139, 255', accent2: '#ff7ac8', rgb2: '255, 122, 200', soft: '#ecd9ff' },
+  looper: { label: 'Beat-Loop', labelEn: 'Beat Loop', accent: '#c8ff4d', rgb: '200, 255, 77', accent2: '#3ee6b0', rgb2: '62, 230, 176', soft: '#eaffc4' },
+  synth: { label: 'Pinch-Synth', labelEn: 'Pinch Synth', accent: '#ff6b57', rgb: '255, 107, 87', accent2: '#ffd166', rgb2: '255, 209, 102', soft: '#ffe0d6' }
 };
 const KEY_TO_INST = { '1': 'theremin', '2': 'drums', '3': 'harp', '4': 'piano', '5': 'chords', '6': 'looper', '7': 'synth' };
 const HAND_COLORS = { left: '#5fe7ff', right: '#ff62ae' };
@@ -867,7 +1157,7 @@ function hexToRgb(hex) {
 function rgba(hex, a = 1) { const c = hexToRgb(hex); return `rgba(${c.r},${c.g},${c.b},${a})`; }
 function rgbStr(hex) { const c = hexToRgb(hex); return `${c.r}, ${c.g}, ${c.b}`; }
 function rgbToHex(r, g, b) { return '#' + [r, g, b].map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join(''); }
-function fmtHz(f) { return Number(f).toFixed(1).replace('.', ','); }
+function fmtHz(f) { return fmtDec(Number(f).toFixed(1)); }
 function noteName(m) { m = Math.round(m); return NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
 function wait(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
 function sampleStops(stops, t) {
@@ -1113,7 +1403,7 @@ function createSynthVoices(ctx) {
 function ensureAudio() {
   if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {}); return audio.ctx; }
   const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) { const e = new Error('Dein Browser unterstützt die Web Audio API nicht. Öffne die Seite in einem aktuellen Browser.'); e.kind = 'audio'; e.title = 'Audio nicht verfügbar'; throw e; }
+  if (!AC) throw makeError('audio', 'Audio nicht verfügbar', 'Dein Browser unterstützt die Web Audio API nicht. Öffne die Seite in einem aktuellen Browser.');
   let ctx;
   try { ctx = new AC({ latencyHint: 'interactive' }); } catch (err) { ctx = new AC(); }
   audio.ctx = ctx;
@@ -1496,7 +1786,7 @@ function detectHands(now) {
   recordInference(performance.now() - t0);
   applyTrackingResults(res, now);
 }
-function makeError(kind, title, message, code) { const e = new Error(message); e.kind = kind; e.title = title; e.message = message; if (code) e.code = code; return e; }
+function makeError(kind, title, message, code) { const e = new Error(tr(message)); e.kind = kind; e.titleKey = title; e.messageKey = message; e.title = tr(title); e.message = tr(message); if (code) e.code = code; return e; }
 function mapCameraError(err) {
   const name = err && err.name;
   if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') return makeError('camera', 'Kamerazugriff abgelehnt', 'Erlaube den Kamerazugriff in den Browser-Einstellungen (Schloss-Symbol in der Adressleiste) und versuche es erneut. Alternativ spielst du mit Maus und Touch.');
@@ -1786,7 +2076,7 @@ function pluckString(i, strength, x, y, now, vx) {
   if (audio.ctx && state.instrument === 'harp') playHarpSound(s.freq, strength, mapRange(i, 0, harp.strings.length - 1, -0.42, 0.42), audio.ctx.currentTime + 0.002);
   spawnBurst(x, y, { count: 10 + Math.round(12 * strength), colors: [s.color, T.accent, '#ffffff'], speedMin: 70, speedMax: 260 + 240 * strength, lifeMin: 0.35, lifeMax: 0.85, sizeMin: 1.3, sizeMax: 3.6, gravity: 190, drag: 1.7, biasX: clamp(vx * 0.06, -130, 130) });
   spawnRing(x, y, { r: 5, vr: 150 + 140 * strength, life: 0.42, color: s.color, width: 2 });
-  setHud({ label: 'LUFT-HARFE', state: `SAITE ${i + 1}`, value: s.name, sub: `${fmtHz(s.freq)} Hz · Stärke ${Math.round(strength * 100)} %`, meter: strength });
+  setHud({ label: tr('LUFT-HARFE'), state: `${tr('SAITE')} ${i + 1}`, value: s.name, sub: `${fmtHz(s.freq)} Hz · ${tr('Stärke')} ${Math.round(strength * 100)} %`, meter: strength });
   ui.lastHudAt = now;
 }
 
@@ -1820,7 +2110,7 @@ function strikePianoKey(i, strength, x, y, now, role, how) {
   const bx = clamp(x, k.x + 4, k.x + k.w - 4), by = clamp(y, k.y + 8, k.y + k.h - 6);
   spawnBurst(bx, by, { count: 11 + Math.round(12 * strength), colors: [k.color, T.accent, T.soft, '#ffffff'], speedMin: 80, speedMax: 260 + 240 * strength, lifeMin: 0.35, lifeMax: 0.85, sizeMin: 1.3, sizeMax: 3.6, gravity: 330, drag: 1.8, biasY: -60 });
   spawnRing(k.x + k.w / 2, k.y + k.h * (k.isBlack ? 0.45 : 0.68), { r: Math.min(k.w, 60) * 0.25, vr: 180 + 160 * strength, life: 0.42, color: k.color, width: 2 });
-  setHud({ label: 'LUFT-KLAVIER', state: 'TON', value: k.name, sub: `${fmtHz(k.freq)} Hz · Stärke ${Math.round(strength * 100)} %`, meter: strength });
+  setHud({ label: tr('LUFT-KLAVIER'), state: tr('TON'), value: k.name, sub: `${fmtHz(k.freq)} Hz · ${tr('Stärke')} ${Math.round(strength * 100)} %`, meter: strength });
   ui.lastHudAt = now;
 }
 function tapPianoAt(px, py, strength, role, how) {
@@ -1878,7 +2168,7 @@ function hitPad(i, strength, hand, now) {
   spawnBurst(pad.rect.cx, pad.rect.cy, { count: 6 + Math.round(6 * strength), colors: [pad.color, '#ffffff'], angleMin: 0, angleMax: TAU, speedMin: 40, speedMax: 180, lifeMin: 0.25, lifeMax: 0.6, sizeMin: 1, sizeMax: 2.6, gravity: 120 });
   spawnRing(p.x, p.y, { r: 8, vr: 260 + 160 * strength, life: 0.38, color: pad.color, width: 2.2 });
   spawnRing(pad.rect.cx, pad.rect.cy, { r: Math.min(pad.rect.w, pad.rect.h) * 0.25, vr: 220 + 160 * strength, life: 0.4, color: pad.color, width: 1.6 });
-  setHud({ label: 'DRUMS', state: 'TREFFER', value: pad.name, sub: `Stärke ${Math.round(strength * 100)} %`, meter: strength });
+  setHud({ label: 'DRUMS', state: tr('TREFFER'), value: pad.name, sub: `${tr('Stärke')} ${Math.round(strength * 100)} %`, meter: strength });
   ui.lastHudAt = now;
 }
 function updateDrums(now, dt, field) {
@@ -1935,7 +2225,7 @@ function strikeChordPad(i, strength, x, y, now, role, how) {
   spawnBurst(bx, by, { count: 14 + Math.round(14 * strength), colors: [pad.color, T.accent, T.soft, '#ffffff'], speedMin: 70, speedMax: 260 + 240 * strength, lifeMin: 0.4, lifeMax: 0.95, sizeMin: 1.3, sizeMax: 3.8, gravity: 190, drag: 1.7 });
   spawnBurst(pad.rect.cx, pad.rect.cy, { count: 6 + Math.round(6 * strength), colors: [pad.color, '#ffffff'], angleMin: 0, angleMax: TAU, speedMin: 40, speedMax: 190, lifeMin: 0.3, lifeMax: 0.7, sizeMin: 1, sizeMax: 2.6, gravity: 90 });
   spawnRing(pad.rect.cx, pad.rect.cy, { r: Math.min(pad.rect.w, pad.rect.h) * 0.22, vr: 180 + 160 * strength, life: 0.5, color: pad.color, width: 2 });
-  setHud({ label: 'AKKORD-PAD', state: 'AKKORD', value: pad.name, sub: `${pad.label} · ${pad.noteNames.join(' ')} · ${Math.round(strength * 100)} %`, meter: strength });
+  setHud({ label: tr('AKKORD-PAD'), state: tr('AKKORD'), value: pad.name, sub: `${tr(pad.label)} · ${pad.noteNames.join(' ')} · ${Math.round(strength * 100)} %`, meter: strength });
   ui.lastHudAt = now;
 }
 function tapChordAt(px, py, strength, role, how) {
@@ -2006,25 +2296,25 @@ function looperPlayAt(px, py) {
   return !!b && px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h;
 }
 function toggleLooperStep(r, c, how, now = performance.now()) {
-  const tr = looper.tracks[r]; if (!tr || !(c >= 0 && c < looper.stepCount)) return;
-  tr.steps[c] = tr.steps[c] ? 0 : 1; const on = !!tr.steps[c];
-  looper.toggleCount++; looper.lastToggle = { track: tr.id, trackName: tr.name, step: c + 1, on, how, at: Math.round(now) };
-  looper.log.push({ track: tr.id, step: c + 1, on, how, at: Math.round(now) }); if (looper.log.length > 80) looper.log.shift();
+  const track = looper.tracks[r]; if (!track || !(c >= 0 && c < looper.stepCount)) return;
+  track.steps[c] = track.steps[c] ? 0 : 1; const on = !!track.steps[c];
+  looper.toggleCount++; looper.lastToggle = { track: track.id, trackName: track.name, step: c + 1, on, how, at: Math.round(now) };
+  looper.log.push({ track: track.id, step: c + 1, on, how, at: Math.round(now) }); if (looper.log.length > 80) looper.log.shift();
   const rect = looperCellRect(r, c), cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2;
-  tr.flash[c] = on ? 1 : Math.max(tr.flash[c], 0.3);
-  spawnBurst(cx, cy, { count: on ? 8 : 4, colors: [tr.color, '#ffffff'], angleMin: 0, angleMax: TAU, speedMin: 40, speedMax: on ? 190 : 110, lifeMin: 0.25, lifeMax: 0.55, sizeMin: 1, sizeMax: 2.8, gravity: 120 });
-  spawnRing(cx, cy, { r: Math.min(rect.w, rect.h) * 0.25, vr: 160, life: 0.32, color: tr.color, width: 1.6 });
-  if (on && audio.ctx) { const t = audio.ctx.currentTime + 0.004; if (tr.id === 'bass') playBassSound(LOOPER_BASS[c], 0.55, t, tr.pan); else playDrumSound(tr.id === 'hat' ? 'hihat' : tr.id, 0.55, t, tr.pan); }
+  track.flash[c] = on ? 1 : Math.max(track.flash[c], 0.3);
+  spawnBurst(cx, cy, { count: on ? 8 : 4, colors: [track.color, '#ffffff'], angleMin: 0, angleMax: TAU, speedMin: 40, speedMax: on ? 190 : 110, lifeMin: 0.25, lifeMax: 0.55, sizeMin: 1, sizeMax: 2.8, gravity: 120 });
+  spawnRing(cx, cy, { r: Math.min(rect.w, rect.h) * 0.25, vr: 160, life: 0.32, color: track.color, width: 1.6 });
+  if (on && audio.ctx) { const t = audio.ctx.currentTime + 0.004; if (track.id === 'bass') playBassSound(LOOPER_BASS[c], 0.55, t, track.pan); else playDrumSound(track.id === 'hat' ? 'hihat' : track.id, 0.55, t, track.pan); }
   looper.feedbackUntil = now + 900;
-  setHud({ label: 'BEAT-LOOP', state: on ? 'SCHRITT AN' : 'SCHRITT AUS', value: `${tr.name} ${c + 1}`, sub: `${looper.bpm} BPM · ${looper.playing ? 'Loop läuft' : 'pausiert'}`, meter: on ? 0.7 : 0 });
+  setHud({ label: tr('BEAT-LOOP'), state: on ? tr('SCHRITT AN') : tr('SCHRITT AUS'), value: `${track.name} ${c + 1}`, sub: `${looper.bpm} BPM · ${looper.playing ? tr('Loop läuft') : tr('pausiert')}`, meter: on ? 0.7 : 0 });
   ui.lastHudAt = now;
 }
 function toggleLooperPlay(now = performance.now(), how = '') {
   looper.playing = !looper.playing; looper.nextTime = 0; looper.nextStep = 0; looper.queue.length = 0; looper.visualStep = -1; looper.visualAt = 0; looper.feedbackUntil = 0;
   looper.log.push({ play: looper.playing, how, at: Math.round(now) }); if (looper.log.length > 80) looper.log.shift();
-  setHud({ label: 'BEAT-LOOP', state: looper.playing ? 'LÄUFT' : 'PAUSE', value: `${looper.bpm} BPM`, sub: looper.playing ? 'Schritt 1/8 · 4 Spuren' : 'Leertaste oder Play drücken', meter: 0 });
+  setHud({ label: tr('BEAT-LOOP'), state: looper.playing ? tr('LÄUFT') : 'PAUSE', value: `${looper.bpm} BPM`, sub: looper.playing ? tr('Schritt 1/8 · 4 Spuren') : tr('Leertaste oder Play drücken'), meter: 0 });
   ui.lastHudAt = now;
-  announce(looper.playing ? 'Beat-Loop läuft.' : 'Beat-Loop pausiert.');
+  announce(tr(looper.playing ? 'Beat-Loop läuft.' : 'Beat-Loop pausiert.'));
 }
 function tapLooperAt(px, py, role, how) {
   const now = performance.now();
@@ -2333,14 +2623,14 @@ function drawChords(now, field) {
     FX.fillStyle = tg; FX.fillRect(r.x, r.y, r.w, 2 + flash * 2);
     if (flash > 0.01) { FX.fillStyle = `rgba(255,255,255,${flash * 0.1})`; FX.fillRect(r.x, r.y, r.w, r.h); }
     FX.restore();
-    if (tall) { FX.textAlign = 'left'; FX.textBaseline = 'top'; FX.fillStyle = rgba(pad.color, 0.85); FX.font = '500 9.5px "JetBrains Mono", ui-monospace, monospace'; FX.fillText(`AKKORD 0${pad.idx + 1}`, r.x + 14, r.y + 12); }
+    if (tall) { FX.textAlign = 'left'; FX.textBaseline = 'top'; FX.fillStyle = rgba(pad.color, 0.85); FX.font = '500 9.5px "JetBrains Mono", ui-monospace, monospace'; FX.fillText(`${tr('AKKORD')} 0${pad.idx + 1}`, r.x + 14, r.y + 12); }
     const nameSize = clamp(Math.min(r.w * 0.23, r.h * (tall ? 0.4 : 0.46)), 16, 56);
     FX.textAlign = 'left'; FX.textBaseline = 'alphabetic'; FX.font = `700 ${nameSize}px "Unbounded", "Space Grotesk", sans-serif`;
     FX.fillStyle = `rgba(255,255,255,${0.93 + flash * 0.07})`; FX.fillText(pad.name, r.x + 14, r.y + r.h * (tall ? 0.6 : 0.55));
     if (r.h >= 56) {
       FX.textBaseline = 'bottom'; FX.font = `500 ${clamp(r.w * 0.042, 7.5, 11.5)}px "JetBrains Mono", ui-monospace, monospace`;
       FX.fillStyle = flash > 0.05 ? rgba(THEMES.chords.soft, 0.96) : 'rgba(255,255,255,.6)';
-      const foot = r.w < 150 ? pad.label.toUpperCase() : `${pad.label.toUpperCase()} · ${pad.noteNames.join(' ')}`;
+      const chordName = tr(pad.label).toUpperCase(), foot = r.w < 150 ? chordName : `${chordName} · ${pad.noteNames.join(' ')}`;
       FX.fillText(foot, r.x + 14, r.y + r.h - (tall ? 13 : 8));
     }
     if (tall && r.w > 150) {
@@ -2453,7 +2743,7 @@ function drawLooper(now, field) {
   FX.font = '500 10px "JetBrains Mono", ui-monospace, monospace'; FX.fillStyle = rgba(T.soft, 0.85);
   const infoX = btn.x + btn.w + 12;
   FX.fillText(`${looper.bpm} BPM`, infoX, iconY + 0.5);
-  if (field.w > 560) { FX.fillStyle = 'rgba(255,255,255,.45)'; FX.fillText('4 SPUREN · 8 SCHRITTE · LEERTASTE = PLAY/PAUSE', infoX + 62, iconY + 0.5); }
+  if (field.w > 560) { FX.fillStyle = 'rgba(255,255,255,.45)'; FX.fillText(tr('4 SPUREN · 8 SCHRITTE · LEERTASTE = PLAY/PAUSE'), infoX + 62, iconY + 0.5); }
   else if (field.w > 420) { FX.fillStyle = 'rgba(255,255,255,.45)'; FX.fillText('4 × 8', infoX + 62, iconY + 0.5); }
   FX.restore();
   for (let r = 0; r < looper.tracks.length; r++) {
@@ -2520,7 +2810,7 @@ function drawSynth(now, field) {
   }
   if (!synth.voices.left.on && !synth.voices.right.on) {
     FX.font = '500 10px "JetBrains Mono", ui-monospace, monospace'; FX.textAlign = 'center'; FX.textBaseline = 'middle'; FX.fillStyle = 'rgba(255,255,255,.5)';
-    FX.fillText(state.mode === 'pointer' ? 'MAUS ODER FINGER GEDRÜCKT HALTEN' : 'DAUMEN + ZEIGEFINGER ZUSAMMENDRÜCKEN', L + field.w / 2, top + 30);
+    FX.fillText(tr(state.mode === 'pointer' ? 'MAUS ODER FINGER GEDRÜCKT HALTEN' : 'DAUMEN + ZEIGEFINGER ZUSAMMENDRÜCKEN'), L + field.w / 2, top + 30);
   }
   FX.restore();
 }
@@ -2541,7 +2831,7 @@ function drawHands(now) {
     for (let i = 0; i < lm.length; i++) { const rad = i === 8 ? 2.8 : TIPS.has(i) ? 2.1 : i === 0 ? 2.4 : 1.3; FX.beginPath(); FX.arc(lm[i].x, lm[i].y, rad, 0, TAU); FX.fill(); }
     const tip = lm[8];
     FX.strokeStyle = `rgba(${rgb},.55)`; FX.lineWidth = 1.6; FX.beginPath(); FX.arc(tip.x, tip.y, 12 + Math.sin(now * 0.006) * 2.4, 0, TAU); FX.stroke();
-    const badge = `${role === 'left' ? 'L' : 'R'} · ${hand.source === 'pointer' ? (hand.pointerType === 'mouse' ? 'MAUS' : 'TOUCH') : 'HAND'}`;
+    const badge = `${role === 'left' ? 'L' : 'R'} · ${hand.source === 'pointer' ? (hand.pointerType === 'mouse' ? tr('MAUS') : 'TOUCH') : 'HAND'}`;
     FX.font = '500 9.5px "JetBrains Mono", ui-monospace, monospace'; const bw = FX.measureText(badge).width + 16, bh = 21;
     const below = state.instrument === 'synth' && synth.voices[role].on;
     const bx = clamp(tip.x + 16, 8, Math.max(8, view.w - bw - 8)), by = clamp(below ? tip.y + 30 : tip.y - 34, 8, Math.max(8, view.h - bh - 8));
@@ -2611,19 +2901,19 @@ function setHud(next) {
 }
 function updateHudForInstrument() {
   ui.lastHudAt = 0;
-  if (state.instrument === 'theremin') setHud({ label: 'THEREMIN', state: 'BEREIT', value: '—', sub: state.mode === 'pointer' ? 'Zeiger bewegen für Tonhöhe' : 'Rechte Hand zeigen', meter: 0 });
-  else if (state.instrument === 'drums') setHud({ label: 'DRUMS', state: 'BEREIT', value: '6 Pads', sub: 'Schnell nach unten ziehen', meter: 0 });
-  else if (state.instrument === 'harp') setHud({ label: 'LUFT-HARFE', state: '13 SAITEN', value: '—', sub: state.mode === 'pointer' ? 'Quer durch die Saiten ziehen' : 'Hand durch die Saiten streichen', meter: 0 });
-  else if (state.instrument === 'piano') setHud({ label: 'LUFT-KLAVIER', state: 'BEREIT', value: '24 Tasten', sub: state.mode === 'pointer' ? 'Taste anklicken oder nach unten ziehen' : 'Zeigefinger senken zum Anschlag', meter: 0 });
-  else if (state.instrument === 'chords') setHud({ label: 'AKKORD-PAD', state: 'BEREIT', value: '6 Akkorde', sub: state.mode === 'pointer' ? 'Fläche anklicken oder nach unten ziehen' : 'Zeigefinger über eine Fläche, dann nach unten', meter: 0 });
-  else if (state.instrument === 'looper') setHud({ label: 'BEAT-LOOP', state: looper.playing ? 'LÄUFT' : 'PAUSE', value: `${looper.bpm} BPM`, sub: state.mode === 'pointer' ? 'Zellen anklicken · 4 × 8' : 'Zelle antippen · 4 × 8', meter: 0 });
-  else setHud({ label: 'PINCH-SYNTH', state: 'BEREIT', value: '—', sub: state.mode === 'pointer' ? 'Maus oder Finger gedrückt halten' : 'Daumen und Zeigefinger zusammendrücken', meter: 0 });
+  if (state.instrument === 'theremin') setHud({ label: 'THEREMIN', state: tr('BEREIT'), value: '—', sub: state.mode === 'pointer' ? tr('Zeiger bewegen für Tonhöhe') : tr('Rechte Hand zeigen'), meter: 0 });
+  else if (state.instrument === 'drums') setHud({ label: 'DRUMS', state: tr('BEREIT'), value: '6 Pads', sub: tr('Schnell nach unten ziehen'), meter: 0 });
+  else if (state.instrument === 'harp') setHud({ label: tr('LUFT-HARFE'), state: tr('13 SAITEN'), value: '—', sub: state.mode === 'pointer' ? tr('Quer durch die Saiten ziehen') : tr('Hand durch die Saiten streichen'), meter: 0 });
+  else if (state.instrument === 'piano') setHud({ label: tr('LUFT-KLAVIER'), state: tr('BEREIT'), value: tr('24 Tasten'), sub: state.mode === 'pointer' ? tr('Taste anklicken oder nach unten ziehen') : tr('Zeigefinger senken zum Anschlag'), meter: 0 });
+  else if (state.instrument === 'chords') setHud({ label: tr('AKKORD-PAD'), state: tr('BEREIT'), value: tr('6 Akkorde'), sub: state.mode === 'pointer' ? tr('Fläche anklicken oder nach unten ziehen') : tr('Zeigefinger über eine Fläche, dann nach unten'), meter: 0 });
+  else if (state.instrument === 'looper') setHud({ label: tr('BEAT-LOOP'), state: looper.playing ? tr('LÄUFT') : 'PAUSE', value: `${looper.bpm} BPM`, sub: state.mode === 'pointer' ? tr('Zellen anklicken · 4 × 8') : tr('Zelle antippen · 4 × 8'), meter: 0 });
+  else setHud({ label: tr('PINCH-SYNTH'), state: tr('BEREIT'), value: '—', sub: state.mode === 'pointer' ? tr('Maus oder Finger gedrückt halten') : tr('Daumen und Zeigefinger zusammendrücken'), meter: 0 });
 }
 function updateHudLive(now) {
   if (state.instrument === 'theremin') {
     if (ui.lastHudAt && now - ui.lastHudAt < 60) return; ui.lastHudAt = now;
     const on = theremin.rightOn && theremin.midi !== null;
-    setHud({ label: 'THEREMIN', state: on ? (state.penta ? 'PENTATONIK' : 'FREI') : 'BEREIT', value: on ? noteName(Math.round(theremin.midi)) : '—', sub: on ? `${fmtHz(theremin.freq)} Hz` : (state.mode === 'pointer' ? 'Zeiger bewegen für Tonhöhe' : 'Rechte Hand zeigen'), meter: on ? theremin.vol : 0 });
+    setHud({ label: 'THEREMIN', state: on ? (state.penta ? tr('PENTATONIK') : tr('FREI')) : tr('BEREIT'), value: on ? noteName(Math.round(theremin.midi)) : '—', sub: on ? `${fmtHz(theremin.freq)} Hz` : (state.mode === 'pointer' ? tr('Zeiger bewegen für Tonhöhe') : tr('Rechte Hand zeigen')), meter: on ? theremin.vol : 0 });
   } else if (state.instrument === 'drums') {
     if (now - ui.lastHudAt < 70) return; ui.lastHudAt = now;
     const meter = drums.lastHitAt > 0 ? drums.lastStrength * Math.exp(-(now - drums.lastHitAt) / 450) : 0;
@@ -2645,23 +2935,23 @@ function updateHudLive(now) {
     let pulse = 0;
     if (looper.playing && audio.ctx && looper.visualAt) pulse = Math.exp(-Math.max(0, audio.ctx.currentTime - looper.visualAt) / 0.11);
     if (now < looper.feedbackUntil) { setHud({ meter: looper.playing ? 0.3 + 0.6 * pulse : (looper.lastToggle && looper.lastToggle.on ? 0.7 : 0) }); return; }
-    setHud({ state: looper.playing ? 'LÄUFT' : 'PAUSE', value: `${looper.bpm} BPM`, sub: looper.playing ? `Schritt ${Math.max(0, looper.visualStep) + 1}/8 · 4 Spuren` : 'Leertaste oder Play drücken', meter: looper.playing ? 0.3 + 0.6 * pulse : 0 });
+    setHud({ state: looper.playing ? tr('LÄUFT') : 'PAUSE', value: `${looper.bpm} BPM`, sub: looper.playing ? `${tr('Schritt')} ${Math.max(0, looper.visualStep) + 1}/8 · ${tr('4 Spuren')}` : tr('Leertaste oder Play drücken'), meter: looper.playing ? 0.3 + 0.6 * pulse : 0 });
   } else {
     if (now - ui.lastHudAt < 60) return; ui.lastHudAt = now;
-    const vs = synth.voices, pick = vs.right.on ? vs.right : vs.left.on ? vs.left : null, hint = state.mode === 'pointer' ? 'Maus oder Finger gedrückt halten' : 'Daumen und Zeigefinger zusammendrücken';
-    if (pick) setHud({ state: 'KLINGT', value: noteName(pick.midi), sub: `${fmtHz(pick.freq)} Hz · Filter ${Math.round(pick.cutoff)} Hz`, meter: pick.strength });
-    else setHud({ state: 'BEREIT', value: '—', sub: hint, meter: 0 });
+    const vs = synth.voices, pick = vs.right.on ? vs.right : vs.left.on ? vs.left : null, hint = state.mode === 'pointer' ? tr('Maus oder Finger gedrückt halten') : tr('Daumen und Zeigefinger zusammendrücken');
+    if (pick) setHud({ state: tr('KLINGT'), value: noteName(pick.midi), sub: `${fmtHz(pick.freq)} Hz · Filter ${Math.round(pick.cutoff)} Hz`, meter: pick.strength });
+    else setHud({ state: tr('BEREIT'), value: '—', sub: hint, meter: 0 });
   }
 }
 function updateGuide() {
   const g = GUIDE_TEXTS[state.instrument], pointer = state.mode === 'pointer';
-  guideKicker.textContent = g.kicker; guideText.textContent = pointer ? g.pointer : g.camera; guideSub.textContent = pointer ? g.pointerSub : g.cameraSub;
+  guideKicker.textContent = tr(g.kicker); guideText.textContent = tr(pointer ? g.pointer : g.camera); guideSub.textContent = tr(pointer ? g.pointerSub : g.cameraSub);
   const showPenta = state.instrument === 'theremin';
-  pentaToggle.hidden = !showPenta; pentaToggle.setAttribute('aria-pressed', String(state.penta)); pentaLabel.textContent = state.penta ? 'Pentatonik an' : 'Pentatonik aus';
+  pentaToggle.hidden = !showPenta; pentaToggle.setAttribute('aria-pressed', String(state.penta)); pentaLabel.textContent = state.penta ? tr('Pentatonik an') : tr('Pentatonik aus');
   syncChromeVars();
 }
 function syncModeChip() {
-  const labels = { idle: 'Bereit', camera: 'Kamera live', pointer: 'Maus-Modus' };
+  const labels = { idle: tr('Bereit'), camera: tr('Kamera live'), pointer: tr('Maus-Modus') };
   modeChip.dataset.mode = state.mode; modeText.textContent = labels[state.mode] || labels.idle;
 }
 /* ---------- Optionales Performance-HUD (Taste F, ?perf=1 oder ?debug=1) ---------- */
@@ -2674,8 +2964,8 @@ function readAudioLatency() {
   perf.audioBase = base; perf.audioOutput = output;
   perf.audioMs = base === null && output === null ? null : (base || 0) + (output || 0);
 }
-function fmtPerfFps(v) { return (v >= 100 ? String(Math.round(v)) : v.toFixed(1)).replace('.', ',') + ' fps'; }
-function fmtPerfMs(v) { return v.toFixed(1).replace('.', ',') + ' ms'; }
+function fmtPerfFps(v) { return fmtDec(v >= 100 ? String(Math.round(v)) : v.toFixed(1)) + ' fps'; }
+function fmtPerfMs(v) { return fmtDec(v.toFixed(1)) + ' ms'; }
 function updatePerfHud(now, force = false) {
   if (!state.perf) return;
   if (!force && now - ui.perf.lastPaint < 250) return;
@@ -2688,7 +2978,7 @@ function updatePerfHud(now, force = false) {
   if (camText !== ui.perf.cam) { perfCam.textContent = camText; ui.perf.cam = camText; }
   if (inferText !== ui.perf.infer) { perfInfer.textContent = inferText; ui.perf.infer = inferText; }
   if (audioText !== ui.perf.audio) { perfAudio.textContent = audioText; ui.perf.audio = audioText; }
-  const modeLabel = state.mode === 'camera' ? 'Kamera' : state.mode === 'pointer' ? 'Maus' : 'Bereit';
+  const modeLabel = state.mode === 'camera' ? tr('Kamera') : state.mode === 'pointer' ? tr('Maus') : tr('Bereit');
   if (modeLabel !== ui.perf.mode) { perfMode.textContent = modeLabel; perfHud.dataset.mode = state.mode; ui.perf.mode = modeLabel; }
 }
 function setPerfEnabled(on, { silent = false } = {}) {
@@ -2698,9 +2988,38 @@ function setPerfEnabled(on, { silent = false } = {}) {
   paintSwitch(setPerfBtn, setPerfLabel, state.perf);
   ui.perf.lastPaint = 0;
   if (state.perf) updatePerfHud(performance.now(), true);
-  if (!silent) announce(state.perf ? 'Performance-HUD eingeblendet.' : 'Performance-HUD ausgeblendet.');
+  if (!silent) announce(tr(state.perf ? 'Performance-HUD eingeblendet.' : 'Performance-HUD ausgeblendet.'));
 }
 function announce(message) { srStatus.textContent = message; }
+/* ---------- Sprache umschalten (DE / EN) ---------- */
+function syncLangButtons() { for (const btn of document.querySelectorAll('.lang-switch button[data-lang]')) btn.setAttribute('aria-pressed', String(btn.dataset.lang === LANG)); }
+function applyStaticLang() {
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = tr(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', tr(el.dataset.i18nAria));
+  for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = tr(el.dataset.i18nTitle);
+  document.documentElement.lang = LANG;
+  document.title = tr('AIR BAND — Spiel deine Hände');
+  const meta = document.querySelector('meta[name="description"]'); if (meta) meta.setAttribute('content', LANG === 'en' ? META_DESC_EN : META_DESC_DE);
+}
+function applyLanguage() {
+  applyStaticLang(); syncLangButtons();
+  ui.hud = { label: '', state: '', value: '', sub: '', meter: ui.hud.meter };
+  updateGuide(); updateHudForInstrument(); syncModeChip(); syncSettingsUI();
+  updatePerfHud(performance.now(), true);
+  if (!tutorialPanel.hidden) renderTutorial();
+  if (!startError.hidden) paintStartError();
+  if (!loadBox.hidden) paintLoadState();
+  if (!toastEl.hidden) paintToast();
+  syncChromeVars();
+}
+function setLanguage(lang, { silent = false } = {}) {
+  lang = lang === 'en' ? 'en' : 'de';
+  if (lang === LANG) { syncLangButtons(); return; }
+  LANG = lang;
+  try { localStorage.setItem(LANG_KEY, LANG); } catch (err) {}
+  applyLanguage();
+  if (!silent) announce(tr(LANG === 'en' ? 'Sprache auf Englisch umgestellt.' : 'Sprache auf Deutsch umgestellt.'));
+}
 function selectInstrument(id, { silent = false } = {}) {
   id = String(id).toLowerCase(); if (!THEMES[id]) return;
   const changed = state.instrument !== id || !state.instrumentReady;
@@ -2711,20 +3030,21 @@ function selectInstrument(id, { silent = false } = {}) {
   for (const btn of document.querySelectorAll('.tab')) { const on = btn.dataset.inst === id; btn.classList.toggle('is-active', on); btn.setAttribute('aria-pressed', String(on)); }
   for (const btn of document.querySelectorAll('.act')) { const on = btn.dataset.inst === id; btn.classList.toggle('is-active', on); btn.setAttribute('aria-pressed', String(on)); }
   resetInstrumentTransients(); updateGuide(); updateHudForInstrument();
-  if (!silent) announce(`Instrument: ${THEMES[id].label}`);
+  if (!silent) announce(`Instrument: ${instLabel(id)}`);
 }
 function setPenta(on, { silent = false } = {}) {
   state.penta = !!on; state.settings.penta = state.penta;
-  pentaToggle.setAttribute('aria-pressed', String(state.penta)); pentaLabel.textContent = state.penta ? 'Pentatonik an' : 'Pentatonik aus';
+  pentaToggle.setAttribute('aria-pressed', String(state.penta)); pentaLabel.textContent = state.penta ? tr('Pentatonik an') : tr('Pentatonik aus');
   paintSwitch(setPentaBtn, setPentaLabel, state.penta);
   theremin.displayMidi = null; ui.lastHudAt = 0;
   saveSettings();
-  if (!silent) announce(state.penta ? 'Pentatonik eingeschaltet' : 'Pentatonik ausgeschaltet');
+  if (!silent) announce(tr(state.penta ? 'Pentatonik eingeschaltet' : 'Pentatonik ausgeschaltet'));
   if (state.instrument === 'theremin') updateHudForInstrument();
 }
 function togglePenta() { if (state.starting) return; setPenta(!state.penta); }
-let toastTimer = 0;
-function showToast(message) { toastText.textContent = message; toastEl.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, 9000); }
+let toastTimer = 0, lastToastMessage = '';
+function showToast(message) { lastToastMessage = message; paintToast(); toastEl.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, 9000); }
+function paintToast() { toastText.textContent = tr(lastToastMessage); }
 function hideToast() { clearTimeout(toastTimer); toastEl.hidden = true; }
 /* ---------- Einstellungsmenü ---------- */
 const pctText = (v) => `${v} %`;
@@ -2734,7 +3054,7 @@ function paintRange(input, output, value, text) {
   const min = Number(input.min), max = Number(input.max), v = clamp(Number(value), min, max);
   input.value = v; input.style.setProperty('--fill', (((v - min) / (max - min || 1)) * 100).toFixed(1) + '%'); output.textContent = text;
 }
-function paintSwitch(btn, label, on) { btn.setAttribute('aria-pressed', String(!!on)); label.textContent = on ? 'An' : 'Aus'; }
+function paintSwitch(btn, label, on) { btn.setAttribute('aria-pressed', String(!!on)); label.textContent = on ? tr('An') : tr('Aus'); }
 function paintSegment(box, value) { for (const b of box.querySelectorAll('button[data-value]')) b.setAttribute('aria-pressed', String(b.dataset.value === value)); }
 function syncSettingsUI() {
   paintRange(setVolume, setVolumeOut, state.settings.volume, pctText(state.settings.volume));
@@ -2762,7 +3082,7 @@ function openSettings() {
   settingsBackdrop.hidden = false; settingsPanel.hidden = false;
   settingsBtn.setAttribute('aria-expanded', 'true');
   requestAnimationFrame(() => { try { settingsClose.focus({ preventScroll: true }); } catch (err) {} });
-  announce('Einstellungen geöffnet.');
+  announce(tr('Einstellungen geöffnet.'));
 }
 function closeSettings() {
   if (settingsPanel.hidden) return;
@@ -2770,32 +3090,32 @@ function closeSettings() {
   settingsBtn.setAttribute('aria-expanded', 'false');
   const back = settingsReturnFocus; settingsReturnFocus = null;
   if (back && document.contains(back) && !back.closest('[inert]') && typeof back.focus === 'function') { try { back.focus({ preventScroll: true }); } catch (err) {} }
-  announce('Einstellungen geschlossen.');
+  announce(tr('Einstellungen geschlossen.'));
 }
 /* ---------- Tutorial ---------- */
 const TUTORIAL_STEPS = [
   { title: 'Willkommen', text: 'Du spielst sieben Instrumente ohne Berührung: Theremin, Drums, Luft-Harfe, Luft-Klavier, Akkord-Pad, Beat-Loop und Pinch-Synth. Mit Kamera erkennt AIR BAND deine Hände. Ohne Kamera nutzt du Maus und Touch. Alles bleibt lokal im Browser.', hint: 'Kamera-Modus braucht gute Beleuchtung und freie Sicht auf die Hände. Maus und Touch funktionieren immer.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="24" width="84" height="62" rx="10"/><circle cx="60" cy="55" r="16"/><path d="M60 39v-8M60 79v-8M44 55h-8M84 55h-8"/><path d="M34 98c4-6 10-9 16-9h20c6 0 12 3 16 9"/></svg>' },
   { title: 'Grundbewegung', text: 'Der Zeigefinger ist deine Hauptsteuerung. Halte ihn über ein Element und ziehe ihn schnell nach unten – das ist der Anschlag. Langsame Bewegungen lösen nichts aus. Halte die Hand ruhig und sichtbar.', hint: 'Schnelles Nach-unten-Ziehen = Anschlag. Langsam = keine Auslösung. Das gilt für Drums, Klavier, Akkorde und Harfe.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M60 22v76" stroke-dasharray="4 6" opacity=".4"/><path d="M44 28l16 16 16-16"/><circle cx="60" cy="78" r="10"/><path d="M60 68v-20"/><path d="M52 96l8 8 8-8"/></svg>' },
-  { title: 'Theremin', text: 'Rechte Hand: links/rechts wählt die Tonhöhe. Linke Hand: oben/unten regelt die Lautstärke. Ohne linke Hand ist die Lautstärke mittel. Pentatonik rastet auf C-Moll ein (Taste P).', hint: 'Taste 1 wählt das Theremin. Maus: links/rechts Tonhöhe, Mausrad Lautstärke.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 60h80" stroke-dasharray="3 5" opacity=".4"/><path d="M60 20v80" stroke-dasharray="3 5" opacity=".4"/><circle cx="32" cy="60" r="9" fill="currentColor" opacity=".15"/><circle cx="88" cy="60" r="9"/><path d="M60 30l-6 6M60 30l6 6"/><path d="M60 90l-6-6M60 90l6-6"/><text x="60" y="112" text-anchor="middle" font-size="10" stroke="none" fill="currentColor" opacity=".6">Tonhöhe · Lautstärke</text></svg>' },
+  { title: 'Theremin', text: 'Rechte Hand: links/rechts wählt die Tonhöhe. Linke Hand: oben/unten regelt die Lautstärke. Ohne linke Hand ist die Lautstärke mittel. Pentatonik rastet auf C-Moll ein (Taste P).', hint: 'Taste 1 wählt das Theremin. Maus: links/rechts Tonhöhe, Mausrad Lautstärke.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 60h80" stroke-dasharray="3 5" opacity=".4"/><path d="M60 20v80" stroke-dasharray="3 5" opacity=".4"/><circle cx="32" cy="60" r="9" fill="currentColor" opacity=".15"/><circle cx="88" cy="60" r="9"/><path d="M60 30l-6 6M60 30l6 6"/><path d="M60 90l-6-6M60 90l6-6"/><text x="60" y="112" text-anchor="middle" font-size="10" stroke="none" fill="currentColor" opacity=".6">{{Tonhöhe · Lautstärke}}</text></svg>' },
   { title: 'Drums', text: 'Sechs Pads: Kick, Snare, Hi-Hat, Clap, Tom und Crash. Zeigefinger über ein Pad halten und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Anschlagstärke.', hint: 'Taste 2. Beide Hände können gleichzeitig trommeln.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="30" width="28" height="24" rx="6"/><rect x="46" y="30" width="28" height="24" rx="6"/><rect x="78" y="30" width="28" height="24" rx="6"/><rect x="14" y="66" width="28" height="24" rx="6"/><rect x="46" y="66" width="28" height="24" rx="6"/><rect x="78" y="66" width="28" height="24" rx="6"/><circle cx="28" cy="42" r="3" fill="currentColor"/><circle cx="92" cy="78" r="3" fill="currentColor"/></svg>' },
   { title: 'Luft-Harfe', text: 'Dreizehn Saiten in C-Dur-Pentatonik. Mit dem Zeigefinger quer durch die Saiten streichen. Schnelle Bewegungen spielen lauter.', hint: 'Taste 3. Beide Hände können gleichzeitig über die Saiten fahren.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 104C18 30 52 12 102 12v92H18z"/><path d="M34 104V46M54 104V34M74 104V26M94 104V18"/><path d="M26 70c12-8 26-8 40 0"/></svg>' },
   { title: 'Luft-Klavier', text: 'Zwei Oktaven, vierundzwanzig Tasten. Zeigefinger über eine Taste halten und kurz nach unten tippen. Die Geschwindigkeit bestimmt die Lautstärke.', hint: 'Taste 4. Beide Hände können gleichzeitig spielen.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="34" width="100" height="56" rx="6"/><path d="M30 34v56M50 34v56M70 34v56M90 34v56"/><path d="M22 34v30M42 34v30M62 34v30M82 34v30" stroke-width="4"/><circle cx="35" cy="76" r="3" fill="currentColor"/></svg>' },
   { title: 'Akkord-Pad', text: 'Sechs Flächen: G, Dm, E, Am, F und C. Zeigefinger über eine Fläche halten und schnell nach unten ziehen. Die Geschwindigkeit bestimmt die Lautstärke.', hint: 'Taste 5. Beide Hände können gleichzeitig Akkorde spielen.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="20" width="30" height="34" rx="6"/><rect x="45" y="20" width="30" height="34" rx="6"/><rect x="80" y="20" width="30" height="34" rx="6"/><rect x="10" y="66" width="30" height="34" rx="6"/><rect x="45" y="66" width="30" height="34" rx="6"/><rect x="80" y="66" width="30" height="34" rx="6"/></svg>' },
   { title: 'Beat-Loop', text: 'Vier Spuren (Kick, Snare, Hi-Hat, Bass) mit je acht Schritten bei 112 BPM. Zellen antippen, um Schritte ein- oder auszuschalten. Play und Pause über die Schaltfläche oder Leertaste.', hint: 'Taste 6. Der Lauf startet automatisch. Leertaste = Play/Pause.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="26" width="12" height="12" rx="3"/><rect x="30" y="26" width="12" height="12" rx="3" fill="currentColor"/><rect x="48" y="26" width="12" height="12" rx="3"/><rect x="66" y="26" width="12" height="12" rx="3"/><rect x="12" y="46" width="12" height="12" rx="3"/><rect x="30" y="46" width="12" height="12" rx="3"/><rect x="48" y="46" width="12" height="12" rx="3" fill="currentColor"/><rect x="66" y="46" width="12" height="12" rx="3"/><rect x="12" y="66" width="12" height="12" rx="3"/><rect x="30" y="66" width="12" height="12" rx="3"/><rect x="48" y="66" width="12" height="12" rx="3"/><rect x="66" y="66" width="12" height="12" rx="3" fill="currentColor"/><rect x="12" y="86" width="12" height="12" rx="3" fill="currentColor"/><rect x="30" y="86" width="12" height="12" rx="3"/><rect x="48" y="86" width="12" height="12" rx="3"/><rect x="66" y="86" width="12" height="12" rx="3"/><polygon points="92,44 112,54 92,64" fill="currentColor" stroke="none"/></svg>' },
   { title: 'Pinch-Synth', text: 'Daumen und Zeigefinger zusammendrücken für einen Ton. Links/rechts wählt die Tonhöhe (elf Stufen in C-Moll-Pentatonik, C3–C5), oben/unten den Filter. Zwei Hände = zwei Stimmen.', hint: 'Taste 7. Kamera: an bei Abstand unter 0,42, aus bei über 0,62. Maus: gedrückt halten.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="46" cy="52" r="16"/><circle cx="74" cy="52" r="16"/><path d="M46 68c0 10 6 16 14 16s14-6 14-16"/><path d="M20 95c8 0 8-14 16-14s8 14 16 14 8-14 16-14 8 14 16 14 8-14 16-14 8 14 16 14"/></svg>' },
-  { title: 'Steuerung', text: 'Tasten 1–7 wechseln das Instrument. E öffnet die Einstellungen, P schaltet die Pentatonik, F das Performance-HUD. Leertaste startet oder stoppt den Beat-Loop. Setup-Button oben rechts.', hint: 'Topbar-Tabs und Intro-Liste wählen ebenfalls das Instrument. Klick auf ein Instrument startet direkt.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="34" width="24" height="24" rx="6"/><rect x="48" y="34" width="24" height="24" rx="6"/><rect x="82" y="34" width="24" height="24" rx="6"/><text x="26" y="50" text-anchor="middle" font-size="12" stroke="none" fill="currentColor">1</text><text x="60" y="50" text-anchor="middle" font-size="12" stroke="none" fill="currentColor">2</text><text x="94" y="50" text-anchor="middle" font-size="12" stroke="none" fill="currentColor">7</text><rect x="30" y="74" width="60" height="16" rx="6"/><text x="60" y="86" text-anchor="middle" font-size="9" stroke="none" fill="currentColor">Leertaste</text></svg>' }
+  { title: 'Steuerung', text: 'Tasten 1–7 wechseln das Instrument. E öffnet die Einstellungen, P schaltet die Pentatonik, F das Performance-HUD. Leertaste startet oder stoppt den Beat-Loop. Setup-Button oben rechts.', hint: 'Topbar-Tabs und Intro-Liste wählen ebenfalls das Instrument. Klick auf ein Instrument startet direkt.', svg: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="34" width="24" height="24" rx="6"/><rect x="48" y="34" width="24" height="24" rx="6"/><rect x="82" y="34" width="24" height="24" rx="6"/><text x="26" y="50" text-anchor="middle" font-size="12" stroke="none" fill="currentColor">1</text><text x="60" y="50" text-anchor="middle" font-size="12" stroke="none" fill="currentColor">2</text><text x="94" y="50" text-anchor="middle" font-size="12" stroke="none" fill="currentColor">7</text><rect x="30" y="74" width="60" height="16" rx="6"/><text x="60" y="86" text-anchor="middle" font-size="9" stroke="none" fill="currentColor">{{Leertaste}}</text></svg>' }
 ];
 let tutorialStep = 0;
 let tutorialOpenState = false;
 function renderTutorial() {
   const step = TUTORIAL_STEPS[tutorialStep];
-  tutorialTitle.textContent = step.title;
-  tutorialText.textContent = step.text;
-  tutorialHint.textContent = step.hint;
-  tutorialVisual.innerHTML = step.svg;
+  tutorialTitle.textContent = tr(step.title);
+  tutorialText.textContent = tr(step.text);
+  tutorialHint.textContent = tr(step.hint);
+  tutorialVisual.innerHTML = step.svg.replace(/\{\{([^}]+)\}\}/g, (m, k) => tr(k));
   tutorialProgress.textContent = `${tutorialStep + 1} / ${TUTORIAL_STEPS.length}`;
   tutorialPrev.disabled = tutorialStep === 0;
-  tutorialNext.textContent = tutorialStep === TUTORIAL_STEPS.length - 1 ? 'Fertig' : 'Weiter';
+  tutorialNext.textContent = tutorialStep === TUTORIAL_STEPS.length - 1 ? tr('Fertig') : tr('Weiter');
   tutorialDots.innerHTML = '';
   for (let i = 0; i < TUTORIAL_STEPS.length; i++) {
     const d = document.createElement('span'); d.className = 'tutorial-dot' + (i === tutorialStep ? ' is-active' : ''); tutorialDots.appendChild(d);
@@ -2808,13 +3128,13 @@ function openTutorial(startAt = 0) {
   tutorialBackdrop.hidden = false; tutorialPanel.hidden = false;
   tutorialOpenState = true;
   requestAnimationFrame(() => { try { tutorialClose.focus({ preventScroll: true }); } catch (err) {} });
-  announce('Tutorial geöffnet.');
+  announce(tr('Tutorial geöffnet.'));
 }
 function closeTutorial() {
   if (tutorialPanel.hidden) return;
   tutorialPanel.hidden = true; tutorialBackdrop.hidden = true;
   tutorialOpenState = false;
-  announce('Tutorial geschlossen.');
+  announce(tr('Tutorial geschlossen.'));
 }
 function nextTutorialStep() {
   if (tutorialStep < TUTORIAL_STEPS.length - 1) { tutorialStep++; renderTutorial(); }
@@ -2834,7 +3154,7 @@ function resetSettings() {
   applyVolume(state.settings.volume, true); applyReverb(state.settings.reverb, true); applyTone(state.settings.tone, true); applyVibrato(state.settings.vibrato);
   setPenta(state.settings.penta, { silent: true });
   initDust(); syncSettingsUI(); saveSettings();
-  announce('Einstellungen zurückgesetzt.');
+  announce(tr('Einstellungen zurückgesetzt.'));
 }
 function bindSegment(box, key, onChange) {
   box.addEventListener('click', (e) => {
@@ -2848,9 +3168,16 @@ function bindSegment(box, key, onChange) {
 }
 
 /* ---------- Start, Ladeanzeige und Fehlerfälle ---------- */
+let loadStateLast = null;
 function showLoadState(step, pct, title) {
+  loadStateLast = { step, pct, title };
   startError.hidden = true; loadBox.hidden = false; startActions.hidden = true;
-  loadTitle.textContent = title || 'Konsole wird vorbereitet'; loadPct.textContent = pct + ' %'; loadBarFill.style.width = pct + '%';
+  paintLoadState();
+}
+function paintLoadState() {
+  if (!loadStateLast) return;
+  const { step, pct, title } = loadStateLast;
+  loadTitle.textContent = tr(title || 'Konsole wird vorbereitet'); loadPct.textContent = pct + ' %'; loadBarFill.style.width = pct + '%';
   loadSteps.forEach((li, i) => { li.classList.toggle('done', i < step); li.classList.toggle('active', i === step); });
 }
 function resetStartUI() { startError.hidden = true; loadBox.hidden = true; startActions.hidden = false; retryBtn.disabled = false; fallbackBtn.disabled = false; fallbackBtn.hidden = false; }
@@ -2859,10 +3186,15 @@ function normalizeStartError(err) {
   console.warn('AIR BAND: Unerwarteter Startfehler', err);
   return makeError('camera', 'Start fehlgeschlagen', 'Die Konsole konnte nicht gestartet werden. Versuche es erneut oder spiele mit Maus und Touch.');
 }
+function paintStartError() {
+  const e = showStartError.last; if (!e) return;
+  errTitle.textContent = e.titleKey ? tr(e.titleKey) : (e.title || tr('Start fehlgeschlagen')); errText.textContent = e.messageKey ? tr(e.messageKey) : (e.message || tr('Etwas ist schiefgelaufen. Versuche es erneut oder spiele mit Maus und Touch.'));
+}
 function showStartError(err) {
   const e = normalizeStartError(err);
+  showStartError.last = e;
   startError.hidden = false; loadBox.hidden = true; startActions.hidden = true;
-  errTitle.textContent = e.title || 'Start fehlgeschlagen'; errText.textContent = e.message || 'Etwas ist schiefgelaufen. Versuche es erneut oder spiele mit Maus und Touch.';
+  paintStartError();
   fallbackBtn.hidden = e.kind === 'audio'; retryBtn.hidden = e.kind === 'audio';
   setTimeout(() => { if (!retryBtn.hidden) retryBtn.focus({ preventScroll: true }); }, 80);
 }
@@ -2908,7 +3240,7 @@ function enterApp(mode) {
   const activeTab = document.querySelector(`.tab[data-inst="${state.instrument}"]`); if (activeTab) activeTab.focus({ preventScroll: true });
   const f = computeField(), T = THEMES[state.instrument];
   spawnBurst(f.left + f.w * 0.5, f.top + f.h * 0.45, { count: 26, colors: [T.accent, T.soft, '#ffffff'], angleMin: 0, angleMax: TAU, speedMin: 60, speedMax: 300, lifeMin: 0.5, lifeMax: 1.1, gravity: 80, drag: 1.6 });
-  announce(mode === 'pointer' ? 'Maus- und Touch-Modus gestartet.' : 'Kamera-Modus gestartet. Zeige deine Hände.');
+  announce(tr(mode === 'pointer' ? 'Maus- und Touch-Modus gestartet.' : 'Kamera-Modus gestartet. Zeige deine Hände.'));
 }
 function fallbackToPointer(reason) {
   if (state.mode !== 'camera') return;
@@ -2917,7 +3249,7 @@ function fallbackToPointer(reason) {
   gateThereminOff(0.04);
   syncModeChip(); resetInstrumentTransients(); updateGuide(); updateHudForInstrument(); syncChromeVars();
   showToast(reason || 'Die Kamera ist nicht mehr verfügbar. Du spielst jetzt mit Maus und Touch.');
-  announce('Maus- und Touch-Modus aktiv.');
+  announce(tr('Maus- und Touch-Modus aktiv.'));
   const activeTab = document.querySelector(`.tab[data-inst="${state.instrument}"]`); if (activeTab) activeTab.focus({ preventScroll: true });
 }
 /* ---------- Hauptschleife ---------- */
@@ -3021,6 +3353,7 @@ tutorialClose.addEventListener('click', closeTutorial);
 tutorialBackdrop.addEventListener('click', closeTutorial);
 tutorialPrev.addEventListener('click', prevTutorialStep);
 tutorialNext.addEventListener('click', nextTutorialStep);
+for (const btn of document.querySelectorAll('.lang-switch button[data-lang]')) btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
 syncSettingsUI();
 
 document.addEventListener('visibilitychange', () => {
@@ -3074,6 +3407,7 @@ if (state.debug) {
 
 /* ---------- Initialisierung ---------- */
 initPointerLayer();
+applyLanguage();
 syncModeChip();
 setPerfEnabled(state.perf, { silent: true });
 setInterval(() => { if (state.perf) updatePerfHud(performance.now(), true); }, 250);
